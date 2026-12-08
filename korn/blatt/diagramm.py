@@ -9,8 +9,9 @@ from matplotlib.patches import Patch
 
 from ..baender import BAND_LEGENDE, band_points, band_style
 from ..darstellung import XMIN, axis_config, style
-from ..zahlen import fmt_d
-from .layout import YP, _rect, _text
+from ..i18n import tr
+from ..zahlen import dez, fmt_d
+from .layout import YP, _rect, _text, _text_mm
 
 
 def draw_diagram(fig, project: dict, results: list) -> None:
@@ -32,12 +33,17 @@ def draw_diagram(fig, project: dict, results: list) -> None:
     for name, lo, hi, subs in fracs:
         if lo > XMIN:
             axb.axvline(lo, color="k", lw=0.8)
-        axb.text(math.sqrt(lo * hi), (split + BY2 - BY0) / 2, name, ha="center", va="center",
-                 fontsize=8.5 if name in ("Steine", "Blöcke") else 10)
+        size = 8.5 if name in ("Steine", "Blöcke") else 10
+        # längere Namen (z. B. englisch „Cobbles“) im schmalen Feld 63–100 mm verkleinern
+        feld = (PX1 - PX0) * math.log10(min(hi, xmax) / max(lo, XMIN)) / math.log10(xmax / XMIN) - 1.0
+        w = _text_mm(tr(name), size)
+        if w > feld > 0:
+            size *= feld / w
+        axb.text(math.sqrt(lo * hi), (split + BY2 - BY0) / 2, tr(name), ha="center", va="center", fontsize=size)
         for sname, slo, shi in subs:
             if slo > lo:
                 axb.plot([slo, slo], [0, split], color="k", lw=0.8)
-            axb.text(math.sqrt(slo * shi), split / 2, sname, ha="center", va="center", fontsize=7.5)
+            axb.text(math.sqrt(slo * shi), split / 2, tr(sname), ha="center", va="center", fontsize=7.5)
 
     axg.set_ylim(0, 100)
     for dec in range(-3, 3):
@@ -53,8 +59,8 @@ def draw_diagram(fig, project: dict, results: list) -> None:
     axg.set_xticklabels([fmt_d(t) for t in ticks])
     axg.set_yticks(range(0, 101, 10))
     axg.tick_params(length=0, labelsize=8.5, pad=3)
-    axg.set_ylabel("Massenanteile a der Körner < d der Gesamtmenge [%]", fontsize=9.5)
-    _text(fig, PX0, YP - 4.2, "Korndurchmesser d [mm]", 9.5)
+    axg.set_ylabel(tr("Massenanteile a der Körner < d der Gesamtmenge [%]"), fontsize=9.5)
+    _text(fig, PX0, YP - 4.2, tr("Korndurchmesser d [mm]"), 9.5)
     draw_bands(axg, project)
     draw_curves(axg, project, results)
 
@@ -79,15 +85,15 @@ def draw_bands(axg, project: dict) -> None:
         axg.plot(xs, yhi, color=col, lw=1.0, ls=(0, (6, 2, 1.5, 2)), zorder=2.5)
         if b.get("fuellung", True):
             handles.append(Patch(facecolor=col, alpha=0.3, edgecolor=col, lw=0.8,
-                                 label=b.get("name") or f"Band {j + 1}"))
+                                 label=b.get("name") or tr("Band {n}", n=j + 1)))
         else:
             handles.append(Line2D([], [], color=col, lw=1.0, ls=(0, (6, 2, 1.5, 2)),
-                                  label=b.get("name") or f"Band {j + 1}"))
+                                  label=b.get("name") or tr("Band {n}", n=j + 1)))
     loc = BAND_LEGENDE.get(meta.get("band_legende") or "rechts unten", "lower right")
     if handles and loc:
         leg = axg.legend(handles=handles, loc=loc, fontsize=7,
                          frameon=True, framealpha=0.9, edgecolor="0.5", fancybox=False,
-                         title="Körnungsbänder", title_fontsize=7)
+                         title=tr("Körnungsbänder"), title_fontsize=7)
         leg.set_zorder(6)
 
 
@@ -111,7 +117,7 @@ def draw_curves(axg, project: dict, results: list) -> None:
         for q, dq in wanted:
             if dq is None:
                 continue
-            q_lab = f"{q:g}".replace(".", ",")
+            q_lab = dez(f"{q:g}")
             # über dem Raster (zorder > 1,5), damit die Waagerechte auf der 10/30/60-%-Linie sichtbar bleibt
             # Strichversatz je Kurve: liegen Waagerechte mehrerer Kurven übereinander, wechseln sich die Farben ab
             kw = dict(color=st["color"], lw=1.5, ls=(0, (5, 2.5)), zorder=3.5, solid_capstyle="butt")

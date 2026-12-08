@@ -5,6 +5,8 @@ import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
 
 from .einstellungen import library, library_store
+from .sprache import T
+from .stil import hint, label
 
 
 class Scrollable(ttk.Frame):
@@ -16,7 +18,9 @@ class Scrollable(ttk.Frame):
         sb = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
         self.inner = ttk.Frame(self.canvas)
         self.inner.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
-        self.canvas.create_window((0, 0), window=self.inner, anchor="nw")
+        win = self.canvas.create_window((0, 0), window=self.inner, anchor="nw")
+        # Inhalt so breit wie der sichtbare Bereich, damit Rahmen bis an den Rand reichen
+        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(win, width=e.width))
         self.canvas.configure(yscrollcommand=sb.set)
         self.canvas.pack(side="left", fill="both", expand=True)
         sb.pack(side="right", fill="y")
@@ -40,21 +44,24 @@ class Table(ttk.LabelFrame):
         self.body.pack(fill="x")
         bar = ttk.Frame(self)
         bar.pack(fill="x", pady=(4, 0))
-        ttk.Button(bar, text="+ Zeile", command=lambda: (self.add_row(), self.on_change())).pack(side="left")
-        ttk.Button(bar, text="Aus Excel einfügen", command=self.paste).pack(side="left", padx=4)
-        ttk.Button(bar, text="Leeren", command=self.clear_values).pack(side="left")
+        ttk.Button(bar, text=T("+ Zeile"), command=lambda: (self.add_row(), self.on_change())).pack(side="left")
+        ttk.Button(bar, text=T("Aus Excel einfügen"), command=self.paste).pack(side="left", padx=4)
+        ttk.Button(bar, text=T("Leeren"), command=self.clear_values).pack(side="left")
         self._header()
 
     def _header(self):
         self._head = []
         for j, h in enumerate(self.headings):
-            lab = ttk.Label(self.body, text=h, font=("Segoe UI", 8, "bold"))
+            lab = label(self.body, h, bold=True) if "_" in h else ttk.Label(self.body, text=h, style="Head.TLabel")
             lab.grid(row=0, column=j, padx=2, sticky="w")
             self._head.append(lab)
 
     def set_heading(self, j, text):
         self.headings[j] = text
-        self._head[j].configure(text=text)
+        if isinstance(self._head[j], ttk.Label):
+            self._head[j].configure(text=text)
+        else:
+            self._head[j].set(text)
 
     def add_row(self, values=None):
         values = list(values or [])
@@ -117,9 +124,9 @@ class LibraryBar(ttk.Frame):
         self.cb = ttk.Combobox(self, textvariable=self.sel, state="readonly", width=20,
                                postcommand=self._refresh)
         self.cb.pack(side="left", padx=4)
-        ttk.Button(self, text="Laden", command=self.load).pack(side="left")
-        ttk.Button(self, text="Speichern unter…", command=self.save).pack(side="left", padx=4)
-        ttk.Button(self, text="Löschen", command=self.delete).pack(side="left")
+        ttk.Button(self, text=T("Laden"), command=self.load).pack(side="left")
+        ttk.Button(self, text=T("Speichern unter…"), command=self.save).pack(side="left", padx=4)
+        ttk.Button(self, text=T("Löschen"), command=self.delete).pack(side="left")
         self._refresh()
 
     def _refresh(self):
@@ -131,30 +138,36 @@ class LibraryBar(ttk.Frame):
             self.apply_value(val)
 
     def save(self):
-        name = simpledialog.askstring(self.title, "Name:", initialvalue=self.sel.get(), parent=self)
+        name = simpledialog.askstring(self.title, T("Name:"), initialvalue=self.sel.get(), parent=self)
         if not name or not name.strip():
             return
         name = name.strip()
-        if name in library(self.kind) and not messagebox.askyesno(self.title, f"„{name}“ überschreiben?"):
+        if name in library(self.kind) and not messagebox.askyesno(self.title, T("„{name}“ überschreiben?", name=name)):
             return
         try:
             library_store(self.kind, name, self.get_value())
         except OSError as e:
-            messagebox.showerror(self.title, f"Konnte nicht gespeichert werden:\n{e}")
+            messagebox.showerror(self.title, T("Konnte nicht gespeichert werden:\n{fehler}", fehler=e))
             return
         self.sel.set(name)
         self._refresh()
 
     def delete(self):
         name = self.sel.get()
-        if name and messagebox.askyesno(self.title, f"„{name}“ aus der Liste löschen?"):
+        if name and messagebox.askyesno(self.title, T("„{name}“ aus der Liste löschen?", name=name)):
             library_store(self.kind, name, None)
             self.sel.set("")
             self._refresh()
 
 
-def field(parent, row, label, var, width=22, unit=""):
-    ttk.Label(parent, text=label).grid(row=row, column=0, sticky="w", pady=1)
-    ttk.Entry(parent, textvariable=var, width=width).grid(row=row, column=1, sticky="w", pady=1)
-    if unit:
-        ttk.Label(parent, text=unit).grid(row=row, column=2, sticky="w", padx=3)
+def field(parent, row, text, var, width=22, unit="", note=""):
+    """Zeile: Beschriftung (mit Tiefstellung bei '_'), Eingabe, Einheit, graue Erläuterung."""
+    label(parent, text).grid(row=row, column=0, sticky="w", pady=2, padx=(0, 8))
+    ttk.Entry(parent, textvariable=var, width=width).grid(row=row, column=1, sticky="w", pady=2)
+    if unit or note:
+        f = ttk.Frame(parent)
+        f.grid(row=row, column=2, sticky="w", padx=4)
+        if unit:
+            ttk.Label(f, text=unit).pack(side="left")
+        if note:
+            hint(f, note, wrap=230).pack(side="left", padx=(6 if unit else 0, 0))

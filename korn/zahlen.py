@@ -1,5 +1,13 @@
-"""Zahlen einlesen und für Blatt und Protokoll formatieren (Komma als Dezimalzeichen)."""
+"""Zahlen einlesen und für Blatt und Protokoll formatieren (Dezimalzeichen der aktuellen Sprache)."""
 from __future__ import annotations
+
+from .i18n import dezimal
+
+
+def dez(s: str) -> str:
+    """Punkt im Zahlentext durch das Dezimalzeichen der aktuellen Sprache ersetzen (de: Komma)."""
+    return s.replace(".", dezimal())
+
 
 def num(x) -> float | None:
     """Zahl aus Eingabe (Komma oder Punkt); None bei leer/ungültig."""
@@ -24,7 +32,7 @@ def r_units(x: float | None, dichte: bool = False) -> float | None:
 
 
 def fmt(x, nd=2) -> str:
-    return "–" if x is None else f"{x:.{nd}f}".replace(".", ",")
+    return "–" if x is None else dez(f"{x:.{nd}f}")
 
 
 def fmt_d(x) -> str:
@@ -33,17 +41,17 @@ def fmt_d(x) -> str:
     s = f"{x:.3g}"
     if "e" in s:
         s = f"{x:.6f}".rstrip("0")
-    return s.replace(".", ",")
+    return dez(s)
 
 
 def fmt_sci(k: float) -> str:
     m, e = f"{k:.1e}".split("e")
-    return f"{m.replace('.', ',')}$\\cdot10^{{{int(e)}}}$"
+    return f"{dez(m)}$\\cdot10^{{{int(e)}}}$"
 
 
 def fmt_sci_plain(k: float) -> str:
     m, e = f"{k:.1e}".split("e")
-    return f"{m.replace('.', ',')}e{int(e)}"
+    return f"{dez(m)}e{int(e)}"
 
 
 def parse_prozente(text) -> list[float]:

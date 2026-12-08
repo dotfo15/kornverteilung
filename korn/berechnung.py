@@ -6,6 +6,7 @@ import numpy as np
 from .baender import band_check
 from .darstellung import axis_config
 from .ergebnis import CurveResult, d_at, p_at
+from .i18n import tr
 from .klassifikation import (KF_VERFAHREN, bodengruppe, frostklasse, kf_value, kf_verfahren, kornkennziffer,
                              plastizitaet)
 from .kurvenform import smooth_curve
@@ -44,9 +45,9 @@ def calc_curve(k: dict, ar: dict, kf_method: str, meta: dict | None = None,
         d = np.concatenate(parts_d); p = np.concatenate(parts_p); fl = np.concatenate(flags)
         aw = []
         if sieve is not None:
-            aw.append("Nasssiebung" if s.get("nass") else "Trockensiebung")
+            aw.append(tr("Nasssiebung") if s.get("nass") else tr("Trockensiebung"))
         if sed is not None:
-            aw.append("Sedimentation")
+            aw.append(tr("Sedimentation"))
     o = np.argsort(d, kind="stable")
     res.d, res.p, res.is_sieve = d[o], p[o], fl[o]
     res.kurvenform = k.get("kurvenform") or "linear"
@@ -75,7 +76,7 @@ def calc_curve(k: dict, ar: dict, kf_method: str, meta: dict | None = None,
     res.kkz = kornkennziffer([ton, schluff, sand, kies, steine])
     res.plast = plastizitaet(num(k.get("w_l")), num(k.get("w_p")))
     if res.plast and res.plast[2] < 0:
-        res.warnings.append("Ausrollgrenze größer als Fließgrenze")
+        res.warnings.append(tr("Ausrollgrenze größer als Fließgrenze"))
         res.plast = None
     res.bodengruppe = k.get("bodengruppe") or bodengruppe(fines, kies, c["Cu"], c["Cc"], k.get("feinkorn_typ", ""),
                                                          res.plast)
@@ -85,7 +86,7 @@ def calc_curve(k: dict, ar: dict, kf_method: str, meta: dict | None = None,
     if res.kf is not None:
         res.kf_text = f"{fmt_sci(res.kf)} m/s" if res.kf_valid else f"({fmt_sci(res.kf)}) m/s"
         if not res.kf_valid:
-            res.warnings.append(f"kf nach {kf_method} außerhalb des Gültigkeitsbereichs")
+            res.warnings.append(tr("kf nach {verfahren} außerhalb des Gültigkeitsbereichs", verfahren=kf_method))
     return res
 
 
@@ -114,7 +115,7 @@ def calc_all(project: dict) -> list[CurveResult | None]:
     for j, b in enumerate(project.get("baender", []) or []):
         if not (b.get("aktiv", True) and b.get("pruefen", True)):
             continue
-        name = b.get("name") or f"Band {j + 1}"
+        name = b.get("name") or tr("Band {n}", n=j + 1)
         for r in res:
             if r is None:
                 continue
@@ -123,5 +124,5 @@ def calc_all(project: dict) -> list[CurveResult | None]:
                 continue
             r.baender.append((name, chk[0], chk[1]))
             if chk[0] is False:
-                r.warnings.append(f"außerhalb von „{name}“")
+                r.warnings.append(tr("außerhalb von „{name}“", name=name))
     return res

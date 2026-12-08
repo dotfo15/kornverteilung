@@ -6,6 +6,8 @@ from tkinter import ttk
 
 import korn
 
+from .sprache import T
+from .stil import hint
 from .widgets import LibraryBar, Scrollable, field
 
 DEFAULTS = {key: default for key, _, default in korn.ARAEOMETER_FIELDS}
@@ -14,22 +16,21 @@ DEFAULTS = {key: default for key, _, default in korn.ARAEOMETER_FIELDS}
 class AraeometerTab(Scrollable):
     def __init__(self, master, on_change):
         super().__init__(master)
-        f = ttk.Frame(self.inner, padding=8)
-        f.pack(fill="x")
+        f = ttk.LabelFrame(self.inner, text=T("Kalibrierung und Abmessungen"), padding=8)
+        f.pack(fill="x", padx=8, pady=8)
         self.ar: dict[str, tk.Variable] = {}
-        ttk.Label(f, text="Gilt für alle Kurven. Ablesungen als R = (ρ − 1)·1000\noder direkt als Dichte "
-                          "(Häkchen setzen).", foreground="#555").grid(row=0, column=0, columnspan=3, sticky="w",
-                                                                         pady=(0, 6))
+        hint(f, T("Gilt für alle Kurven. Ablesungen als R = (ρ − 1)·1000 oder direkt als Dichte (Häkchen setzen)."),
+             wrap=480).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 6))
         self.ar["dichte"] = tk.BooleanVar(value=False)
         self.ar["dichte"].trace_add("write", lambda *a: on_change())
-        ttk.Checkbutton(f, text="Ablesungen sind Dichten (z. B. 1,0215)", variable=self.ar["dichte"]).grid(
+        ttk.Checkbutton(f, text=T("Ablesungen sind Dichten (z. B. 1,0215)"), variable=self.ar["dichte"]).grid(
             row=1, column=0, columnspan=3, sticky="w")
         for i, (key, lab, default) in enumerate(korn.ARAEOMETER_FIELDS, 2):
             v = tk.StringVar(value=default)
             v.trace_add("write", lambda *a: on_change())
             self.ar[key] = v
-            field(f, i, lab, v, 10)
-        LibraryBar(f, "araeometer", "Gespeichert", self.get, self.apply_saved).grid(
+            field(f, i, T(lab), v, 10)
+        LibraryBar(f, "araeometer", T("Gespeichert"), self.get, self.apply_saved).grid(
             row=len(korn.ARAEOMETER_FIELDS) + 3, column=0, columnspan=3, sticky="w", pady=(10, 0))
 
     def get(self) -> dict:

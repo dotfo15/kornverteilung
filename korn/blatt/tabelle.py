@@ -6,6 +6,7 @@ import textwrap
 from matplotlib.lines import Line2D
 
 from ..darstellung import style
+from ..i18n import tr
 from ..klassifikation import kf_verfahren
 from ..zahlen import fmt, fmt_d
 from .layout import ROW, X0, YP, YV, _fx, _fy, _line, _text
@@ -23,9 +24,9 @@ def draw_table(fig, project: dict, results: list) -> None:
     cw = (TX1 - TX0) / ncol
     fs = min(7.5, max(4.5, cw / 5.5))
     CX = [X0] + [TX0 + j * cw for j in range(ncol)] + [TX1]
-    labels = ["Kurve Nr.:", "Arbeitsweise", "$C_u = d_{60}/d_{10}$ / $C_c$ / Median",
-              "Bodengruppe / Frostempf.kl.", "Geologische Bezeichnung", f"kf-Wert ({method})",
-              "Kornkennziffer (T U S G X)"]
+    labels = [tr("Kurve Nr.:"), tr("Arbeitsweise"), tr("$C_u = d_{60}/d_{10}$ / $C_c$ / Median"),
+              tr("Bodengruppe / Frostempf.kl."), tr("Geologische Bezeichnung"), tr("kf-Wert ({verfahren})", verfahren=method),
+              tr("Kornkennziffer (T U S G X)")]
     for j in range(1, 7):
         _line(fig, X0, YP + j * ROW, TX1, YP + j * ROW, lw=0.6)
     for x in CX[1:]:
@@ -41,7 +42,7 @@ def draw_table(fig, project: dict, results: list) -> None:
         _line(fig, x0 + 1.5, y0, x0 + 1.5 + ll, y0, lw=1.4, color=st["color"], ls=st["ls"])
         fig.add_artist(Line2D([_fx(x0 + 1.5 + ll / 2)], [_fy(y0)], transform=fig.transFigure,
                               marker=st["marker"], ms=4, color=st["color"]))
-        _text(fig, x0 + 3 + ll, y0, r.name or f"Kurve {i + 1}", fs)
+        _text(fig, x0 + 3 + ll, y0, r.name or tr("Kurve {n}", n=i + 1), fs)
         c = r.char
         geol = kurven[i].get("geol_bezeichnung", "") if i < len(kurven) else ""
         cells = [r.arbeitsweise,
@@ -51,10 +52,10 @@ def draw_table(fig, project: dict, results: list) -> None:
                  r.kkz]
         for j, s in enumerate(cells, 1):
             _text(fig, xc, YP + (j + 0.5) * ROW, s, fs, ha="center")
-    _text(fig, TX1 + 2.2, YP + 0.5 * ROW, "Bemerkungen", 7.5)
+    _text(fig, TX1 + 2.2, YP + 0.5 * ROW, tr("Bemerkungen"), 7.5)
     lines = []
     for para in g("bemerkungen").splitlines():
         lines += textwrap.wrap(para, 46) or [""]
     for j, ln in enumerate(lines[:8]):
         _text(fig, TX1 + 2.2, YP + 0.5 * ROW + 3.4 * (j + 1), ln, 7)
-    _text(fig, X0 + 2.2, YV + 2.3, "Visuelle Beschreibung der Probe nach ISO 14688-1:   " + g("visuelle_beschreibung"), 7.5)
+    _text(fig, X0 + 2.2, YV + 2.3, tr("Visuelle Beschreibung der Probe nach ISO 14688-1:") + "   " + g("visuelle_beschreibung"), 7.5)

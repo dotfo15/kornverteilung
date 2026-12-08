@@ -35,6 +35,7 @@ import korn
 
 from . import einstellungen
 from .einstellungen import load_settings, save_settings
+from .sprache import T
 
 REPO = "dotfo15/kornverteilung"
 API_PREFIX = "https://api.github.com/"
@@ -137,8 +138,8 @@ def latest_release() -> dict:
         data = json.loads(_get(LATEST_URL))
     except urllib.error.HTTPError as e:
         if e.code in (401, 403, 404):
-            hint = "" if github_token() else " Ohne Token sind nur öffentliche Releases sichtbar."
-            raise NoRelease(f"Kein Release gefunden oder kein Zugriff (HTTP {e.code}).{hint}") from e
+            hint = "" if github_token() else " " + T("Ohne Token sind nur öffentliche Releases sichtbar.")
+            raise NoRelease(T("Kein Release gefunden oder kein Zugriff (HTTP {code}).", code=e.code) + hint) from e
         raise
     tag = data.get("tag_name", "")
     version = ".".join(map(str, parse_version(tag) or ())) or tag
@@ -160,10 +161,10 @@ def latest_release() -> dict:
 def download_setup(rel: dict, progress=None) -> Path:
     """Setup laden und mit der veröffentlichten SHA-256-Prüfsumme vergleichen."""
     if not rel.get("setup_url") or not rel.get("sha_url"):
-        raise ValueError("Das Release enthält kein Setup mit Prüfsumme.")
+        raise ValueError(T("Das Release enthält kein Setup mit Prüfsumme."))
     expected = _get(rel["sha_url"], "application/octet-stream").decode("ascii", "replace").split()[0].lower()
     if not re.fullmatch(r"[0-9a-f]{64}", expected):
-        raise ValueError("Die Prüfsummendatei ist ungültig.")
+        raise ValueError(T("Die Prüfsummendatei ist ungültig."))
     target = Path(tempfile.mkdtemp(prefix="kornverteilung-update-")) / SETUP_NAME.format(version=rel["version"])
     h = hashlib.sha256()
     with _open(rel["setup_url"], "application/octet-stream") as r, open(target, "wb") as f:
@@ -177,7 +178,7 @@ def download_setup(rel: dict, progress=None) -> Path:
                 progress(done, total)
     if h.hexdigest() != expected:
         target.unlink(missing_ok=True)
-        raise ValueError("Die Prüfsumme des geladenen Setups stimmt nicht. Das Update wurde nicht installiert.")
+        raise ValueError(T("Die Prüfsumme des geladenen Setups stimmt nicht. Das Update wurde nicht installiert."))
     return target
 
 
@@ -264,15 +265,17 @@ class Updater:
         if "err" in result:
             if manual:
                 e = result["err"]
-                msg = (str(e) + "\n\nIst das Repository noch privat, sind Updates erst nach der Veröffentlichung "
-                       "sichtbar.") if isinstance(e, NoRelease) else f"Keine Verbindung zu GitHub:\n{e}"
-                messagebox.showinfo("Updates", msg, parent=self.app)
+                msg = (str(e) + "\n\n" + T("Ist das Repository noch privat, sind Updates erst nach der "
+                                            "Veröffentlichung sichtbar.")) if isinstance(e, NoRelease) \
+                    else T("Keine Verbindung zu GitHub:\n{fehler}", fehler=e)
+                messagebox.showinfo(T("Updates"), msg, parent=self.app)
             return
         _store(zuletzt_geprueft=dt.datetime.now().isoformat(timespec="seconds"))
         rel = result["rel"]
         if not is_newer(rel["version"]):
             if manual:
-                messagebox.showinfo("Updates", f"Kornverteilung {korn.__version__} ist aktuell.", parent=self.app)
+                messagebox.showinfo(T("Updates"), T("Kornverteilung {version} ist aktuell.", version=korn.__version__),
+                                    parent=self.app)
             return
         if not manual and _state().get("ueberspringen") == rel["version"]:
             return
@@ -280,13 +283,13 @@ class Updater:
 
     def install(self, rel):
         if not can_self_update():
-            messagebox.showinfo("Updates", "Diese Kornverteilung läuft aus dem Quellcode und kann sich nicht selbst "
-                                           "aktualisieren. Die Release-Seite wird geöffnet.", parent=self.app)
+            messagebox.showinfo(T("Updates"), T("Diese Kornverteilung läuft aus dem Quellcode und kann sich nicht "
+                                                "selbst aktualisieren. Die Release-Seite wird geöffnet."), parent=self.app)
             webbrowser.open(rel["page"])
             return
         ans = messagebox.askyesnocancel(
-            "Update installieren", "Die App wird für das Update geschlossen und danach neu gestartet.\n\n"
-                                   "Vorher das aktuelle Projekt speichern?", parent=self.app)
+            T("Update installieren"), T("Die App wird für das Update geschlossen und danach neu gestartet.\n\n"
+                                        "Vorher das aktuelle Projekt speichern?"), parent=self.app)
         if ans is None:
             return
         if ans:
@@ -308,8 +311,8 @@ class Updater:
         def show():
             if "p" in result:
                 d, t = result["p"]
-                status.set(f"Update {rel['version']} wird geladen … {d * 100 // t if t else d // 1_000_000} "
-                           f"{'%' if t else 'MB'}")
+                status.set(T("Update {version} wird geladen …", version=rel["version"])
+                           + f" {d * 100 // t if t else d // 1_000_000} {'%' if t else 'MB'}")
             if th.is_alive():
                 self.app.after(300, show)
             else:
@@ -318,11 +321,12 @@ class Updater:
         def done():
             if "err" in result:
                 status.set("")
-                messagebox.showerror("Update", f"Das Update konnte nicht geladen werden:\n{result['err']}\n\n"
-                                               "Die Release-Seite wird geöffnet.", parent=self.app)
+                messagebox.showerror(T("Update"), T("Das Update konnte nicht geladen werden:\n{fehler}\n\n"
+                                                    "Die Release-Seite wird geöffnet.", fehler=result["err"]),
+                                     parent=self.app)
                 webbrowser.open(rel["page"])
                 return
-            status.set(f"Update {rel['version']} wird installiert …")
+            status.set(T("Update {version} wird installiert …", version=rel["version"]))
             subprocess.Popen(setup_command(result["file"]), close_fds=True)
             self.app.after(500, self.app.destroy)
 
@@ -334,33 +338,34 @@ class Updater:
 class UpdateDialog(tk.Toplevel):
     def __init__(self, app, rel, updater: Updater):
         super().__init__(app)
-        self.title("Update verfügbar")
+        self.title(T("Update verfügbar"))
         self.transient(app)
         self.resizable(False, False)
         f = ttk.Frame(self, padding=12)
         f.pack(fill="both", expand=True)
-        ttk.Label(f, text=f"Kornverteilung {rel['version']} ist verfügbar (installiert: {korn.__version__}).",
+        ttk.Label(f, text=T("Kornverteilung {version} ist verfügbar (installiert: {installiert}).",
+                            version=rel["version"], installiert=korn.__version__),
                   font=("Segoe UI", 10, "bold")).pack(anchor="w")
         if rel["notes"].strip():
-            ttk.Label(f, text="Änderungen:").pack(anchor="w", pady=(8, 2))
+            ttk.Label(f, text=T("Änderungen:")).pack(anchor="w", pady=(8, 2))
             t = tk.Text(f, width=72, height=12, wrap="word", font=("Segoe UI", 9), relief="solid", borderwidth=1)
             t.insert("1.0", rel["notes"].strip())
             t.configure(state="disabled")
             t.pack(fill="both")
         auto = tk.BooleanVar(value=auto_check_enabled())
-        ttk.Checkbutton(f, text="Beim Start automatisch nach Updates suchen", variable=auto,
+        ttk.Checkbutton(f, text=T("Beim Start automatisch nach Updates suchen"), variable=auto,
                         command=lambda: set_auto_check(auto.get())).pack(anchor="w", pady=(8, 0))
         bb = ttk.Frame(f)
         bb.pack(fill="x", pady=(10, 0))
         can_auto = bool(rel.get("setup_url") and rel.get("sha_url"))
-        b_now = ttk.Button(bb, text="Jetzt aktualisieren", command=lambda: (self.destroy(), updater.install(rel)))
+        b_now = ttk.Button(bb, text=T("Jetzt aktualisieren"), command=lambda: (self.destroy(), updater.install(rel)))
         b_now.pack(side="left")
         if not can_auto:
             b_now.state(["disabled"])
-        ttk.Button(bb, text="Release-Seite öffnen", command=lambda: webbrowser.open(rel["page"])).pack(
+        ttk.Button(bb, text=T("Release-Seite öffnen"), command=lambda: webbrowser.open(rel["page"])).pack(
             side="left", padx=6)
-        ttk.Button(bb, text="Diese Version überspringen",
+        ttk.Button(bb, text=T("Diese Version überspringen"),
                    command=lambda: (_store(ueberspringen=rel["version"]), self.destroy())).pack(side="right")
-        ttk.Button(bb, text="Später", command=self.destroy).pack(side="right", padx=6)
+        ttk.Button(bb, text=T("Später"), command=self.destroy).pack(side="right", padx=6)
         self.bind("<Escape>", lambda e: self.destroy())
         self.grab_set()

@@ -12,6 +12,8 @@ und in der App beim Update angezeigt.
 - Automatische Tests der Formeln mit Quellen; Übersicht in `docs/VERIFIKATION.md`.
 - Mischkurven: neue Kurvenart „Mischung aus anderen Kurven“ mit Massenanteilen der gemessenen Kurven. Durchgang P_mix(d) = Σ a·P(d) / Σ a; Kennwerte, Bodengruppe, kf und Körnungsband-Prüfung wie bei gemessenen Kurven; Mischtabelle im Berechnungsprotokoll. Ausgangskurven dürfen ausgeblendet sein.
 - Mischungsanteile für ein Körnungsband suchen: Knopf „Anteile an Körnungsband anpassen…“ bei Mischkurven. Sucht in ganzen Prozent die Aufteilung, die möglichst mittig im Band liegt, oder, wenn das Band nicht erreichbar ist, die mit der kleinsten Überschreitung.
+- Englisch: Programm und Formblatt getrennt einstellbar. Sprache des Programms oben rechts; Sprache des Formblatts (mit Protokoll und PDF) in den Kopfdaten, wird im Projekt gespeichert. Im englischen Formblatt Dezimalpunkt.
+- Oberfläche überarbeitet: Abschnitte je Reiter, Formelzeichen mit echter Tiefstellung (w_L, ρ_s, V_h …), Hinweise umbrechen statt abgeschnitten zu werden, gruppierte Werkzeugleiste, Mischkurven-Reiter mit ∑.
 
 ## 0.2.0
 

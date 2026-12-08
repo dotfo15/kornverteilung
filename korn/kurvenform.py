@@ -4,11 +4,13 @@ from __future__ import annotations
 import numpy as np
 
 from .ergebnis import CurveResult
+from .i18n import N_, tr
 from .zahlen import fmt
 
 
-KURVENFORMEN = {"linear": "linear (Polygonzug)", "spline": "Spline (glatt, durch alle Punkte)",
-                "polynom": "Polynom (Ausgleichskurve)"}
+# Anzeigetexte (deutsch, N_): bei der Anzeige mit tr() übersetzen
+KURVENFORMEN = {"linear": N_("linear (Polygonzug)"), "spline": N_("Spline (glatt, durch alle Punkte)"),
+                "polynom": N_("Polynom (Ausgleichskurve)")}
 
 
 def _pchip(x, y, xs):
@@ -58,9 +60,10 @@ def smooth_curve(d, p, form: str, grad: int, res: CurveResult):
         xs = np.linspace(fx[0], fx[-1], 400)
         ys = np.maximum.accumulate(np.clip(np.polyval(coef, xs), 0, 100))  # Summenlinie muss monoton steigen
         resid = np.abs(fy - np.polyval(coef, fx)).max()
-        res.curve_note = f"Polynom Grad {deg} in log d, größte Abweichung zu den Messpunkten {fmt(resid, 1)} %"
+        res.curve_note = tr("Polynom Grad {grad} in log d, größte Abweichung zu den Messpunkten {abw} %",
+                             grad=deg, abw=fmt(resid, 1))
         if resid > 3:
-            res.warnings.append(f"Polynom weicht bis {fmt(resid, 1)} % von Messpunkten ab")
+            res.warnings.append(tr("Polynom weicht bis {abw} % von Messpunkten ab", abw=fmt(resid, 1)))
         # die gekürzten Plateaupunkte außerhalb des Ausgleichsbereichs unverändert anhängen
         lo, hi = ux < fx[0], ux > fx[-1]
         xs = np.concatenate([ux[lo], xs, ux[hi]])

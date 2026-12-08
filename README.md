@@ -23,7 +23,13 @@ Projektdateien haben die Endung **`.korn`** (lesbares JSON). Ältere `.json`-Pro
 | `installer/` | PyInstaller-Spec, Inno-Setup-Skript, `build.py` |
 | `assets/` | Programmsymbol (`make_icon.py` erzeugt es neu) |
 
-Einstellungen (Standardlogo, gespeicherte Siebsätze, Aräometer, Bänder) liegen in `%APPDATA%\Kornverteilung\einstellungen.json`.
+Einstellungen (Standardlogo, gespeicherte Siebsätze, Aräometer, Bänder, Sprache) liegen in `%APPDATA%\Kornverteilung\einstellungen.json`.
+
+## Sprachen
+
+Deutsch und Englisch. Die **Sprache des Programms** wählt man oben rechts (gilt für alle Projekte, das Fenster wird mit dem offenen Projekt neu aufgebaut). Die **Sprache des Formblatts** (auch Protokoll und PDF) steht in den Kopfdaten und wird mit dem Projekt gespeichert; ältere Projekte sind deutsch.
+
+Quelltext ist Deutsch, der deutsche Text ist der Schlüssel (`korn/i18n.py`: `tr`, `N_`, `use`; in der Oberfläche `T`). Übersetzungen stehen in `korn/sprachen/en_ausgabe.py` (Formblatt, Protokoll, Meldungen) und `en_oberflaeche.py` (Fenster). `tests/test_sprachen.py` schlägt fehl, wenn ein markierter Text keine Übersetzung hat. Eine weitere Sprache: Katalog anlegen, in `SPRACHEN` und `katalog()` eintragen.
 
 ## Tests
 

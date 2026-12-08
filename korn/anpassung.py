@@ -20,6 +20,7 @@ import numpy as np
 
 from .baender import band_points
 from .ergebnis import CurveResult, p_at
+from .i18n import tr
 from .zahlen import fmt, fmt_d
 
 MAX_QUELLEN = 6
@@ -78,16 +79,16 @@ def fit_anteile(quellen: list[CurveResult], band: dict) -> Anpassung | None:
     if pts is None:
         return None
     if not quellen:
-        raise ValueError("keine Ausgangskurve gewählt")
+        raise ValueError(tr("keine Ausgangskurve gewählt"))
     if len(quellen) > MAX_QUELLEN:
-        raise ValueError(f"höchstens {MAX_QUELLEN} Ausgangskurven")
+        raise ValueError(tr("höchstens {n} Ausgangskurven", n=MAX_QUELLEN))
     for q in quellen:
         if len(q.curve_d) < 2:
-            raise ValueError(f"„{q.name}“ hat keine Körnungslinie")
+            raise ValueError(tr("„{name}“ hat keine Körnungslinie", name=q.name))
     bd, lo, hi = pts
     xs, P = _stellen(quellen, bd)
     if len(xs) < 2:
-        raise ValueError("Ausgangskurven und Band haben keinen gemeinsamen Korngrößenbereich")
+        raise ValueError(tr("Ausgangskurven und Band haben keinen gemeinsamen Korngrößenbereich"))
     lx = np.log10(xs)
     plo = np.interp(lx, np.log10(bd), lo)
     phi = np.interp(lx, np.log10(bd), hi)
@@ -117,20 +118,21 @@ def fit_anteile(quellen: list[CurveResult], band: dict) -> Anpassung | None:
     if ok:
         dist = np.minimum(m - plo, phi - m)[breit] if breit.any() else np.array([])
         abstand = float(dist.min()) if len(dist) else None
-        txt = "Mischung liegt im Band"
+        txt = tr("Mischung liegt im Band")
         if abstand is not None:
             k = int(np.argmin(np.where(breit, np.minimum(m - plo, phi - m), np.inf)))
-            txt += f"; kleinster Abstand zu einer Grenze {fmt(abstand, 1)} % (bei d = {fmt_d(xs[k])} mm)"
+            txt += tr("; kleinster Abstand zu einer Grenze {abstand} % (bei d = {d} mm)", abstand=fmt(abstand, 1), d=fmt_d(xs[k]))
     else:
         abstand = None
         notes = []
         if over.max() > _TOL:
             k = int(over.argmax())
-            notes.append(f"bis {fmt(over[k], 1)} % über der Obergrenze (bei d = {fmt_d(xs[k])} mm)")
+            notes.append(tr("bis {p} % über der Obergrenze (bei d = {d} mm)", p=fmt(over[k], 1), d=fmt_d(xs[k])))
         if under.max() > _TOL:
             k = int(under.argmax())
-            notes.append(f"bis {fmt(under[k], 1)} % unter der Untergrenze (bei d = {fmt_d(xs[k])} mm)")
-        txt = "Band mit diesen Ausgangskurven nicht erreichbar; beste Mischung " + ", ".join(notes)
+            notes.append(tr("bis {p} % unter der Untergrenze (bei d = {d} mm)", p=fmt(under[k], 1), d=fmt_d(xs[k])))
+        txt = tr("Band mit diesen Ausgangskurven nicht erreichbar; beste Mischung {abweichungen}", abweichungen=", ".join(notes))
     if xs[0] > bd[0] * 1.0001 or xs[-1] < bd[-1] * 0.9999:
-        txt += f" (geprüft nur {fmt_d(xs[0])}–{fmt_d(xs[-1])} mm, die Ausgangskurven decken das Band nicht ganz ab)"
+        txt += tr(" (geprüft nur {von}–{bis} mm, die Ausgangskurven decken das Band nicht ganz ab)",
+                  von=fmt_d(xs[0]), bis=fmt_d(xs[-1]))
     return Anpassung([int(a) for a in best], ok, txt, V, abstand)

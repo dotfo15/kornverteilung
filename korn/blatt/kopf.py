@@ -1,17 +1,19 @@
 """Kopf des Formblatts: Logo, Angaben links, Titel Mitte, Entnahme rechts."""
 from __future__ import annotations
 
+from ..i18n import N_, tr
 from ..logo import logo_array
 from ..zahlen import num
 from .layout import X0, X1, Y0, YH, _fit_text, _line, _rect, _text, _text_mm, _wrap_mm
 
 
-META_LEFT = [("pruefungs_nr", "Prüfungs-Nr."), ("bauvorhaben", "Bauvorhaben"),
-             ("ausgefuehrt_durch", "Ausgeführt durch"), ("am", "am"), ("bemerkung", "Bemerkung")]
-META_RIGHT = [("entnahmestelle", "Entnahmestelle"), ("station", "Station [m rechts der Achse]"),
-              ("entnahmetiefe", "Entnahmetiefe [m unter GOK]"), ("bodenart", "Bodenart"),
-              ("art_entnahme", "Art der Entnahme"), ("entnahme_am", "Entnahme am"),
-              ("entnahme_durch", "Entnahme durch")]
+# (Schlüssel, Bezeichnung): Bezeichnungen deutsch (N_), bei der Anzeige mit tr() übersetzen
+META_LEFT = [("pruefungs_nr", N_("Prüfungs-Nr.")), ("bauvorhaben", N_("Bauvorhaben")),
+             ("ausgefuehrt_durch", N_("Ausgeführt durch")), ("am", N_("am")), ("bemerkung", N_("Bemerkung"))]
+META_RIGHT = [("entnahmestelle", N_("Entnahmestelle")), ("station", N_("Station [m rechts der Achse]")),
+              ("entnahmetiefe", N_("Entnahmetiefe [m unter GOK]")), ("bodenart", N_("Bodenart")),
+              ("art_entnahme", N_("Art der Entnahme")), ("entnahme_am", N_("Entnahme am")),
+              ("entnahme_durch", N_("Entnahme durch"))]
 
 
 def auto_title(project, results) -> str:
@@ -19,10 +21,10 @@ def auto_title(project, results) -> str:
     if t:
         return t
     if any(r and r.sed_rows for r in results):
-        return "Sieb-/Sedimentationsanalyse"
+        return tr("Sieb-/Sedimentationsanalyse")
     if any(k.get("siebung", {}).get("nass") for k in project.get("kurven", [])):
-        return "Naß-/Trockensiebung"
-    return "Trockensiebung"
+        return tr("Naß-/Trockensiebung")
+    return tr("Trockensiebung")
 
 
 def draw_header(fig, project: dict, results: list) -> None:
@@ -58,12 +60,12 @@ def draw_header(fig, project: dict, results: list) -> None:
     # Kopf links: [Logo] Bezeichnungen: Werte
     label_r = 44.5
     if lw and side == "links":
-        longest = max(_text_mm(lab + ":", 8.5) for _, lab in META_LEFT)
+        longest = max(_text_mm(tr(lab) + ":", 8.5) for _, lab in META_LEFT)
         label_r = max(label_r, X0 + 2.5 + lw + 3 + longest)
     val_w = c1 - 1 - label_r - 1.5
     for i, (key, lab) in zip([0, 1, 3, 4, 5], META_LEFT):
         y = Y0 + 3.8 + i * 4.2
-        _text(fig, label_r, y, lab + ":", ha="right")
+        _text(fig, label_r, y, tr(lab) + ":", ha="right")
         if key == "bauvorhaben":   # darf in die freie Zeile darunter umbrechen
             lines = _wrap_mm(g(key), val_w, 8.5)
             _fit_text(fig, label_r + 1.5, y, lines[0] if lines else "", val_w)
@@ -72,16 +74,21 @@ def draw_header(fig, project: dict, results: list) -> None:
             _fit_text(fig, label_r + 1.5, y, g(key), val_w)
     # Kopf Mitte
     cx, cw = (c1 + c2) / 2, c2 - c1 - 4
-    _fit_text(fig, cx, Y0 + 6.6, "Bestimmung der Korngrößenverteilung", cw, 9.5, ha="center")
+    _fit_text(fig, cx, Y0 + 6.6, tr("Bestimmung der Korngrößenverteilung"), cw, 9.5, ha="center")
     _fit_text(fig, cx, Y0 + 16.4, auto_title(project, results), cw, 15, min_size=9, ha="center")
-    _fit_text(fig, cx, Y0 + 25, "nach DIN EN ISO 17892-4", cw, 9.5, ha="center")
+    _fit_text(fig, cx, Y0 + 25, tr("nach DIN EN ISO 17892-4"), cw, 9.5, ha="center")
     # Kopf rechts: Bezeichnungen: Werte Einheit
-    right = [(0, "Entnahmestelle:", "entnahmestelle", None), (1, "Station:", "station", "m rechts der Achse"),
-             (2, "Entnahmetiefe:", "entnahmetiefe", "m unter GOK"), (3, "Bodenart:", "bodenart", None),
-             (5, "Art der Entnahme:", "art_entnahme", None), (6, "Entnahme am:", "entnahme_am", None)]
+    einheiten = (tr("m rechts der Achse"), tr("m unter GOK"))
+    right = [(0, tr("Entnahmestelle") + ":", "entnahmestelle", None),
+             (1, tr("Station") + ":", "station", einheiten[0]),
+             (2, tr("Entnahmetiefe") + ":", "entnahmetiefe", einheiten[1]),
+             (3, tr("Bodenart") + ":", "bodenart", None),
+             (5, tr("Art der Entnahme") + ":", "art_entnahme", None),
+             (6, tr("Entnahme am") + ":", "entnahme_am", None)]
+    durch = tr("durch") + ":"
     lab_r = c2 + 26.6
     r_end = c3 - 1.5
-    unit_x = min(256.0, r_end - max(_text_mm(u, 8.5) for u in ("m rechts der Achse", "m unter GOK")))
+    unit_x = min(256.0, r_end - max(_text_mm(u, 8.5) for u in einheiten))
     durch_x = min(255.0, r_end - 30)                                         # rechte Kante von "durch:"
     for i, lab, key, unit in right:
         y = Y0 + 3.6 + i * 4.2
@@ -90,9 +97,9 @@ def draw_header(fig, project: dict, results: list) -> None:
             _fit_text(fig, lab_r + 1.4, y, g(key), unit_x - 1 - lab_r - 1.4)
             _text(fig, unit_x, y, unit)
         elif key == "entnahme_am":
-            _fit_text(fig, lab_r + 1.4, y, g(key), durch_x - _text_mm("durch:", 8.5) - 2 - lab_r - 1.4)
+            _fit_text(fig, lab_r + 1.4, y, g(key), durch_x - _text_mm(durch, 8.5) - 2 - lab_r - 1.4)
         else:
             _fit_text(fig, lab_r + 1.4, y, g(key), r_end - lab_r - 1.4)
     y = Y0 + 3.6 + 6 * 4.2
-    _text(fig, durch_x, y, "durch:", ha="right")
+    _text(fig, durch_x, y, durch, ha="right")
     _fit_text(fig, durch_x + 1.5, y, g("entnahme_durch"), r_end - durch_x - 1.5)

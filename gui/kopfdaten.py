@@ -9,9 +9,16 @@ from tkinter import filedialog, messagebox, ttk
 import korn
 
 from .einstellungen import load_settings, save_settings
+from korn.i18n import SPRACHEN
+
+from . import sprache
+from .sprache import T
+from .stil import Choice, hint
 from .widgets import Scrollable, field
 
 META_DEFAULTS = {"kf_verfahren": "Beyer", "achse_bis": "100"}
+LOGO_SEITE = [korn.N_("links"), korn.N_("rechts")]
+LOGO_VERT = [korn.N_("oben"), korn.N_("mitte"), korn.N_("unten")]
 
 
 class KopfdatenTab(Scrollable):
@@ -25,11 +32,11 @@ class KopfdatenTab(Scrollable):
     # ------------------------------------------------------------ Aufbau
     def _build_logo(self):
         on_change = self.on_change
-        lf = ttk.LabelFrame(self.inner, text="Logo im Kopf", padding=6)
+        lf = ttk.LabelFrame(self.inner, text=T("Logo im Kopf"), padding=8)
         lf.pack(fill="x", padx=8, pady=(8, 0))
         self.logo: dict | None = None
         self._logo_thumb = None
-        self.logo_name = tk.StringVar(value="kein Logo")
+        self.logo_name = tk.StringVar(value=T("kein Logo"))
         self.logo_breite = tk.StringVar(value="30")
         self.logo_breite.trace_add("write", lambda *a: on_change())
         self.logo_seite = tk.StringVar(value="links")
@@ -40,56 +47,63 @@ class KopfdatenTab(Scrollable):
         self.logo_preview.grid(row=0, column=0, rowspan=5, padx=(0, 10), sticky="w")
         btns = ttk.Frame(lf)
         btns.grid(row=0, column=1, sticky="w")
-        ttk.Button(btns, text="Logo wählen…", command=self.choose_logo).pack(side="left")
-        ttk.Button(btns, text="Entfernen", command=lambda: (self.set_logo(None), on_change())).pack(
+        ttk.Button(btns, text=T("Logo wählen…"), command=self.choose_logo).pack(side="left")
+        ttk.Button(btns, text=T("Entfernen"), command=lambda: (self.set_logo(None), on_change())).pack(
             side="left", padx=4)
-        ttk.Label(lf, textvariable=self.logo_name, foreground="#555").grid(row=1, column=1, sticky="w")
+        ttk.Label(lf, textvariable=self.logo_name, style="Hint.TLabel").grid(row=1, column=1, sticky="w")
         wf = ttk.Frame(lf)
         wf.grid(row=2, column=1, sticky="w")
-        ttk.Label(wf, text="max. Breite").pack(side="left")
+        ttk.Label(wf, text=T("max. Breite")).pack(side="left")
         ttk.Spinbox(wf, from_=10, to=80, increment=5, width=5, textvariable=self.logo_breite).pack(
             side="left", padx=4)
         ttk.Label(wf, text="mm").pack(side="left")
         pf = ttk.Frame(lf)
         pf.grid(row=3, column=1, sticky="w", pady=(4, 0))
-        ttk.Label(pf, text="Seite").pack(side="left")
-        ttk.Combobox(pf, textvariable=self.logo_seite, values=["links", "rechts"], state="readonly",
-                     width=7).pack(side="left", padx=(4, 12))
-        ttk.Label(pf, text="senkrecht").pack(side="left")
-        ttk.Combobox(pf, textvariable=self.logo_vert, values=["oben", "mitte", "unten"], state="readonly",
-                     width=7).pack(side="left", padx=4)
-        ttk.Button(lf, text="Als Standard für neue Projekte", command=self.logo_as_default).grid(
+        ttk.Label(pf, text=T("Seite")).pack(side="left")
+        Choice(pf, self.logo_seite, LOGO_SEITE, width=8).pack(side="left", padx=(4, 12))
+        ttk.Label(pf, text=T("senkrecht")).pack(side="left")
+        Choice(pf, self.logo_vert, LOGO_VERT, width=8).pack(side="left", padx=4)
+        ttk.Button(lf, text=T("Als Standard für neue Projekte"), command=self.logo_as_default).grid(
             row=4, column=1, sticky="w", pady=(4, 0))
-        ttk.Label(lf, text="PNG, JPG, GIF, BMP, TIFF, WebP, SVG, PDF, EPS – wird in die Projektdatei "
-                           "eingebettet.", foreground="#777").grid(row=5, column=0, columnspan=2, sticky="w")
+        hint(lf, T("PNG, JPG, GIF, BMP, TIFF, WebP, SVG, PDF, EPS – wird in die Projektdatei eingebettet."),
+             wrap=480).grid(row=5, column=0, columnspan=2, sticky="w", pady=(4, 0))
 
     def _build_fields(self):
-        f = ttk.Frame(self.inner, padding=8)
-        f.pack(fill="x")
+        lf = ttk.LabelFrame(self.inner, text=T("Angaben im Formblatt"), padding=8)
+        lf.pack(fill="x", padx=8, pady=8)
+        f = lf
         row = 0
-        for key, lab in korn.META_LEFT + korn.META_RIGHT + [("visuelle_beschreibung", "Visuelle Beschreibung"),
-                                                             ("titel", "Titel (leer = automatisch)")]:
-            field(f, row, lab, self._var(key), 40)
+        for key, lab in korn.META_LEFT + korn.META_RIGHT + [("visuelle_beschreibung", korn.N_("Visuelle Beschreibung")),
+                                                             ("titel", korn.N_("Titel (leer = automatisch)"))]:
+            field(f, row, T(lab), self._var(key), 40)
             row += 1
-        ttk.Label(f, text="kf-Verfahren").grid(row=row, column=0, sticky="w")
-        ttk.Combobox(f, textvariable=self._var("kf_verfahren"), values=korn.KF_VERFAHREN, state="readonly",
-                     width=10).grid(row=row, column=1, sticky="w")
-        ttk.Label(f, text="im Formblatt; das Protokoll zeigt alle", foreground="#666").grid(
-            row=row, column=2, sticky="w", padx=3)
+        ttk.Label(f, text=T("Bemerkungen (Kasten rechts unten)")).grid(row=row, column=0, sticky="nw", pady=4)
+        self.bem = tk.Text(f, width=40, height=5, wrap="word", font=("Segoe UI", 9), relief="solid",
+                           borderwidth=1, highlightthickness=0)
+        self.bem.grid(row=row, column=1, columnspan=2, sticky="w", pady=4)
+
+        of = ttk.LabelFrame(self.inner, text=T("Auswertung und Darstellung"), padding=8)
+        of.pack(fill="x", padx=8, pady=(0, 8))
+        row = 0
+        ttk.Label(of, text=T("Sprache des Formblatts")).grid(row=row, column=0, sticky="w", padx=(0, 8))
+        Choice(of, self._var("sprache"), list(SPRACHEN.items()), width=12).grid(row=row, column=1, sticky="w",
+                                                                                 pady=2)
+        hint(of, T("auch Protokoll und PDF; unabhängig von der Sprache des Programms"), wrap=260).grid(
+            row=row, column=2, sticky="w", padx=4)
         row += 1
-        ttk.Label(f, text="Korngrößenachse bis").grid(row=row, column=0, sticky="w")
-        ttk.Combobox(f, textvariable=self._var("achse_bis"), values=["100", "630"], state="readonly",
-                     width=10).grid(row=row, column=1, sticky="w")
-        ttk.Label(f, text="mm  (630: Steine bis 200 mm, Blöcke darüber)", foreground="#666").grid(
-            row=row, column=2, sticky="w", padx=3)
+        ttk.Label(of, text=T("kf-Verfahren")).grid(row=row, column=0, sticky="w", padx=(0, 8))
+        Choice(of, self._var("kf_verfahren"), [(m, m) for m in korn.KF_VERFAHREN], width=12).grid(
+            row=row, column=1, sticky="w", pady=2)
+        hint(of, T("im Formblatt; das Protokoll zeigt alle"), wrap=260).grid(row=row, column=2, sticky="w", padx=4)
         row += 1
-        ttk.Label(f, text="Bemerkungen (Kasten rechts unten)").grid(row=row, column=0, sticky="nw", pady=4)
-        self.bem = tk.Text(f, width=40, height=6, wrap="word", font=("Segoe UI", 9))
-        self.bem.grid(row=row, column=1, sticky="w", pady=4)
+        ttk.Label(of, text=T("Korngrößenachse bis")).grid(row=row, column=0, sticky="w", padx=(0, 8))
+        Choice(of, self._var("achse_bis"), [("100", "100 mm"), ("630", "630 mm")], width=12).grid(
+            row=row, column=1, sticky="w", pady=2)
+        hint(of, T("630: Steine bis 200 mm, Blöcke darüber"), wrap=260).grid(row=row, column=2, sticky="w", padx=4)
         self.bem.bind("<<Modified>>", self._bem_changed)
 
     def _var(self, key) -> tk.StringVar:
-        v = tk.StringVar(value=META_DEFAULTS.get(key, ""))
+        v = tk.StringVar(value=self._default(key))
         v.trace_add("write", lambda *a: self.on_change())
         self.meta[key] = v
         return v
@@ -98,6 +112,11 @@ class KopfdatenTab(Scrollable):
         if self.bem.edit_modified():
             self.bem.edit_modified(False)
             self.on_change()
+
+    @staticmethod
+    def _default(key):
+        """Neue Projekte: Formblatt in der Sprache des Programms."""
+        return sprache.UI if key == "sprache" else META_DEFAULTS.get(key, "")
 
     # ------------------------------------------------------------ Daten
     def get(self) -> tuple[dict, dict | None]:
@@ -109,7 +128,8 @@ class KopfdatenTab(Scrollable):
 
     def set(self, meta: dict, logo: dict | None):
         for k, v in self.meta.items():
-            v.set(str(meta.get(k, META_DEFAULTS.get(k, ""))))
+            # ältere Projekte ohne Angabe sind deutsch
+            v.set(str(meta.get(k, "de" if k == "sprache" and meta else self._default(k))))
         self.meta["kf_verfahren"].set(korn.kf_verfahren(meta.get("kf_verfahren")))
         self.bem.delete("1.0", "end")
         self.bem.insert("1.0", meta.get("bemerkungen", ""))
@@ -130,7 +150,7 @@ class KopfdatenTab(Scrollable):
         self._logo_thumb = None
         arr = korn.logo_array(self.logo)
         if arr is None:
-            self.logo_name.set("kein Logo" if not self.logo else f"{self.logo['datei']} (nicht lesbar)")
+            self.logo_name.set(T("kein Logo") if not self.logo else T("{datei} (nicht lesbar)", datei=self.logo["datei"]))
             self.logo_preview.configure(image="")
             return
         from PIL import Image
@@ -146,14 +166,14 @@ class KopfdatenTab(Scrollable):
 
     def choose_logo(self):
         pats = " ".join("*" + e for e in korn.LOGO_EXTS)
-        p = filedialog.askopenfilename(title="Logo wählen", filetypes=[("Bilder und Grafiken", pats),
-                                                                        ("Alle Dateien", "*.*")])
+        p = filedialog.askopenfilename(title=T("Logo wählen"), filetypes=[(T("Bilder und Grafiken"), pats),
+                                                                           (T("Alle Dateien"), "*.*")])
         if not p:
             return
         try:
             self.set_logo(korn.logo_from_file(p))
         except Exception as e:  # noqa: BLE001
-            messagebox.showerror("Logo", f"Datei konnte nicht als Logo gelesen werden:\n{e}")
+            messagebox.showerror(T("Logo"), T("Datei konnte nicht als Logo gelesen werden:\n{fehler}", fehler=e))
             return
         self.on_change()
 
@@ -161,13 +181,13 @@ class KopfdatenTab(Scrollable):
         st = load_settings()
         if self.logo:
             st["standard_logo"] = {**self.logo, **self._logo_layout()}
-            msg = f"„{self.logo['datei']}“ wird ab jetzt in neue Projekte übernommen."
+            msg = T("„{datei}“ wird ab jetzt in neue Projekte übernommen.", datei=self.logo["datei"])
         else:
             st.pop("standard_logo", None)
-            msg = "Neue Projekte starten ab jetzt ohne Logo."
+            msg = T("Neue Projekte starten ab jetzt ohne Logo.")
         try:
             save_settings(st)
         except OSError as e:
-            messagebox.showerror("Logo", f"Einstellungen konnten nicht gespeichert werden:\n{e}")
+            messagebox.showerror(T("Logo"), T("Einstellungen konnten nicht gespeichert werden:\n{fehler}", fehler=e))
             return
         self.on_status(msg)

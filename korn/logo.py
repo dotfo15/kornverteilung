@@ -8,6 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .i18n import tr
+
 
 LOGO_RASTER = (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".webp", ".ico")
 LOGO_VECTOR = (".svg", ".pdf", ".eps", ".xps")
@@ -61,7 +63,8 @@ def logo_from_file(path) -> dict:
     """Logo-Datei einlesen und für die Projektdatei einbetten (prüft, ob sie lesbar ist)."""
     path = Path(path)
     if path.suffix.lower() not in LOGO_EXTS:
-        raise ValueError(f"Format {path.suffix} wird nicht unterstützt ({', '.join(LOGO_EXTS)})")
+        raise ValueError(tr("Format {endung} wird nicht unterstützt ({formate})", endung=path.suffix,
+                            formate=", ".join(LOGO_EXTS)))
     data = path.read_bytes()
     _logo_array(data, path.suffix.lower())
     return {"datei": path.name, "daten": base64.b64encode(data).decode("ascii")}

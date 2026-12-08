@@ -12,7 +12,7 @@ if sys.platform == "win32":
     except Exception:  # noqa: BLE001
         pass
 
-from gui import App  # noqa: E402
+from gui import run  # noqa: E402
 
 if __name__ == "__main__":
-    App(Path(sys.argv[1]) if len(sys.argv) > 1 else None).mainloop()
+    run(Path(sys.argv[1]) if len(sys.argv) > 1 else None)

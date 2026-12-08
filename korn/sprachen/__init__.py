@@ -1,0 +1,1 @@
+"""Übersetzungskataloge: deutscher Text -> Übersetzung."""

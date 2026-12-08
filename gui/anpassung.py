@@ -6,32 +6,35 @@ from tkinter import messagebox, ttk
 
 import korn
 
+from .sprache import T
+from .stil import OK, WARNUNG, hint
+
 
 class FitDialog(tk.Toplevel):
     def __init__(self, master, curve, project: dict):
         super().__init__(master)
-        self.title("Anteile an Körnungsband anpassen")
+        self.title(T("Anteile an Körnungsband anpassen"))
         self.transient(master)
         self.resizable(False, False)
         self.curve = curve
         self.result = None
         self._job = None
-        self.bands = [(b.get("name") or f"Band {j + 1}", b) for j, b in enumerate(project.get("baender") or [])
+        self.bands = [(b.get("name") or T("Band {n}", n=j + 1), b) for j, b in enumerate(project.get("baender") or [])
                       if korn.band_points(b) is not None]
         quellen = korn.calc_quellen(project)
         self.sources = [(cid, label, quellen.get(cid, (None, None))[1]) for cid, label in curve._mix_sources or []]
 
-        f = ttk.Frame(self, padding=10)
+        f = ttk.Frame(self, padding=12)
         f.pack(fill="both", expand=True)
-        ttk.Label(f, text="Körnungsband").grid(row=0, column=0, sticky="w")
+        ttk.Label(f, text=T("Körnungsband")).grid(row=0, column=0, sticky="w")
         self.band = tk.StringVar(value=self.bands[0][0] if self.bands else "")
         ttk.Combobox(f, textvariable=self.band, values=[n for n, _ in self.bands], state="readonly",
                      width=30).grid(row=0, column=1, columnspan=2, sticky="w", padx=4)
         self.band.trace_add("write", lambda *a: self._schedule())
 
-        ttk.Label(f, text="Ausgangskurven", font=("Segoe UI", 9, "bold")).grid(row=1, column=0, sticky="w",
+        ttk.Label(f, text=T("Ausgangskurven"), style="Head.TLabel").grid(row=1, column=0, sticky="w",
                                                                                 pady=(10, 2))
-        ttk.Label(f, text="Anteil", font=("Segoe UI", 9, "bold")).grid(row=1, column=1, sticky="e", pady=(10, 2))
+        ttk.Label(f, text=T("Anteil"), style="Head.TLabel").grid(row=1, column=1, sticky="e", pady=(10, 2))
         vals = curve.mix_values()
         any_share = any((korn.num(x) or 0) > 0 for x in vals.values())
         self.use: dict[str, tk.BooleanVar] = {}
@@ -48,14 +51,14 @@ class FitDialog(tk.Toplevel):
         row = 2 + len(self.sources)
         self.msg = ttk.Label(f, wraplength=470, justify="left")
         self.msg.grid(row=row, column=0, columnspan=3, sticky="w", pady=(10, 4))
-        ttk.Label(f, text="Gesucht wird in ganzen Prozent. Geprüft wird an den Stützstellen des Bands und den\n"
-                          "Messpunkten der Ausgangskurven; die Bandprüfung im Formblatt gilt danach wie immer.",
-                  foreground="#666", justify="left").grid(row=row + 1, column=0, columnspan=3, sticky="w")
+        hint(f, T("Gesucht wird in ganzen Prozent. Geprüft wird an den Stützstellen des Bands und den Messpunkten "
+                  "der Ausgangskurven; die Bandprüfung im Formblatt gilt danach wie immer."), wrap=470).grid(
+            row=row + 1, column=0, columnspan=3, sticky="w")
         bf = ttk.Frame(f)
         bf.grid(row=row + 2, column=0, columnspan=3, sticky="e", pady=(10, 0))
-        self.btn_ok = ttk.Button(bf, text="Übernehmen", command=self._apply, state="disabled")
+        self.btn_ok = ttk.Button(bf, text=T("Übernehmen"), command=self._apply, state="disabled")
         self.btn_ok.pack(side="left", padx=3)
-        ttk.Button(bf, text="Schließen", command=self.destroy).pack(side="left")
+        ttk.Button(bf, text=T("Schließen"), command=self.destroy).pack(side="left")
         self.bind("<Escape>", lambda e: self.destroy())
         self._compute()
         self.grab_set()
@@ -65,7 +68,7 @@ class FitDialog(tk.Toplevel):
             self.after_cancel(self._job)
         self._job = self.after(150, self._compute)
 
-    def _show(self, text, color="#a33"):
+    def _show(self, text, color=WARNUNG):
         self.result = None
         self.msg.configure(text=text, foreground=color)
         self.btn_ok.configure(state="disabled")
@@ -76,12 +79,12 @@ class FitDialog(tk.Toplevel):
         self._job = None
         band = dict(self.bands).get(self.band.get())
         if band is None:
-            return self._show("Kein Körnungsband mit mindestens zwei Stützstellen vorhanden.\n"
-                              "Zuerst im Reiter „Körnungsbänder“ anlegen.")
+            return self._show(T("Kein Körnungsband mit mindestens zwei Stützstellen vorhanden.\n"
+                                "Zuerst im Reiter „Körnungsbänder“ anlegen."))
         chosen = [(cid, res) for cid, _, res in self.sources if self.use[cid].get()]
         missing = [lab for cid, lab, res in self.sources if self.use[cid].get() and res is None]
         if missing:
-            return self._show(f"Ohne Körnungslinie: {', '.join(missing)}")
+            return self._show(T("Ohne Körnungslinie: {kurven}", kurven=", ".join(missing)))
         try:
             fit = korn.fit_anteile([res for _, res in chosen], band)
         except ValueError as e:
@@ -90,7 +93,7 @@ class FitDialog(tk.Toplevel):
         shares = dict(zip(self.result[1], fit.anteile))
         for cid, lab in self.out.items():
             lab.configure(text=str(shares[cid]) if cid in shares else "")
-        self.msg.configure(text=fit.text, foreground="#2a7a2a" if fit.ok else "#a33")
+        self.msg.configure(text=fit.text, foreground=OK if fit.ok else WARNUNG)
         self.btn_ok.configure(state="normal")
 
     def _apply(self):
@@ -98,8 +101,8 @@ class FitDialog(tk.Toplevel):
             return
         fit, ids = self.result
         if not fit.ok and not messagebox.askyesno(
-                "Anteile übernehmen", "Die Mischung liegt mit keiner Aufteilung ganz im Band.\n"
-                                      "Die beste gefundene Aufteilung trotzdem übernehmen?", parent=self):
+                T("Anteile übernehmen"), T("Die Mischung liegt mit keiner Aufteilung ganz im Band.\n"
+                                           "Die beste gefundene Aufteilung trotzdem übernehmen?"), parent=self):
             return
         shares = dict(zip(ids, fit.anteile))
         for cid in {c for c, _, _ in self.sources} | set(self.curve.mix_vars):

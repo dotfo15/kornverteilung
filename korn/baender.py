@@ -4,12 +4,14 @@ from __future__ import annotations
 import numpy as np
 
 from .ergebnis import CurveResult
+from .i18n import N_, tr
 from .zahlen import fmt, fmt_d, num
 
 
 BAND_FARBEN = ["#4d9221", "#7b3294", "#d6604d", "#2166ac", "#8c6d31"]
-BAND_LEGENDE = {"rechts unten": "lower right", "links oben": "upper left", "rechts oben": "upper right",
-                "links unten": "lower left", "ohne": None}
+# Schlüssel werden im Projekt gespeichert (deutsch, N_): nur für die Anzeige mit tr() übersetzen
+BAND_LEGENDE = {N_("rechts unten"): "lower right", N_("links oben"): "upper left", N_("rechts oben"): "upper right",
+                N_("links unten"): "lower left", N_("ohne"): None}
 
 
 def band_style(j: int, b: dict) -> str:
@@ -46,7 +48,7 @@ def band_check(r: CurveResult, b: dict, tol: float = 0.05):
     top = cd[-1] if cp[-1] < 99.95 else max(cd[-1], bd[-1])
     x0, x1 = max(bd[0], cd[0]), min(bd[-1], top)
     if x0 >= x1:
-        return None, "nicht prüfbar (kein gemeinsamer Korngrößenbereich)"
+        return None, tr("nicht prüfbar (kein gemeinsamer Korngrößenbereich)")
     xs = np.concatenate([bd, cd, [x0, x1]])
     xs = np.unique(xs[(xs >= x0) & (xs <= x1)])
     lx = np.log10(xs)
@@ -57,12 +59,12 @@ def band_check(r: CurveResult, b: dict, tol: float = 0.05):
     notes = []
     if over.max() > tol:
         k = int(over.argmax())
-        notes.append(f"bis {fmt(over[k], 1)} % über der Obergrenze (bei d = {fmt_d(xs[k])} mm)")
+        notes.append(tr("bis {p} % über der Obergrenze (bei d = {d} mm)", p=fmt(over[k], 1), d=fmt_d(xs[k])))
     if under.max() > tol:
         k = int(under.argmax())
-        notes.append(f"bis {fmt(under[k], 1)} % unter der Untergrenze (bei d = {fmt_d(xs[k])} mm)")
+        notes.append(tr("bis {p} % unter der Untergrenze (bei d = {d} mm)", p=fmt(under[k], 1), d=fmt_d(xs[k])))
     ok = not notes
-    txt = "liegt im Band" if ok else "außerhalb: " + ", ".join(notes)
+    txt = tr("liegt im Band") if ok else tr("außerhalb: {abweichungen}", abweichungen=", ".join(notes))
     if x0 > bd[0] * 1.0001 or x1 < bd[-1] * 0.9999:
-        txt += f" (geprüft nur {fmt_d(x0)}–{fmt_d(x1)} mm, Kurve deckt das Band nicht ganz ab)"
+        txt += tr(" (geprüft nur {von}–{bis} mm, Kurve deckt das Band nicht ganz ab)", von=fmt_d(x0), bis=fmt_d(x1))
     return ok, txt

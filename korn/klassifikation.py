@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import math
 
+from .i18n import tr
+
 
 def plastizitaet(wl: float | None, wp: float | None):
     """Einordnung im Plastizitätsdiagramm nach DIN 18196.
@@ -40,7 +42,7 @@ def bodengruppe(f, kies, cu, cc, fines_type: str, plast=None) -> str:
             return f"{main}{fines_type}{star}"
         return f"{main}U{star} / {main}T{star}"
     if not plast:
-        return f"{fines_type or 'U/T'} (w_L nötig)"
+        return tr("{gruppe} (w_L nötig)", gruppe=fines_type or "U/T")
     typ, grad = plast[0], plast[1]
     if typ == "UT":
         return "UL / TL"
