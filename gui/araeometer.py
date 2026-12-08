@@ -7,7 +7,7 @@ from tkinter import ttk
 import korn
 
 from .sprache import T
-from .stil import hint
+from .stil import Section, hint
 from .widgets import LibraryBar, Scrollable, field
 
 DEFAULTS = {key: default for key, _, default in korn.ARAEOMETER_FIELDS}
@@ -16,8 +16,9 @@ DEFAULTS = {key: default for key, _, default in korn.ARAEOMETER_FIELDS}
 class AraeometerTab(Scrollable):
     def __init__(self, master, on_change):
         super().__init__(master)
-        f = ttk.LabelFrame(self.inner, text=T("Kalibrierung und Abmessungen"), padding=8)
-        f.pack(fill="x", padx=8, pady=8)
+        sec = Section(self.inner, T("Kalibrierung und Abmessungen"), "araeometer")
+        sec.pack(fill="x", padx=8, pady=8)
+        f = sec.body
         self.ar: dict[str, tk.Variable] = {}
         hint(f, T("Gilt für alle Kurven. Ablesungen als R = (ρ − 1)·1000 oder direkt als Dichte (Häkchen setzen)."),
              wrap=480).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 6))

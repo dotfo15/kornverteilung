@@ -7,15 +7,16 @@ from tkinter import colorchooser, messagebox, ttk
 import korn
 
 from .sprache import T
-from .stil import Choice, hint
+from .stil import Choice, Section, hint
 from .widgets import LibraryBar, Scrollable, Table, field
 
 
-class BandFrame(ttk.LabelFrame):
+class BandFrame(Section):
     """Ein Körnungsband: Name, Darstellung, Stützstellen d / unten / oben."""
 
     def __init__(self, master, idx, on_change, on_remove):
-        super().__init__(master, text=T("Band {n}", n=idx + 1), padding=8)
+        super().__init__(master, T("Band {n}", n=idx + 1))
+        body = self.body
         self.idx, self.on_change = idx, on_change
         self.v = {}
         for key, val in (("name", T("Band {n}", n=idx + 1)), ("farbe", "")):
@@ -24,13 +25,13 @@ class BandFrame(ttk.LabelFrame):
             self.v[key] = tk.BooleanVar(value=True)
         for v in self.v.values():
             v.trace_add("write", lambda *a: on_change())
-        field(self, 0, T("Name (Legende)"), self.v["name"], 30)
-        ck = ttk.Frame(self)
+        field(body, 0, T("Name (Legende)"), self.v["name"], 30)
+        ck = ttk.Frame(body)
         ck.grid(row=1, column=0, columnspan=3, sticky="w")
         ttk.Checkbutton(ck, text=T("anzeigen"), variable=self.v["aktiv"]).pack(side="left", padx=(0, 10))
         ttk.Checkbutton(ck, text=T("Fläche füllen"), variable=self.v["fuellung"]).pack(side="left", padx=(0, 10))
         ttk.Checkbutton(ck, text=T("Kurven dagegen prüfen"), variable=self.v["pruefen"]).pack(side="left")
-        ds = ttk.Frame(self)
+        ds = ttk.Frame(body)
         ds.grid(row=2, column=0, columnspan=3, sticky="w", pady=(2, 0))
         self.swatch = tk.Label(ds, width=3, relief="solid", borderwidth=1)
         self.swatch.pack(side="left")
@@ -38,9 +39,9 @@ class BandFrame(ttk.LabelFrame):
         ttk.Button(ds, text="auto", width=5, command=lambda: self.v["farbe"].set("")).pack(side="left")
         ttk.Button(ds, text=T("Band entfernen"), command=lambda: on_remove(self)).pack(side="left", padx=(20, 0))
         self.v["farbe"].trace_add("write", lambda *a: self._show_color())
-        LibraryBar(self, "baender", T("Gespeichert"), self.get, self._apply_saved).grid(
+        LibraryBar(body, "baender", T("Gespeichert"), self.get, self._apply_saved).grid(
             row=3, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        self.table = Table(self, T("Stützstellen (leer: unten = 0 %, oben = 100 %)"),
+        self.table = Table(body, T("Stützstellen (leer: unten = 0 %, oben = 100 %)"),
                            ["d [mm]", T("unten [%]"), T("oben [%]")], on_change, [10, 10, 10])
         self.table.grid(row=4, column=0, columnspan=3, sticky="ew", pady=4)
         self.table.set([["", "", ""] for _ in range(6)])
@@ -57,7 +58,7 @@ class BandFrame(ttk.LabelFrame):
 
     def renumber(self, idx):
         self.idx = idx
-        self.configure(text=T("Band {n}", n=idx + 1))
+        self.set_title(T("Band {n}", n=idx + 1))
         self._show_color()
 
     def get(self):

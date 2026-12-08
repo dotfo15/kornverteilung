@@ -13,7 +13,7 @@ from korn.i18n import SPRACHEN
 
 from . import sprache
 from .sprache import T
-from .stil import Choice, hint
+from .stil import Choice, Section, hint
 from .widgets import Scrollable, field
 
 META_DEFAULTS = {"kf_verfahren": "Beyer", "achse_bis": "100"}
@@ -32,8 +32,9 @@ class KopfdatenTab(Scrollable):
     # ------------------------------------------------------------ Aufbau
     def _build_logo(self):
         on_change = self.on_change
-        lf = ttk.LabelFrame(self.inner, text=T("Logo im Kopf"), padding=8)
-        lf.pack(fill="x", padx=8, pady=(8, 0))
+        sec = Section(self.inner, T("Logo im Kopf"), "kopf.logo")
+        sec.pack(fill="x", padx=8, pady=(8, 0))
+        lf = sec.body
         self.logo: dict | None = None
         self._logo_thumb = None
         self.logo_name = tk.StringVar(value=T("kein Logo"))
@@ -69,8 +70,9 @@ class KopfdatenTab(Scrollable):
              wrap=480).grid(row=5, column=0, columnspan=2, sticky="w", pady=(4, 0))
 
     def _build_fields(self):
-        lf = ttk.LabelFrame(self.inner, text=T("Angaben im Formblatt"), padding=8)
-        lf.pack(fill="x", padx=8, pady=8)
+        sec = Section(self.inner, T("Angaben im Formblatt"), "kopf.angaben")
+        sec.pack(fill="x", padx=8, pady=8)
+        lf = sec.body
         f = lf
         row = 0
         for key, lab in korn.META_LEFT + korn.META_RIGHT + [("visuelle_beschreibung", korn.N_("Visuelle Beschreibung")),
@@ -82,8 +84,9 @@ class KopfdatenTab(Scrollable):
                            borderwidth=1, highlightthickness=0)
         self.bem.grid(row=row, column=1, columnspan=2, sticky="w", pady=4)
 
-        of = ttk.LabelFrame(self.inner, text=T("Auswertung und Darstellung"), padding=8)
-        of.pack(fill="x", padx=8, pady=(0, 8))
+        sec = Section(self.inner, T("Auswertung und Darstellung"), "kopf.auswertung")
+        sec.pack(fill="x", padx=8, pady=(0, 8))
+        of = sec.body
         row = 0
         ttk.Label(of, text=T("Sprache des Formblatts")).grid(row=row, column=0, sticky="w", padx=(0, 8))
         Choice(of, self._var("sprache"), list(SPRACHEN.items()), width=12).grid(row=row, column=1, sticky="w",

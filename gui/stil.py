@@ -31,6 +31,7 @@ def apply_theme(root: tk.Misc) -> None:
     style.configure("Warn.TLabel", foreground=WARNUNG)
     style.configure("Ok.TLabel", foreground=OK)
     style.configure("Head.TLabel", font=(SCHRIFT, 9, "bold"))
+    style.configure("Section.TLabel", font=(SCHRIFT, 9, "bold"), foreground=AKZENT)
     style.configure("Toolbar.TButton", padding=(8, 3))
     style.configure("Status.TLabel", padding=(8, 3))
 
@@ -128,3 +129,62 @@ class Choice(ttk.Combobox):
 
     def _sync(self):
         self.shown.set(next((lab for k, lab in self.opts if k == self.var.get()), self.var.get()))
+
+
+# ---------------------------------------------------------------- einklappbarer Abschnitt
+class Section(ttk.LabelFrame):
+    """Abschnitt mit Überschrift, per Klick ein- und ausklappbar. Inhalt gehört in .body.
+    Mit key bleibt der Zustand in den Einstellungen gespeichert (gilt für neue Reiter und nach dem Neustart)."""
+
+    def __init__(self, master, text: str, key: str | None = None, padding=8):
+        super().__init__(master, padding=padding)
+        self.key, self.text, self._pad = key, text, padding
+        self.head = ttk.Label(self, style="Section.TLabel", cursor="hand2")
+        self.configure(labelwidget=self.head)
+        self.head.bind("<Button-1>", lambda e: self.toggle())
+        self.body = ttk.Frame(self)
+        # Platzhalter im eingeklappten Zustand: ohne Inhalt behielte der Rahmen seine alte Höhe
+        self._stub = ttk.Frame(self, height=1)
+        self.open = not (key and key in _eingeklappt())
+        self._place()
+
+    def _show_head(self):
+        self.head.configure(text=("▼  " if self.open else "▶  ") + self.text)
+
+    def _place(self):
+        if self.open:
+            self._stub.pack_forget()
+            self.configure(padding=self._pad)
+            self.body.pack(fill="both", expand=True)
+        else:
+            self.body.pack_forget()
+            self.configure(padding=(self._pad, 0, self._pad, 2))
+            self._stub.pack(fill="x")
+        self._show_head()
+
+    def set_title(self, text: str) -> None:
+        self.text = text
+        self._show_head()
+
+    def toggle(self) -> None:
+        self.open = not self.open
+        self._place()
+        if self.key:
+            _merke(self.key, not self.open)
+
+
+def _eingeklappt() -> set:
+    from .einstellungen import load_settings
+    return set(load_settings().get("eingeklappt", []))
+
+
+def _merke(key: str, zu: bool) -> None:
+    from .einstellungen import load_settings, save_settings
+    st = load_settings()
+    s = set(st.get("eingeklappt", []))
+    (s.add if zu else s.discard)(key)
+    st["eingeklappt"] = sorted(s)
+    try:
+        save_settings(st)
+    except OSError:
+        pass

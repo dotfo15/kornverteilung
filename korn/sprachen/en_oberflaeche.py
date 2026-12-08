@@ -113,6 +113,8 @@ TEXTE: dict[str, str] = {
 
     # Kurve
     "Angaben": "Details",
+    "Bodenklassifikation": "Soil classification",
+    "z. B. 15; 85 – Korngröße wird abgelesen": "e.g. 15; 85 – grain size is read off",
     "Art": "Type",
     "Messung (Siebung / Sedimentation)": "Measurement (sieving / sedimentation)",
     "Mischung aus anderen Kurven": "Mixture of other curves",
@@ -148,10 +150,12 @@ TEXTE: dict[str, str] = {
     "Suspensionsvolumen": "Suspension volume",
     "Bezugskorngröße": "Reference grain size",
     "Probe = Anteil < d; leer = Gesamtprobe": "sample = fraction < d; empty = whole sample",
-    "Nullablesung": "Zero reading",
+    "Trockenmasse m_d": "Dry mass m_d",
+    "Korndichte ρ_s": "Particle density ρ_s",
+    "Nullablesung R_0": "Zero reading R_0",
+    "Ablesung R'": "Reading R'",
     "mit Dispergiermittel": "with dispersant",
     "Ablesungen": "Readings",
-    "Ablesung": "Reading",
     "Darstellung": "Presentation",
     "Kurve anzeigen": "Show curve",
     "Kurvenform": "Curve shape",
