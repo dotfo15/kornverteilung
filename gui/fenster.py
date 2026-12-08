@@ -16,6 +16,7 @@ from .baender import BaenderTab
 from .einstellungen import load_settings
 from .kopfdaten import KopfdatenTab
 from .kurve import CurveTab
+from .update import Updater
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
@@ -34,6 +35,7 @@ class App(tk.Tk):
         self._job = None
         self._loading = False
         self._img = None
+        self.updater = Updater(self)
 
         self._build_toolbar()
         self.status = tk.StringVar()
@@ -63,6 +65,7 @@ class App(tk.Tk):
             self.kopf.set_logo(load_settings().get("standard_logo"))
         self.bind("<Control-s>", lambda e: self.save())
         self.schedule()
+        self.updater.check_on_startup()
 
     def _build_toolbar(self):
         bar = ttk.Frame(self, padding=4)
@@ -81,6 +84,7 @@ class App(tk.Tk):
                           state="readonly", width=22)
         vb.pack(side="left")
         vb.bind("<<ComboboxSelected>>", lambda e: self.schedule())
+        ttk.Button(bar, text="Nach Updates suchen…", command=self.updater.check).pack(side="right", padx=2)
 
     def _set_title(self):
         doc = self.path.name if getattr(self, "path", None) else "DIN EN ISO 17892-4"

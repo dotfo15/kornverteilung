@@ -3,6 +3,14 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
+## Unveröffentlicht
+
+(Vor dem Release in `## <Version>` umbenennen.)
+
+- Update-Prüfung über GitHub-Releases: Hinweis mit Änderungen, automatisches Update mit Prüfsumme, Release-Seite, Version überspringen
+- Optionaler GitHub-Token für private Repositorys (Umgebungsvariable oder `.env`)
+- Setup startet die App nach einem Update aus der App neu
+
 ## 0.1.0
 
 Erste Version.

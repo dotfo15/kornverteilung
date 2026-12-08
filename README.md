@@ -67,3 +67,19 @@ Repository: <https://github.com/dotfo15/kornverteilung> (privat). Releases baut 
 4. GitHub baut das Setup und legt das Release `v0.2.0` mit `Kornverteilung-Setup-0.2.0.exe` und der Prüfsumme `….exe.sha256` an (Fortschritt unter *Actions*).
 
 Der Tag muss genau `v` + Version sein, sonst bricht der Bau ab.
+
+## Updates in der App
+
+Die App fragt beim Start (höchstens einmal am Tag) und über **Nach Updates suchen…** das neueste Release ab (`gui/update.py`). Ist es neuer, zeigt sie die Änderungen und bietet an:
+
+- **Jetzt aktualisieren:** lädt das Setup, prüft die SHA-256-Prüfsumme, installiert still über die vorhandene Version und startet die App neu (nur in der installierten App).
+- **Release-Seite öffnen**, **Später**, **Diese Version überspringen**.
+
+„Beim Start automatisch nach Updates suchen“ lässt sich im Update-Fenster abschalten. Ohne Netz passiert nichts.
+
+Solange das Repository privat ist, sieht die App Releases nur mit einem GitHub-Token (fein granularer Token, nur dieses Repository, Leserecht *Contents*):
+
+- Umgebungsvariable `KORNVERTEILUNG_GITHUB_TOKEN`, oder
+- eine Zeile `KORNVERTEILUNG_GITHUB_TOKEN=…` in `%APPDATA%\Kornverteilung\.env` (beim Start aus dem Quellcode auch `.env` im Projektordner; die ist in `.gitignore`).
+
+Der Token geht nur an `https://api.github.com` und wird nicht gespeichert. Ohne Token funktioniert die Prüfung, sobald das Repository öffentlich ist; Code-Änderungen sind dafür nicht nötig.

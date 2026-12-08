@@ -6,3 +6,6 @@ __pycache__/
 # Bauordner (PyInstaller / Inno Setup)
 build/
 dist/
+
+# GitHub-Token für die Update-Prüfung (nie einchecken)
+.env
