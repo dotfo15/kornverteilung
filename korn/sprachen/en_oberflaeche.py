@@ -147,6 +147,13 @@ TEXTE: dict[str, str] = {
         "Mass share of each component curve in the mixture. Empty = not included. Component curves may be hidden; "
         "mixtures cannot be components themselves.",
     "Anteile an Körnungsband anpassen…": "Fit shares to a grading envelope…",
+    "Unvollständige Ausgangskurven oben mit 100 % schließen": "Close incomplete source curves at 100 %",
+    "Annahme: Eine Ausgangskurve, deren gröbster Punkt unter 100 % liegt, erreicht 100 % beim "
+    "nächstgröberen Sieb (einer anderen Ausgangskurve, sonst der Normreihe R 20). Wird als Warnung "
+    "angezeigt. Ausgeschaltet endet die Mischung beim gröbsten Punkt dieser Kurve.":
+        "Assumption: a source curve whose coarsest point is below 100 % reaches 100 % at the next coarser "
+        "sieve (of another source curve, otherwise of the R 20 standard series). Shown as a warning. "
+        "When off, the mixture ends at that curve's coarsest point.",
     "Keine gemessene Kurve vorhanden. Zuerst mit „+ Kurve“ anlegen.":
         "No measured curve yet. Add one with “+ Curve” first.",
     "Summe: {summe} %": "Total: {summe} %",

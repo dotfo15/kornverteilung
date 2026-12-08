@@ -3,6 +3,12 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
+## Unveröffentlicht
+
+(Vor dem Release in `## <Version>` umbenennen.)
+
+- Mischkurven über den ganzen Kornbereich: Endet eine Ausgangskurve unter 100 % Durchgang (z. B. Datenblatt bis 0,5 mm mit 98,8 %), endete die Mischung bisher dort. Jetzt gilt die Annahme 100 % beim nächstgröberen Sieb (einer anderen Ausgangskurve, sonst der Normreihe R 20); sie wird als Warnung angezeigt und ist je Mischung abschaltbar („Unvollständige Ausgangskurven oben mit 100 % schließen“). Die Anpassung an ein Körnungsband rechnet ebenso. Abgeschaltet nennt eine Warnung, welche Kurve die Mischung begrenzt.
+
 ## 0.3.0
 
 - kf nach Mallet/Pacquant (1954): 0,0036 · d20^2,3, gültig für gemischtkörnige Böden mit d10 < 0,02 mm und d20 > 0,002 mm (nach LfULG Sachsen, UK32). Dieselbe Formel hieß bisher „USBR“ und galt fälschlich nur für Cu < 5; ältere Projekte mit „USBR“ werden übernommen.

@@ -108,3 +108,44 @@ def test_protokoll_enthaelt_mischtabelle():
     text = "\n".join(report_lines(proj, calc_all(proj)))
     assert "P_mix(d)" in text and "Kurve 1 „Boden A“ 60 %" in text
     assert "44,00" in text
+
+
+# ---------------------------------------------------------------- unvollständige Ausgangskurven (oben < 100 %)
+GROB = messung("G", [1.25, 1, 0.5, 0.25], [86.4, 59.8, 0.8, 0])     # endet bei 1,25 mm mit 86,4 %
+FEIN = messung("F", [0.5, 0.25, 0.125], [98.8, 22, 0])              # endet bei 0,5 mm mit 98,8 %
+
+
+def test_unvollstaendige_kurven_werden_mit_100_geschlossen():
+    r = _mix(GROB, FEIN, mischung({"G": "50", "F": "50"}))
+    # F: 100 % beim nächstgröberen Sieb einer anderen Ausgangskurve (1 mm)
+    # G: kein gröberes Sieb vorhanden -> Normreihe R 20: nach 1,25 mm folgt 1,4 mm
+    assert r.d[-1] == pytest.approx(1.4) and r.p[-1] == pytest.approx(100)
+    i = list(r.d).index(1.0)
+    assert r.p[i] == pytest.approx(0.5 * 59.8 + 0.5 * 100)
+    # 0,63 liegt nicht im Raster; bei 1,25 mm: G 86,4, F 100
+    assert r.p[list(r.d).index(1.25)] == pytest.approx(0.5 * 86.4 + 50)
+    annahmen = [w for w in r.warnings if "Annahme 100 %" in w]
+    assert len(annahmen) == 2
+    assert any("1,4 mm für Kurve 1" in w and "86,4 %" in w for w in annahmen)
+    assert any("1 mm für Kurve 2" in w and "98,8 %" in w for w in annahmen)
+    assert r.char["d60"] is not None
+
+
+def test_schliessen_abschaltbar():
+    m = mischung({"G": "50", "F": "50"})
+    m["mischung"]["ergaenzen"] = False
+    r = _mix(GROB, FEIN, m)
+    assert r.d[-1] == pytest.approx(0.5)
+    assert not [w for w in r.warnings if "Annahme 100 %" in w]
+    assert [w for w in r.warnings if "oberhalb 0,5 mm nicht bestimmbar" in w and "Kurve 2" in w]
+
+
+def test_vollstaendige_kurven_ohne_annahme():
+    r = _mix(A, B, mischung({"A": "60", "B": "40"}))
+    assert not [w for w in r.warnings if "Annahme" in w or "oberhalb" in w]
+
+
+@pytest.mark.parametrize("d, erwartet", [(0.5, 0.56), (1.25, 1.4), (0.063, 0.071), (9, 10), (63, 71), (2, 2.24)])
+def test_naechstes_normsieb(d, erwartet):
+    from korn.mischung import naechstes_normsieb
+    assert naechstes_normsieb(d) == pytest.approx(erwartet)

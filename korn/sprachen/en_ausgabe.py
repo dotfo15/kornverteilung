@@ -183,6 +183,10 @@ TEXTE: dict[str, str] = {
     "Kurve {n} endet bei {d} mm mit {p} % Durchgang": "curve {n} ends at {d} mm with {p} % passing",
     "Unterhalb {d} mm nicht bestimmbar ({enden}; Verteilung darunter unbekannt).":
         "Cannot be determined below {d} mm ({enden}; distribution below unknown).",
+    "Mischung: Annahme 100 % Durchgang bei {d} mm für Kurve {n} (gröbster Punkt {d0} mm mit {p} %)":
+        "Mixture: assumed 100 % passing at {d} mm for curve {n} (coarsest point {d0} mm with {p} %)",
+    "Mischung: oberhalb {d} mm nicht bestimmbar ({enden})":
+        "Mixture: cannot be determined above {d} mm ({enden})",
 
     # --- Berechnungsprotokoll
     "Berechnungsprotokoll Korngrößenverteilung – {nr}   (Seite {seite})":

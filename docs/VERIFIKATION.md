@@ -78,6 +78,7 @@ Kennkorngrößen deshalb 1–15 % auseinander. Beispiel S. 19: d10 = 0,361 mm st
 |---|---|---|---|
 | P_mix(d) = Σ a_i·P_i(d) / Σ a_i an allen Messpunkten der Ausgangskurven | Handrechnung (gleiche und verschiedene Siebe, Anteile ≠ 100 %) | geprüft | `test_mischung.py` |
 | Ausgangskurve unterhalb ihres feinsten Punkts: 0 %, wenn sie dort ≤ 1 % Durchgang hat, sonst Mischung dort nicht bestimmbar | Festlegung (wie `p_at`) | festgehalten | `test_feinere_kurve_mit_null_durchgang_darunter`, `test_unbestimmter_bereich_wird_abgeschnitten` |
+| Ausgangskurve oberhalb ihres gröbsten Punkts: 100 %, wenn sie dort ≥ 99,95 % hat; sonst (Vorgabe, je Mischung abschaltbar) Annahme 100 % beim nächstgröberen Sieb einer anderen Ausgangskurve bzw. der Normreihe R 20 (ISO 3310-1 / ISO 565), mit Warnung; abgeschaltet endet die Mischung dort | Festlegung (Annahme, wird angezeigt) | festgehalten | `test_unvollstaendige_kurven_werden_mit_100_geschlossen`, `test_schliessen_abschaltbar`, `test_naechstes_normsieb`, `test_unvollstaendige_kurven_wie_in_der_mischung` |
 
 Die Ausgangskurven werden auf der gezeichneten Kurve abgelesen. Ist eine Ausgangskurve geglättet (Spline/Polynom),
 geht die Glättung in die Mischung ein.

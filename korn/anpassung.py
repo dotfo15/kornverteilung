@@ -20,6 +20,7 @@ import numpy as np
 
 from .baender import band_points
 from .ergebnis import CurveResult, p_at
+from .mischung import ergaenzte_kurven
 from .i18n import tr
 from .zahlen import fmt, fmt_d
 
@@ -59,20 +60,23 @@ def _umgebung(best: np.ndarray, schritt: int) -> np.ndarray:
     return np.array(rows, int)
 
 
-def _stellen(quellen: list[CurveResult], bd):
-    """Prüfstellen im Band, an denen alle Ausgangskurven bestimmt sind, und deren Durchgang (n × k)."""
-    xs = np.unique(np.concatenate([bd] + [np.asarray(q.d, float) for q in quellen]))
+def _stellen(quellen: list[CurveResult], bd, ergaenzen: bool = True):
+    """Prüfstellen im Band, an denen alle Ausgangskurven bestimmt sind, und deren Durchgang (n × k).
+    ergaenzen: unvollständige Ausgangskurven oben mit 100 % schließen wie in der Mischung (mischung.py)."""
+    kurven = ergaenzte_kurven(quellen, ergaenzen)
+    xs = np.unique(np.concatenate([bd] + [np.asarray(q.d, float) for q in quellen]
+                                  + [[dz] for *_, dz in kurven if dz]))
     xs = xs[(xs >= bd[0] * 0.9999) & (xs <= bd[-1] * 1.0001)]
     keep, P = [], []
     for x in xs:
-        ps = [p_at(q.curve_d, q.curve_p, x) for q in quellen]
+        ps = [p_at(d, p, x) for d, p, _ in kurven]
         if all(p is not None for p in ps):
             keep.append(x)
             P.append(ps)
     return np.array(keep), np.array(P, float).T
 
 
-def fit_anteile(quellen: list[CurveResult], band: dict) -> Anpassung | None:
+def fit_anteile(quellen: list[CurveResult], band: dict, ergaenzen: bool = True) -> Anpassung | None:
     """Anteile der Ausgangskurven (in dieser Reihenfolge) für das Band. None, wenn das Band
     weniger als 2 Stützstellen hat; ValueError bei unbrauchbaren Ausgangskurven."""
     pts = band_points(band)
@@ -86,7 +90,7 @@ def fit_anteile(quellen: list[CurveResult], band: dict) -> Anpassung | None:
         if len(q.curve_d) < 2:
             raise ValueError(tr("„{name}“ hat keine Körnungslinie", name=q.name))
     bd, lo, hi = pts
-    xs, P = _stellen(quellen, bd)
+    xs, P = _stellen(quellen, bd, ergaenzen)
     if len(xs) < 2:
         raise ValueError(tr("Ausgangskurven und Band haben keinen gemeinsamen Korngrößenbereich"))
     lx = np.log10(xs)

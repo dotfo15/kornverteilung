@@ -86,7 +86,8 @@ class FitDialog(tk.Toplevel):
         if missing:
             return self._show(T("Ohne Körnungslinie: {kurven}", kurven=", ".join(missing)))
         try:
-            fit = korn.fit_anteile([res for _, res in chosen], band)
+            fit = korn.fit_anteile([res for _, res in chosen], band,
+                                   ergaenzen=self.curve.v["mix_ergaenzen"].get())
         except ValueError as e:
             return self._show(str(e)[0].upper() + str(e)[1:] + ".")
         self.result = (fit, [cid for cid, _ in chosen])

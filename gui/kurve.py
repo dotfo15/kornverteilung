@@ -89,9 +89,16 @@ class CurveTab(ttk.Frame):
         self.mix_list.grid(row=1, column=0, columnspan=3, sticky="w", pady=6)
         self.mix_sum = ttk.Label(mx)
         self.mix_sum.grid(row=2, column=0, columnspan=3, sticky="w")
+        ttk.Checkbutton(mx, text=T("Unvollständige Ausgangskurven oben mit 100 % schließen"),
+                        variable=bv("mix_ergaenzen", True)).grid(row=3, column=0, columnspan=3, sticky="w",
+                                                                pady=(8, 0))
+        hint(mx, T("Annahme: Eine Ausgangskurve, deren gröbster Punkt unter 100 % liegt, erreicht 100 % beim "
+                   "nächstgröberen Sieb (einer anderen Ausgangskurve, sonst der Normreihe R 20). Wird als Warnung "
+                   "angezeigt. Ausgeschaltet endet die Mischung beim gröbsten Punkt dieser Kurve."), wrap=500).grid(
+            row=4, column=0, columnspan=3, sticky="w", padx=(22, 0))
         ttk.Button(mx, text=T("Anteile an Körnungsband anpassen…"),
                    command=lambda: self.request_fit and self.request_fit()).grid(
-            row=3, column=0, columnspan=3, sticky="w", pady=(8, 0))
+            row=5, column=0, columnspan=3, sticky="w", pady=(8, 0))
 
         # ---------------------------------------------------------------- Siebung
         self.fr_sieb = Section(f, T("Siebung"), "kurve.siebung")
@@ -244,7 +251,7 @@ class CurveTab(ttk.Frame):
         g = lambda k: self.v[k].get()
         return {
             "id": self.cid, "art": "mischung" if self.is_mix() else "messung",
-            "mischung": {"anteile": self.mix_values()},
+            "mischung": {"anteile": self.mix_values(), "ergaenzen": g("mix_ergaenzen")},
             "aktiv": g("aktiv"), "name": g("name"), "geol_bezeichnung": g("geol_bezeichnung"),
             "feinkorn_typ": g("feinkorn_typ"), "bodengruppe": g("bodengruppe"), "arbeitsweise": g("arbeitsweise"),
             "d_linien": {**{f"d{q}": g(f"dl{q}") for q in (10, 30, 60)},
@@ -283,6 +290,7 @@ class CurveTab(ttk.Frame):
         vals.update(dl_weitere=bool(dl.get("weitere", False)), weitere_d=k.get("weitere_d", ""),
                     w_l=k.get("w_l", ""), w_p=k.get("w_p", ""), farbe=k.get("farbe", ""),
                     linie=linie, marker=marker, eingabe=s.get("eingabe", "masse"))
+        vals.update(mix_ergaenzen=bool((k.get("mischung") or {}).get("ergaenzen", True)))
         vals.update(dl_waag=bool(dl.get("waagerecht", True)), dl_senk=bool(dl.get("senkrecht", True)),
                     kurvenform=k.get("kurvenform", "linear"), polygrad=str(k.get("polygrad", "3")))
         for key, val in vals.items():

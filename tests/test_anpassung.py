@@ -84,3 +84,18 @@ def test_raster():
     assert len(k) == 66 and (k.sum(axis=1) == 100).all() and k.min() == 0
     u = _umgebung(k[0], 5)
     assert (u.sum(axis=1) == 100).all() and u.min() >= 0
+
+
+def test_unvollstaendige_kurven_wie_in_der_mischung():
+    """Der Optimierer schließt unvollständige Kurven wie die Mischung, sonst fehlt der grobe Bandbereich."""
+    from korn.berechnung import calc_all
+    def m(cid, sizes, passing):
+        return {"id": cid, "name": cid, "siebung": {"eingabe": "durchgang",
+                                                   "siebe": [[d, p] for d, p in zip(sizes, passing)]}}
+    res = calc_all({"kurven": [m("G", [1.25, 1, 0.5, 0.25], [86.4, 59.8, 0.8, 0]),
+                               m("F", [0.5, 0.25, 0.125], [98.8, 22, 0])]})
+    band = {"punkte": [["0,125", "0", "10"], ["0,5", "30", "70"], ["1,4", "100", "100"]]}
+    fit = fit_anteile(res, band)
+    assert fit is not None and fit.ok
+    with pytest.raises(ValueError):
+        fit_anteile(res, {"punkte": [["0,63", "50", "70"], ["1,4", "100", "100"]]}, ergaenzen=False)
