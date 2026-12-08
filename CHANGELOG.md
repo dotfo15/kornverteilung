@@ -14,6 +14,7 @@ und in der App beim Update angezeigt.
 - Mischungsanteile für ein Körnungsband suchen: Knopf „Anteile an Körnungsband anpassen…“ bei Mischkurven. Sucht in ganzen Prozent die Aufteilung, die möglichst mittig im Band liegt, oder, wenn das Band nicht erreichbar ist, die mit der kleinsten Überschreitung.
 - Englisch: Programm und Formblatt getrennt einstellbar. Sprache des Programms oben rechts; Sprache des Formblatts (mit Protokoll und PDF) in den Kopfdaten, wird im Projekt gespeichert. Im englischen Formblatt Dezimalpunkt.
 - Oberfläche überarbeitet: Abschnitte je Reiter, Formelzeichen mit echter Tiefstellung (w_L, ρ_s, V_h …), Hinweise umbrechen statt abgeschnitten zu werden, gruppierte Werkzeugleiste, Mischkurven-Reiter mit ∑. Abschnitte lassen sich per Klick auf die Überschrift einklappen (bleibt gespeichert); Kurvenreiter neu gegliedert in Angaben, Bodenklassifikation, Siebung/Sedimentation oder Mischung, Auswertung und Darstellung.
+- PDF und PNG tragen Dokumentangaben: Programm und Version, Titel mit Prüfungs-Nr., Bauvorhaben, Bearbeiter („Ausgeführt durch“), Norm, Stichwörter (Entnahmestelle, -tiefe, Kurven), Sprache und Erstellungszeit; im PDF als Dokumenteigenschaften, im PNG als Textfelder.
 
 ## 0.2.0
 
