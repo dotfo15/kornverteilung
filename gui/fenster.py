@@ -150,6 +150,7 @@ class App(tk.Tk):
         if src is None:
             return self.add_curve()
         data = copy.deepcopy(src.get())
+        data.pop("id", None)                      # die Kopie bekommt eine eigene Kennung
         data["name"] = f"Probe {len(self.curves) + 1}"
         self.add_curve(data)
 
@@ -167,13 +168,23 @@ class App(tk.Tk):
             messagebox.showinfo("Kurve löschen", "Die letzte Kurve kann nicht gelöscht werden.")
             return
         name = c.v["name"].get() or "diese Kurve"
-        if not messagebox.askyesno("Kurve löschen", f"„{name}“ mit allen Eingaben löschen?"):
+        users = [m for m in self.curves if m is not c and m.is_mix() and c.cid in m.mix_values()]
+        extra = ("\n\nSie ist Ausgangskurve von " + ", ".join(f"„{m.v['name'].get()}“" for m in users)
+                 + "; ihr Anteil dort entfällt.") if users else ""
+        if not messagebox.askyesno("Kurve löschen", f"„{name}“ mit allen Eingaben löschen?{extra}"):
             return
         idx = self.curves.index(c)
         self._drop_curve(c)
         self._renumber()
         self.nb.select(self.curves[min(idx, len(self.curves) - 1)])
         self.schedule()
+
+    def update_mix_sources(self):
+        """Mischkurven bieten alle gemessenen Kurven als Ausgangskurven an."""
+        srcs = [(c.cid, f"Kurve {i + 1}: {c.v['name'].get() or '(ohne Namen)'}")
+                for i, c in enumerate(self.curves) if not c.is_mix()]
+        for c in self.curves:
+            c.update_sources([s for s in srcs if s[0] != c.cid])
 
     # ------------------------------------------------------------ rendering
     def schedule(self, *_):
@@ -189,6 +200,7 @@ class App(tk.Tk):
         if w < 50 or h < 50:
             return
         try:
+            self.update_mix_sources()
             project = self.collect()
             results = korn.calc_all(project)
             if self.view.get() == "Formblatt":

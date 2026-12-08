@@ -72,6 +72,16 @@ Kennkorngrößen deshalb 1–15 % auseinander. Beispiel S. 19: d10 = 0,361 mm st
 2. Unsere kf-Formeln, gefüttert mit den UK32-Kennkorngrößen, ergeben den UK32-kf.
 3. Unsere Ablesung stimmt mit einer unabhängigen log-linearen Handrechnung überein.
 
+## Mischkurven
+
+| Formel | Quelle | Status | Test |
+|---|---|---|---|
+| P_mix(d) = Σ a_i·P_i(d) / Σ a_i an allen Messpunkten der Ausgangskurven | Handrechnung (gleiche und verschiedene Siebe, Anteile ≠ 100 %) | geprüft | `test_mischung.py` |
+| Ausgangskurve unterhalb ihres feinsten Punkts: 0 %, wenn sie dort ≤ 1 % Durchgang hat, sonst Mischung dort nicht bestimmbar | Festlegung (wie `p_at`) | festgehalten | `test_feinere_kurve_mit_null_durchgang_darunter`, `test_unbestimmter_bereich_wird_abgeschnitten` |
+
+Die Ausgangskurven werden auf der gezeichneten Kurve abgelesen. Ist eine Ausgangskurve geglättet (Spline/Polynom),
+geht die Glättung in die Mischung ein.
+
 ## Programm-Hilfsfunktionen
 
 | Bereich | Status | Test |

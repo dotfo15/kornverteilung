@@ -1,18 +1,24 @@
-"""Reiter einer Kurve: Angaben, Darstellung, Siebung, Sedimentation."""
+"""Reiter einer Kurve: Angaben, Darstellung, Siebung, Sedimentation oder Mischung."""
 from __future__ import annotations
 
 import tkinter as tk
+import uuid
 from tkinter import colorchooser, ttk
 
 import korn
 
 from .widgets import LibraryBar, Scrollable, Table, field
 
+ARTEN = {"messung": "Messung (Siebung / Sedimentation)", "mischung": "Mischung aus anderen Kurven"}
+
 
 class CurveTab(ttk.Frame):
     def __init__(self, master, idx, on_change):
         super().__init__(master)
         self.on_change = on_change
+        self.cid = uuid.uuid4().hex[:8]        # feste Kennung, auf die Mischkurven verweisen
+        self.mix_vars: dict[str, tk.StringVar] = {}
+        self._mix_sources = None
         sc = Scrollable(self)
         sc.pack(fill="both", expand=True)
         f = sc.inner
@@ -33,6 +39,13 @@ class CurveTab(ttk.Frame):
         top = ttk.Frame(f, padding=6)
         top.pack(fill="x")
         ttk.Checkbutton(top, text="Kurve anzeigen", variable=bv("aktiv", True)).grid(row=0, column=0, sticky="w")
+        art = ttk.Frame(top)
+        art.grid(row=0, column=1, columnspan=2, sticky="w")
+        ttk.Label(art, text="Art").pack(side="left")
+        ttk.Combobox(art, textvariable=sv("art_label", ARTEN["messung"]), values=list(ARTEN.values()),
+                     state="readonly", width=32).pack(side="left", padx=3)
+        self.v["art_label"].trace_add("write", lambda *a: self._show_art())
+        self._top = top
         field(top, 1, "Name / Kurve Nr.", sv("name", f"Probe {idx + 1}"))
         field(top, 2, "Geologische Bezeichnung", sv("geol_bezeichnung"))
         ttk.Label(top, text="Konsistenzgrenzen").grid(row=3, column=0, sticky="w")
@@ -90,8 +103,19 @@ class CurveTab(ttk.Frame):
                      state="readonly", width=12).pack(side="left", padx=3)
         self._show_color()
 
+        mx = ttk.LabelFrame(f, text="Mischung", padding=6)
+        self.fr_mix = mx
+        ttk.Label(mx, text="Massenanteil jeder Ausgangskurve an der Mischung. Leer = nicht beteiligt.\n"
+                           "Ausgangskurven dürfen ausgeblendet sein; Mischungen sind selbst keine Ausgangskurven.",
+                  foreground="#666", justify="left").grid(row=0, column=0, columnspan=3, sticky="w")
+        self.mix_list = ttk.Frame(mx)
+        self.mix_list.grid(row=1, column=0, columnspan=3, sticky="w", pady=4)
+        self.mix_sum = ttk.Label(mx)
+        self.mix_sum.grid(row=2, column=0, columnspan=3, sticky="w")
+
         s = ttk.LabelFrame(f, text="Siebung", padding=6)
         s.pack(fill="x", padx=6, pady=4)
+        self.fr_sieb = s
         ttk.Checkbutton(s, text="Nasssiebung (Feinanteil ausgewaschen)", variable=bv("nass")).grid(
             row=0, column=0, columnspan=3, sticky="w")
         field(s, 1, "Trockenmasse gesamt", sv("m_gesamt"), 10, "g  (bei Nasssiebung Pflicht)")
@@ -111,6 +135,7 @@ class CurveTab(ttk.Frame):
 
         d = ttk.LabelFrame(f, text="Sedimentation (Aräometer)", padding=6)
         d.pack(fill="x", padx=6, pady=4)
+        self.fr_sed = d
         ttk.Checkbutton(d, text="Sedimentation durchgeführt", variable=bv("sed_aktiv")).grid(
             row=0, column=0, columnspan=3, sticky="w")
         field(d, 1, "Trockenmasse m_d", sv("m_d"), 10, "g")
@@ -121,6 +146,56 @@ class CurveTab(ttk.Frame):
         self.abl = Table(d, "Ablesungen", ["t [min]", "Ablesung R'", "T [°C]"], on_change, [9, 11, 8])
         self.abl.grid(row=6, column=0, columnspan=3, sticky="ew", pady=4)
         self.abl.set([[str(t).replace(".", ","), "", ""] for t in korn.STANDARD_ZEITEN])
+
+    # Art der Kurve
+    def is_mix(self) -> bool:
+        return self.v["art_label"].get() == ARTEN["mischung"]
+
+    def _show_art(self):
+        if self.is_mix():
+            self.fr_sieb.pack_forget()
+            self.fr_sed.pack_forget()
+            self.fr_mix.pack(fill="x", padx=6, pady=4, after=self._top)
+        else:
+            self.fr_mix.pack_forget()
+            self.fr_sieb.pack(fill="x", padx=6, pady=4, after=self._top)
+            self.fr_sed.pack(fill="x", padx=6, pady=4, after=self.fr_sieb)
+
+    # Mischung
+    def _mix_var(self, cid: str) -> tk.StringVar:
+        if cid not in self.mix_vars:
+            v = tk.StringVar()
+            v.trace_add("write", lambda *a: (self._show_sum(), self.on_change()))
+            self.mix_vars[cid] = v
+        return self.mix_vars[cid]
+
+    def update_sources(self, sources):
+        """Mögliche Ausgangskurven [(ID, Beschriftung)] anzeigen; nur bei Änderung neu aufbauen."""
+        if sources == self._mix_sources:
+            return
+        self._mix_sources = list(sources)
+        for w in self.mix_list.winfo_children():
+            w.destroy()
+        if not sources:
+            ttk.Label(self.mix_list, text="Keine gemessene Kurve vorhanden. Zuerst mit „+ Kurve“ anlegen.",
+                      foreground="#a33").grid(row=0, column=0, sticky="w")
+        for j, (cid, label) in enumerate(sources):
+            ttk.Label(self.mix_list, text=label).grid(row=j, column=0, sticky="w", padx=(0, 8))
+            ttk.Entry(self.mix_list, textvariable=self._mix_var(cid), width=7).grid(row=j, column=1, sticky="w")
+            ttk.Label(self.mix_list, text="%").grid(row=j, column=2, sticky="w", padx=3)
+        self._show_sum()
+
+    def mix_values(self) -> dict:
+        """Eingetragene Anteile {Kurven-ID: Text}; Verweise auf nicht mehr vorhandene Kurven entfallen."""
+        known = None if self._mix_sources is None else {c for c, _ in self._mix_sources}
+        return {c: v.get().strip() for c, v in self.mix_vars.items()
+                if v.get().strip() and (known is None or c in known)}
+
+    def _show_sum(self):
+        total = sum(korn.num(x) or 0.0 for x in self.mix_values().values())
+        ok = abs(total - 100) <= 0.05
+        txt = f"Summe: {korn.fmt(total, 1)} %" + ("" if ok else "   (wird auf 100 % bezogen)")
+        self.mix_sum.configure(text=txt, foreground="#333" if ok else "#a33")
 
     # Darstellung
     def pick_color(self):
@@ -146,6 +221,8 @@ class CurveTab(ttk.Frame):
     def get(self):
         g = lambda k: self.v[k].get()
         return {
+            "id": self.cid, "art": "mischung" if self.is_mix() else "messung",
+            "mischung": {"anteile": self.mix_values()},
             "aktiv": g("aktiv"), "name": g("name"), "geol_bezeichnung": g("geol_bezeichnung"),
             "feinkorn_typ": g("feinkorn_typ"), "bodengruppe": g("bodengruppe"), "arbeitsweise": g("arbeitsweise"),
             "d_linien": {**{f"d{q}": g(f"dl{q}") for q in (10, 30, 60)},
@@ -165,6 +242,13 @@ class CurveTab(ttk.Frame):
 
     def set(self, k):
         s, d = k.get("siebung", {}), k.get("sedimentation", {})
+        self.cid = str(k.get("id") or uuid.uuid4().hex[:8])
+        self._mix_sources = None
+        for v in self.mix_vars.values():
+            v.set("")
+        for cid, w in ((k.get("mischung") or {}).get("anteile") or {}).items():
+            self._mix_var(str(cid)).set(str(w))
+        self.v["art_label"].set(ARTEN.get(k.get("art", "messung"), ARTEN["messung"]))
         vals = {"aktiv": k.get("aktiv", True), "name": k.get("name", ""),
                 "geol_bezeichnung": k.get("geol_bezeichnung", ""), "feinkorn_typ": k.get("feinkorn_typ", ""),
                 "bodengruppe": k.get("bodengruppe", ""), "arbeitsweise": k.get("arbeitsweise", ""),

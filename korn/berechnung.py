@@ -9,34 +9,48 @@ from .ergebnis import CurveResult, d_at, p_at
 from .klassifikation import (KF_VERFAHREN, bodengruppe, frostklasse, kf_value, kf_verfahren, kornkennziffer,
                              plastizitaet)
 from .kurvenform import smooth_curve
+from .mischung import anteile, calc_mix, mix_label
 from .sedimentation import calc_sed
 from .siebung import calc_sieve
 from .zahlen import fmt_sci, num, parse_prozente
 
 
-def calc_curve(k: dict, ar: dict, kf_method: str, meta: dict | None = None) -> CurveResult | None:
+def ist_mischung(k: dict) -> bool:
+    return k.get("art") == "mischung"
+
+
+def calc_curve(k: dict, ar: dict, kf_method: str, meta: dict | None = None,
+               quellen: dict | None = None) -> CurveResult | None:
+    """Eine Kurve auswerten. Für Mischkurven: quellen = Kurven-ID -> (Kurvennummer, CurveResult | None)."""
     res = CurveResult(name=k.get("name") or "")
-    s = k.get("siebung", {})
-    sed_cfg = k.get("sedimentation", {})
-    sieve = calc_sieve(s, res)
-    sed = calc_sed(sed_cfg, ar, sieve, res)
-    if sieve is None and sed is None:
-        return res if res.warnings else None
-    parts_d, parts_p, flags = [], [], []
-    for arr, flag in ((sieve, True), (sed, False)):
-        if arr is not None:
-            parts_d.append(arr[0]); parts_p.append(arr[1]); flags.append(np.full(len(arr[0]), flag))
-    d = np.concatenate(parts_d); p = np.concatenate(parts_p); fl = np.concatenate(flags)
+    if ist_mischung(k):
+        mix = calc_mix(k, quellen or {}, res)
+        if mix is None:
+            return res
+        d, p = mix
+        fl = np.full(len(d), True)
+        aw = [mix_label(anteile(k), quellen or {})]
+    else:
+        s = k.get("siebung", {})
+        sed_cfg = k.get("sedimentation", {})
+        sieve = calc_sieve(s, res)
+        sed = calc_sed(sed_cfg, ar, sieve, res)
+        if sieve is None and sed is None:
+            return res if res.warnings else None
+        parts_d, parts_p, flags = [], [], []
+        for arr, flag in ((sieve, True), (sed, False)):
+            if arr is not None:
+                parts_d.append(arr[0]); parts_p.append(arr[1]); flags.append(np.full(len(arr[0]), flag))
+        d = np.concatenate(parts_d); p = np.concatenate(parts_p); fl = np.concatenate(flags)
+        aw = []
+        if sieve is not None:
+            aw.append("Nasssiebung" if s.get("nass") else "Trockensiebung")
+        if sed is not None:
+            aw.append("Sedimentation")
     o = np.argsort(d, kind="stable")
     res.d, res.p, res.is_sieve = d[o], p[o], fl[o]
     res.kurvenform = k.get("kurvenform") or "linear"
     res.curve_d, res.curve_p = smooth_curve(res.d, res.p, res.kurvenform, num(k.get("polygrad")) or 3, res)
-
-    aw = []
-    if sieve is not None:
-        aw.append("Nasssiebung" if s.get("nass") else "Trockensiebung")
-    if sed is not None:
-        aw.append("Sedimentation")
     res.arbeitsweise = k.get("arbeitsweise") or " + ".join(aw)
 
     c = res.char
@@ -79,8 +93,14 @@ def calc_all(project: dict) -> list[CurveResult | None]:
     ar = project.get("araeometer", {})
     method = kf_verfahren(project.get("meta", {}).get("kf_verfahren"))
     meta = project.get("meta", {})
-    res = [calc_curve(k, ar, method, meta) if k.get("aktiv", True) else None
-           for k in project.get("kurven", [])]
+    kurven = project.get("kurven", [])
+    # gemessene Kurven zuerst, auch ausgeblendete: sie können Ausgangskurven einer Mischung sein
+    alle = [None if ist_mischung(k) else calc_curve(k, ar, method, meta) for k in kurven]
+    quellen = {str(k["id"]): (i + 1, alle[i]) for i, k in enumerate(kurven) if k.get("id") and not ist_mischung(k)}
+    for i, k in enumerate(kurven):
+        if ist_mischung(k) and k.get("aktiv", True):
+            alle[i] = calc_curve(k, ar, method, meta, quellen)
+    res = [r if k.get("aktiv", True) else None for k, r in zip(kurven, alle)]
     for j, b in enumerate(project.get("baender", []) or []):
         if not (b.get("aktiv", True) and b.get("pruefen", True)):
             continue

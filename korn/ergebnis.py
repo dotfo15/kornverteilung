@@ -33,6 +33,9 @@ class CurveResult:
     kkz: str = "–"
     warnings: list = field(default_factory=list)
     baender: list = field(default_factory=list)      # (Bandname, ok, Text) je geprüftem Band
+    mix_info: list = field(default_factory=list)     # Mischkurve: Anteile, Hinweise
+    mix_cols: list = field(default_factory=list)     # Mischkurve: Spaltenköpfe der Ausgangskurven
+    mix_rows: list = field(default_factory=list)     # Mischkurve: (d, [P_i], P_mix)
 
 
 def p_at(d, p, x) -> float | None:

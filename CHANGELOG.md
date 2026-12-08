@@ -10,6 +10,7 @@ und in der App beim Update angezeigt.
 - kf nach Mallet/Pacquant (1954): 0,0036 · d20^2,3, gültig für gemischtkörnige Böden mit d10 < 0,02 mm und d20 > 0,002 mm (nach LfULG Sachsen, UK32). Dieselbe Formel hieß bisher „USBR“ und galt fälschlich nur für Cu < 5; ältere Projekte mit „USBR“ werden übernommen.
 - Wasserdichte jetzt exakt nach Tanaka et al. (2001); bisher eine vereinfachte Form, rund 0,003 % zu hoch (ohne praktische Auswirkung).
 - Automatische Tests der Formeln mit Quellen; Übersicht in `docs/VERIFIKATION.md`.
+- Mischkurven: neue Kurvenart „Mischung aus anderen Kurven“ mit Massenanteilen der gemessenen Kurven. Durchgang P_mix(d) = Σ a·P(d) / Σ a; Kennwerte, Bodengruppe, kf und Körnungsband-Prüfung wie bei gemessenen Kurven; Mischtabelle im Berechnungsprotokoll. Ausgangskurven dürfen ausgeblendet sein.
 
 ## 0.2.0
 

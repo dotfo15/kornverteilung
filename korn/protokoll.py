@@ -35,6 +35,15 @@ def report_lines(project: dict, results: list) -> list[str]:
                 out.append(f"  {fmt(s['t'], 1):>8} {fmt(s['T'], 1):>7} {fmt(s['R']):>7} {fmt(s['Rd']):>7} "
                            f"{fmt(s['Hr'], 1):>9} {fmt_d(s['d']):>10} {fmt(s['ps']):>12} {fmt(s['p']):>13}")
             out.append("")
+        if r.mix_rows or r.mix_info:
+            out.append("Mischung   P_mix(d) = Σ a_i · P_i(d) / Σ a_i")
+            out += ["  " + s for s in r.mix_info]
+            if r.mix_rows:
+                out.append(f"  {'d [mm]':>10} " + " ".join(f"{h + ' [%]':>10}" for h in r.mix_cols)
+                           + f" {'Mischung [%]':>13}")
+                for d, ps, pm in r.mix_rows:
+                    out.append(f"  {fmt_d(d):>10} " + " ".join(f"{fmt(p_):>10}" for p_ in ps) + f" {fmt(pm):>13}")
+            out.append("")
         c = r.char
         if c:
             out.append("Kennwerte (aus der gezeichneten Kurve abgelesen)")
