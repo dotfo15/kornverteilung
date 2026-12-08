@@ -30,7 +30,8 @@ from .blatt.layout import H, W
 from .darstellung import LINIEN, MARKER, XMAX, XMIN, axis_config, style
 from .ergebnis import CurveResult, d_at, p_at
 from .export import export_pdf, export_png
-from .klassifikation import KF_VERFAHREN, bodengruppe, frostklasse, kf_value, kornkennziffer, plastizitaet
+from .klassifikation import (KF_VERFAHREN, bodengruppe, frostklasse, kf_value, kf_verfahren, kornkennziffer,
+                             plastizitaet)
 from .kurvenform import KURVENFORMEN, smooth_curve
 from .logo import LOGO_EXTS, logo_array, logo_from_file
 from .projekt import PROJEKT_EXT, PROJEKT_FILETYPES, load_project, save_project
@@ -46,7 +47,7 @@ __all__ = [
     "XMAX", "XMIN", "CurveResult", "auto_title", "axis_config", "band_check", "band_points", "band_style",
     "bodengruppe", "calc_all", "calc_curve", "calc_sed", "calc_sieve", "d_at", "draw_report_pages",
     "draw_sheet", "export_pdf", "export_png", "load_project", "save_project", "fmt", "fmt_d", "fmt_sci", "fmt_sci_plain", "frostklasse",
-    "kf_value", "kornkennziffer", "logo_array", "logo_from_file", "new_sheet_figure", "num", "p_at",
+    "kf_value", "kf_verfahren", "kornkennziffer", "logo_array", "logo_from_file", "new_sheet_figure", "num", "p_at",
     "parse_prozente", "plastizitaet", "r_units", "report_lines", "smooth_curve", "style", "water_density",
     "water_viscosity",
 ]

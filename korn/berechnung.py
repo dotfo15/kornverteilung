@@ -6,7 +6,8 @@ import numpy as np
 from .baender import band_check
 from .darstellung import axis_config
 from .ergebnis import CurveResult, d_at, p_at
-from .klassifikation import KF_VERFAHREN, bodengruppe, frostklasse, kf_value, kornkennziffer, plastizitaet
+from .klassifikation import (KF_VERFAHREN, bodengruppe, frostklasse, kf_value, kf_verfahren, kornkennziffer,
+                             plastizitaet)
 from .kurvenform import smooth_curve
 from .sedimentation import calc_sed
 from .siebung import calc_sieve
@@ -76,7 +77,7 @@ def calc_curve(k: dict, ar: dict, kf_method: str, meta: dict | None = None) -> C
 
 def calc_all(project: dict) -> list[CurveResult | None]:
     ar = project.get("araeometer", {})
-    method = project.get("meta", {}).get("kf_verfahren") or "Beyer"
+    method = kf_verfahren(project.get("meta", {}).get("kf_verfahren"))
     meta = project.get("meta", {})
     res = [calc_curve(k, ar, method, meta) if k.get("aktiv", True) else None
            for k in project.get("kurven", [])]

@@ -4,13 +4,14 @@ from __future__ import annotations
 from matplotlib.figure import Figure
 
 from .blatt.layout import H, W, _fx, _fy
+from .klassifikation import kf_verfahren
 from .kurvenform import KURVENFORMEN
 from .zahlen import fmt, fmt_d, fmt_sci_plain
 
 
 def report_lines(project: dict, results: list) -> list[str]:
     out = []
-    method = project.get("meta", {}).get("kf_verfahren") or "Beyer"
+    method = kf_verfahren(project.get("meta", {}).get("kf_verfahren"))
     for i, r in enumerate(results):
         if r is None:
             continue
@@ -66,7 +67,7 @@ def report_lines(project: dict, results: list) -> list[str]:
                "a = 100·(R−R0)·V/1000·ρs/(ρs−ρw)/m_d")
     out.append("η(T), ρw(T) von Wasser temperaturabhängig. Sedimentationsanteile mit dem Durchgang der "
                "Bezugskorngröße auf die Gesamtprobe umgerechnet.")
-    out.append("kf: Beyer C(Cu)·d10², Hazen 0,0116·d10², Seelheim 0,00357·d50², USBR 0,0036·d20^2,3 (d in mm). "
+    out.append("kf: Beyer C(Cu)·d10², Hazen 0,0116·d10², Seelheim 0,00357·d50², Mallet/Pacquant (USBR) 0,0036·d20^2,3 (d in mm). "
                "Plastizität: A-Linie Ip = 0,73·(wL − 20).")
     return out
 

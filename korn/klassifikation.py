@@ -80,13 +80,23 @@ def frostklasse(group: str, f, cu) -> str:
     return " / ".join(sorted(classes))
 
 
-KF_VERFAHREN = ["Beyer", "Hazen", "Seelheim", "USBR"]
+KF_VERFAHREN = ["Beyer", "Hazen", "Seelheim", "Mallet/Pacquant"]
+# ältere Projekte: „USBR“ ist dieselbe Formel (siehe kf_value)
+KF_ALIAS = {"usbr": "Mallet/Pacquant"}
+
+
+def kf_verfahren(name) -> str:
+    """Name des kf-Verfahrens aus dem Projekt vereinheitlichen; unbekannt oder leer -> Beyer."""
+    s = str(name or "").strip()
+    if s.lower() in KF_ALIAS:
+        return KF_ALIAS[s.lower()]
+    return next((v for v in KF_VERFAHREN if v.lower() == s.lower()), "Beyer")
 
 
 def kf_value(c: dict, method: str):
     """kf [m/s] und ob die Kennwerte im Gültigkeitsbereich des Verfahrens liegen (d in mm)."""
     d10, d20, d50, cu = c.get("d10"), c.get("d20"), c.get("d50"), c.get("Cu")
-    m = method.lower()
+    m = kf_verfahren(method).lower()
     if m.startswith("h"):            # Hazen: kf = 0,0116 · d10²
         if d10 is None:
             return None, False
@@ -95,10 +105,13 @@ def kf_value(c: dict, method: str):
         if d50 is None:
             return None, False
         return 0.00357 * d50 ** 2, cu is not None and cu < 5   # nur gleichförmige Sande
-    if m.startswith("u"):            # USBR (Bialas): kf = 0,0036 · d20^2,3
+    if m.startswith("m"):
+        # Mallet/Pacquant (1954), auch „USBR“: kf = 0,0036 · d20^2,3 für gemischtkörnige Böden.
+        # Gültig für d10 < 0,02 mm und d20 > 0,002 mm (kf etwa 1e-8 … 1e-6 m/s);
+        # nach LfULG Sachsen, Programmdokumentation UK32, Abschnitt 4.6 / Tabelle 6.
         if d20 is None:
             return None, False
-        return 0.0036 * d20 ** 2.3, cu is not None and cu < 5
+        return 0.0036 * d20 ** 2.3, d10 is not None and d10 < 0.02 and d20 > 0.002
     if d10 is None or cu is None:    # Beyer: kf = C(Cu) · d10²
         return None, False
     C = 0.011 if cu < 2 else 0.010 if cu < 3 else 0.009 if cu < 5 else 0.008 if cu < 10 else 0.007 if cu < 20 else 0.006

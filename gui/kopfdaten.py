@@ -110,6 +110,7 @@ class KopfdatenTab(Scrollable):
     def set(self, meta: dict, logo: dict | None):
         for k, v in self.meta.items():
             v.set(str(meta.get(k, META_DEFAULTS.get(k, ""))))
+        self.meta["kf_verfahren"].set(korn.kf_verfahren(meta.get("kf_verfahren")))
         self.bem.delete("1.0", "end")
         self.bem.insert("1.0", meta.get("bemerkungen", ""))
         self.set_logo(logo)

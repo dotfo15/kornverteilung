@@ -6,6 +6,7 @@ import textwrap
 from matplotlib.lines import Line2D
 
 from ..darstellung import style
+from ..klassifikation import kf_verfahren
 from ..zahlen import fmt, fmt_d
 from .layout import ROW, X0, YP, YV, _fx, _fy, _line, _text
 
@@ -15,7 +16,7 @@ def draw_table(fig, project: dict, results: list) -> None:
     g = lambda k: str(meta.get(k, "") or "")
     kurven = project.get("kurven", [])
     # Tabelle: beliebig viele Kurven, Spalten teilen sich die Breite (mind. 3 Spalten wie im Formblatt)
-    method = meta.get("kf_verfahren") or "Beyer"
+    method = kf_verfahren(meta.get("kf_verfahren"))
     shown = [(i, r) for i, r in enumerate(results) if r is not None]
     TX0, TX1 = 53.0, 225.8
     ncol = max(3, len(shown))
