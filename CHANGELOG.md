@@ -3,9 +3,7 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
-## Unveröffentlicht
-
-(Vor dem Release in `## <Version>` umbenennen.)
+## 0.3.0
 
 - kf nach Mallet/Pacquant (1954): 0,0036 · d20^2,3, gültig für gemischtkörnige Böden mit d10 < 0,02 mm und d20 > 0,002 mm (nach LfULG Sachsen, UK32). Dieselbe Formel hieß bisher „USBR“ und galt fälschlich nur für Cu < 5; ältere Projekte mit „USBR“ werden übernommen.
 - Wasserdichte jetzt exakt nach Tanaka et al. (2001); bisher eine vereinfachte Form, rund 0,003 % zu hoch (ohne praktische Auswirkung).
