@@ -107,18 +107,20 @@ class KopfdatenTab(Scrollable):
         sec = Section(self.inner, T("Export"), "kopf.export")
         sec.pack(fill="x", padx=8, pady=(0, 8))
         ex = sec.body
-        self.flags: dict[str, tk.BooleanVar] = {}
-        for i, (key, default, text, note) in enumerate([
-                ("daten_einbetten", True, T("Daten in PDF und PNG einbetten"),
-                 T("Projekt, Messpunkte (CSV) und Ergebnisse (JSON); das Projekt lässt sich aus dem Export wieder "
-                   "öffnen")),
-                ("pdfa", False, T("PDF als PDF/A-3 (Archivformat)"),
-                 T("ISO 19005-3: eingebettete Schriften und Farbprofil, Anhänge als Quelle/Daten gekennzeichnet"))]):
-            v = tk.BooleanVar(value=default)
-            v.trace_add("write", lambda *a: self.on_change())
-            self.flags[key] = v
-            ttk.Checkbutton(ex, text=text, variable=v).grid(row=2 * i, column=0, sticky="w")
-            hint(ex, note, wrap=520).grid(row=2 * i + 1, column=0, sticky="w", padx=(22, 0), pady=(0, 4))
+        v = tk.BooleanVar(value=True)
+        v.trace_add("write", lambda *a: self.on_change())
+        self.flags: dict[str, tk.BooleanVar] = {"daten_einbetten": v}
+        ttk.Checkbutton(ex, text=T("Daten in PDF und PNG einbetten"), variable=v).grid(
+            row=0, column=0, columnspan=2, sticky="w")
+        hint(ex, T("Projekt, Messpunkte (CSV) und Ergebnisse (JSON); das Projekt lässt sich aus dem Export wieder "
+                   "öffnen"), wrap=520).grid(row=1, column=0, columnspan=2, sticky="w", padx=(22, 0), pady=(0, 6))
+        ttk.Label(ex, text=T("PDF-Archivformat")).grid(row=2, column=0, sticky="w", padx=(0, 8))
+        Choice(ex, self._var("pdfa"), [("", T("kein PDF/A")), ("3b", "PDF/A-3b"), ("4f", "PDF/A-4f")],
+               width=12).grid(row=2, column=1, sticky="w", pady=2)
+        hint(ex, T("PDF/A-3b: ISO 19005-3, PDF 1.7, verbreitet. PDF/A-4f: ISO 19005-4, PDF 2.0, neuer; "
+                   "manche Archivsysteme kennen es noch nicht. Beide mit eingebetteten Schriften und Farbprofil, "
+                   "Anhänge als Quelle/Daten gekennzeichnet."), wrap=520).grid(
+            row=3, column=0, columnspan=2, sticky="w", pady=(0, 4))
         self.bem.bind("<<Modified>>", self._bem_changed)
 
     def _var(self, key) -> tk.StringVar:
@@ -152,7 +154,7 @@ class KopfdatenTab(Scrollable):
             v.set(str(meta.get(k, "de" if k == "sprache" and meta else self._default(k))))
         self.meta["kf_verfahren"].set(korn.kf_verfahren(meta.get("kf_verfahren")))
         self.flags["daten_einbetten"].set(bool(meta.get("daten_einbetten", True)))
-        self.flags["pdfa"].set(bool(meta.get("pdfa", False)))
+        self.meta["pdfa"].set(korn.pdfa_stufe(meta.get("pdfa")))
         self.bem.delete("1.0", "end")
         self.bem.insert("1.0", meta.get("bemerkungen", ""))
         self.set_logo(logo)

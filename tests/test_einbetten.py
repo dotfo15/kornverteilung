@@ -147,3 +147,27 @@ def test_png_textfelder(projekt, tmp_path):
     t = Image.open(tmp_path / "a.png").text
     assert json.loads(t["Kornverteilung-Ergebnisse"])["curves"][0]["name"] == "Probe 1"
     assert json.loads(t["Kornverteilung-Projekt"])["meta"]["pruefungs_nr"] == "2026-001"
+
+
+def test_pdfa_stufe():
+    assert [korn.pdfa_stufe(v) for v in (None, False, "", True, "3b", "4f", "PDF/A-4F", "2b")] == \
+        ["", "", "", "3b", "3b", "4f", "4f", ""]
+    assert korn.als_pdfa({"meta": {"pdfa": True}}) == "3b" and korn.als_pdfa({}) == ""
+
+
+def test_pdfa4f_angaben(projekt, tmp_path):
+    projekt["meta"]["pdfa"] = "4f"
+    f = tmp_path / "a.pdf"
+    korn.export_pdf(f, projekt)
+    assert f.read_bytes()[:9] == b"%PDF-2.0\n"
+    doc = pymupdf.open(f)
+    cat = doc.pdf_catalog()
+    xmp = doc.get_xml_metadata()
+    assert "<pdfaid:part>4</pdfaid:part><pdfaid:rev>2020</pdfaid:rev><pdfaid:conformance>F</pdfaid:conformance>" in xmp
+    # PDF 2.0: kein Info-Verzeichnis, Angaben nur im XMP
+    assert doc.xref_get_key(-1, "Info")[0] == "null"
+    assert "Kornverteilung" in xmp and "2026-001" in xmp
+    assert doc.xref_get_key(cat, "Version")[1] == "/2.0"
+    assert doc.xref_get_key(cat, "OutputIntents")[0] == "array"
+    assert set(_anhaenge(doc)) == {"a.korn", DATEN_NAME, PUNKTE_NAME}
+    assert _ohne_kopf(korn.load_project(f)) == _ohne_kopf(projekt)

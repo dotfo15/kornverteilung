@@ -88,9 +88,14 @@ TEXTE: dict[str, str] = {
     "Daten in PDF und PNG einbetten": "Embed data in PDF and PNG",
     "Projekt, Messpunkte (CSV) und Ergebnisse (JSON); das Projekt lässt sich aus dem Export wieder öffnen":
         "Project, measured points (CSV) and results (JSON); the project can be reopened from the export",
-    "PDF als PDF/A-3 (Archivformat)": "PDF as PDF/A-3 (archival format)",
-    "ISO 19005-3: eingebettete Schriften und Farbprofil, Anhänge als Quelle/Daten gekennzeichnet":
-        "ISO 19005-3: embedded fonts and colour profile, attachments marked as source/data",
+    "PDF-Archivformat": "PDF archival format",
+    "kein PDF/A": "no PDF/A",
+    "PDF/A-3b: ISO 19005-3, PDF 1.7, verbreitet. PDF/A-4f: ISO 19005-4, PDF 2.0, neuer; "
+    "manche Archivsysteme kennen es noch nicht. Beide mit eingebetteten Schriften und Farbprofil, "
+    "Anhänge als Quelle/Daten gekennzeichnet.":
+        "PDF/A-3b: ISO 19005-3, PDF 1.7, widely supported. PDF/A-4f: ISO 19005-4, PDF 2.0, newer; "
+        "some archive systems do not accept it yet. Both with embedded fonts and colour profile, "
+        "attachments marked as source/data.",
     "Projekt aus „{datei}“ übernommen. Zum Speichern „Speichern unter…“ wählen.":
         "Project taken from “{datei}”. Use “Save as…” to save it.",
 

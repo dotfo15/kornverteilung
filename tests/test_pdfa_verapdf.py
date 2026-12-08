@@ -1,4 +1,4 @@
-"""PDF/A-3b-Export mit veraPDF (Referenzprüfer der PDF Association) prüfen.
+"""PDF/A-Export (3b und 4f) mit veraPDF (Referenzprüfer der PDF Association) prüfen.
 
 Wird übersprungen, wenn veraPDF nicht gefunden wird. Gesucht wird in dieser Reihenfolge:
 Umgebungsvariable VERAPDF (Pfad zu verapdf bzw. verapdf.bat), `verapdf` im PATH,
@@ -63,27 +63,40 @@ def _pruefen(pdf: Path, flavour: str = "3b") -> tuple[bool, list[str]]:
     return rep.get("isCompliant") == "true", fehler
 
 
+@pytest.mark.parametrize("stufe", ["3b", "4f"])
 @pytest.mark.parametrize("sprache", ["de", "en"])
-def test_pdfa3b_konform(tmp_path, sprache):
+def test_pdfa_konform(tmp_path, sprache, stufe):
     p = korn.load_project(ROOT / "beispiel.korn")
-    p["meta"].update(pdfa=True, sprache=sprache)
+    p["meta"].update(pdfa=stufe, sprache=sprache)
     f = tmp_path / f"bericht-{sprache}.pdf"
     korn.export_pdf(f, p)
-    ok, fehler = _pruefen(f)
-    assert ok, "veraPDF meldet Verstöße gegen PDF/A-3b:\n" + "\n".join(fehler)
+    ok, fehler = _pruefen(f, stufe)
+    assert ok, f"veraPDF meldet Verstöße gegen PDF/A-{stufe}:\n" + "\n".join(fehler)
 
 
-def test_pdfa3b_ohne_anhaenge(tmp_path):
+@pytest.mark.parametrize("stufe, erwartet", [("3b", "3b"), ("4f", "4")])
+def test_pdfa_ohne_anhaenge(tmp_path, stufe, erwartet):
+    """Ohne Anhänge wird aus 4f PDF/A-4 (4f verlangt mindestens eine eingebettete Datei)."""
     p = korn.load_project(ROOT / "beispiel.korn")
-    p["meta"].update(pdfa=True, daten_einbetten=False)
+    p["meta"].update(pdfa=stufe, daten_einbetten=False)
     korn.export_pdf(tmp_path / "a.pdf", p)
-    ok, fehler = _pruefen(tmp_path / "a.pdf")
+    ok, fehler = _pruefen(tmp_path / "a.pdf", erwartet)
     assert ok, "\n".join(fehler)
 
 
-def test_ohne_pdfa_nicht_konform(tmp_path):
+def test_altes_projekt_pdfa_true(tmp_path):
+    """Projekte von vor PDF/A-4 speichern pdfa: true; das bleibt PDF/A-3b."""
+    p = korn.load_project(ROOT / "beispiel.korn")
+    p["meta"]["pdfa"] = True
+    korn.export_pdf(tmp_path / "a.pdf", p)
+    ok, fehler = _pruefen(tmp_path / "a.pdf", "3b")
+    assert ok, "\n".join(fehler)
+
+
+@pytest.mark.parametrize("stufe", ["3b", "4f"])
+def test_ohne_pdfa_nicht_konform(tmp_path, stufe):
     """Gegenprobe: das normale PDF erfüllt PDF/A nicht – der Prüfer prüft also wirklich."""
     p = korn.load_project(ROOT / "beispiel.korn")
     korn.export_pdf(tmp_path / "a.pdf", p)
-    ok, fehler = _pruefen(tmp_path / "a.pdf")
+    ok, fehler = _pruefen(tmp_path / "a.pdf", stufe)
     assert not ok and fehler

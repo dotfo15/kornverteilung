@@ -1,10 +1,11 @@
-"""Daten in PDF und PNG einbetten und wieder auslesen; PDF/A-3 (ISO 19005-3, Konformität B).
+"""Daten in PDF und PNG einbetten und wieder auslesen; PDF/A-3b (ISO 19005-3) oder PDF/A-4f/-4 (ISO 19005-4).
 
 PDF: jede Datei als eingebettete Datei (Filespec mit /AFRelationship, EmbeddedFile mit /Subtype und
 /Params: Größe, Änderungsdatum, MD5), aufgeführt im Namensbaum /EmbeddedFiles und im Katalog unter /AF.
-Bei PDF/A-3 zusätzlich: XMP-Metadaten mit pdfaid:part 3 / conformance B (gleichlautend mit dem Info-
-Verzeichnis), OutputIntent mit sRGB-Profil, Dateikennung /ID. Schriften bettet matplotlib als TrueType ein
-(pdf.fonttype 42, korn/blatt/layout.py).
+Bei PDF/A zusätzlich: XMP-Metadaten mit pdfaid (3b: part 3, conformance B; 4f: part 4, rev 2020,
+conformance F, d. h. beliebige eingebettete Dateien), OutputIntent mit sRGB-Profil, Dateikennung /ID.
+PDF/A-4 beruht auf PDF 2.0 (ISO 32000-2): Kopfzeile %PDF-2.0. Schriften bettet matplotlib als TrueType ein
+(pdf.fonttype 42, korn/blatt/layout.py). Geprüft mit veraPDF (tests/test_pdfa_verapdf.py).
 
 PNG: Textfelder PNG_PROJEKT (Projekt) und PNG_DATEN (Ergebnisse als JSON).
 """
@@ -22,6 +23,15 @@ import pymupdf
 PNG_PROJEKT = "Kornverteilung-Projekt"
 PNG_DATEN = "Kornverteilung-Ergebnisse"
 SRGB_NAME = "sRGB IEC61966-2.1"
+PDFA_STUFEN = ("3b", "4f")      # "" = kein PDF/A
+
+
+def pdfa_stufe(wert) -> str:
+    """Gespeicherte Einstellung -> "", "3b" oder "4f" (ältere Projekte: True = 3b)."""
+    if wert is True:
+        return "3b"
+    wert = str(wert or "").lower().replace("pdf/a-", "")
+    return wert if wert in PDFA_STUFEN else ""
 
 
 # ---------------------------------------------------------------- PDF-Bausteine
@@ -73,14 +83,17 @@ def _anhaenge_einfuegen(doc: pymupdf.Document, files: list[dict], datum: dt.date
     return [x for _, x in specs]
 
 
-def _xmp(info: dict, datum: dt.datetime, pdfa: bool) -> str:
+def _xmp(info: dict, datum: dt.datetime, pdfa: str) -> str:
     e = lambda s: escape(str(s or ""))
     alt = lambda s: f'<rdf:Alt><rdf:li xml:lang="x-default">{e(s)}</rdf:li></rdf:Alt>'
     creator = f"<dc:creator><rdf:Seq><rdf:li>{e(info['Author'])}</rdf:li></rdf:Seq></dc:creator>" \
         if info.get("Author") else ""
-    pdfaid = ('<rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/">'
-              "<pdfaid:part>3</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance></rdf:Description>"
-              if pdfa else "")
+    pdfaid = {"3b": "<pdfaid:part>3</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance>",
+              "4f": "<pdfaid:part>4</pdfaid:part><pdfaid:rev>2020</pdfaid:rev>"
+                    "<pdfaid:conformance>F</pdfaid:conformance>",
+              "4": "<pdfaid:part>4</pdfaid:part><pdfaid:rev>2020</pdfaid:rev>"}.get(pdfa, "")
+    if pdfaid:
+        pdfaid = f'<rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/">{pdfaid}</rdf:Description>'
     d = _xmp_date(datum)
     return (
         '<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>'
@@ -102,8 +115,11 @@ def _xmp(info: dict, datum: dt.datetime, pdfa: bool) -> str:
     )
 
 
-def pdf_fertigstellen(raw: bytes, path, info: dict, files: list[dict], pdfa: bool) -> None:
-    """Von matplotlib geschriebenes PDF um Metadaten, Anhänge und ggf. PDF/A-3-Angaben ergänzen."""
+def pdf_fertigstellen(raw: bytes, path, info: dict, files: list[dict], pdfa: str | bool = "") -> None:
+    """Von matplotlib geschriebenes PDF um Metadaten, Anhänge und ggf. PDF/A-Angaben ergänzen."""
+    pdfa = pdfa_stufe(pdfa)
+    if pdfa == "4f" and not files:
+        pdfa = "4"      # 4f verlangt mindestens eine eingebettete Datei (6.9); ohne Anhänge PDF/A-4
     doc = pymupdf.open("pdf", raw)
     datum = info["Date"]
     pdf_datum = _pdf_date(datum)
@@ -124,12 +140,28 @@ def pdf_fertigstellen(raw: bytes, path, info: dict, files: list[dict], pdfa: boo
                          f"[<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier ({SRGB_NAME})"
                          f" /Info ({SRGB_NAME}) /RegistryName (http://www.color.org) /DestOutputProfile {icc} 0 R >>]")
         doc.xref_set_key(cat, "MarkInfo", "<< /Marked false >>")
-        doc.xref_set_key(cat, "Version", "/1.7")          # PDF/A-3 beruht auf ISO 32000-1 (PDF 1.7)
+        # PDF/A-3 beruht auf ISO 32000-1 (PDF 1.7), PDF/A-4 auf ISO 32000-2 (PDF 2.0)
+        doc.xref_set_key(cat, "Version", "/2.0" if pdfa.startswith("4") else "/1.7")
         ident = uuid.uuid4().hex.upper()
         doc.xref_set_key(-1, "ID", f"[<{ident}> <{ident}>]")
+    if pdfa.startswith("4"):
+        # PDF 2.0 / PDF/A-4 (6.1.3): kein Info-Verzeichnis; alle Angaben stehen im XMP
+        doc.xref_set_key(-1, "Info", "null")
     # ohne deflate: Metadatenstrom bleibt unkomprimiert (PDF/A); übrige Ströme sind schon komprimiert
-    doc.save(str(path), garbage=3, deflate=False, no_new_id=True)
+    out = doc.tobytes(garbage=3, deflate=False, no_new_id=True)
     doc.close()
+    if pdfa.startswith("4"):
+        out = _kopf_pdf20(out)
+    Path(path).write_bytes(out)
+
+
+def _kopf_pdf20(pdf: bytes) -> bytes:
+    """Kopfzeile %PDF-2.0 sicherstellen. MuPDF schreibt sie bei /Version /2.0 selbst; sonst %PDF-1.x
+    ersetzen (gleich lang, Querverweise bleiben gültig)."""
+    if pdf.startswith(b"%PDF-2.0"):
+        return pdf
+    assert pdf[:7] == b"%PDF-1." and pdf[8:9] in (b"\n", b"\r"), pdf[:10]
+    return b"%PDF-2.0" + pdf[8:]
 
 
 # ---------------------------------------------------------------- PNG

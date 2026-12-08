@@ -41,7 +41,12 @@ Standardmäßig bettet der Export die Daten ein (Kopfdaten → Export, je Projek
 | `kornverteilung-ergebnisse.json` (Format `kornverteilung-results`, Version 1, englische Schlüssel) | Data | `Kornverteilung-Ergebnisse` |
 | `kornverteilung-messpunkte.csv` (Semikolon, Dezimalpunkt, UTF-8) | Data | – |
 
-Ein so exportiertes PDF oder PNG öffnet die App wieder als Projekt (`korn.projekt_aus_export`). Mit „PDF/A-3“ entsteht ein PDF/A-3b nach ISO 19005-3 (XMP mit `pdfaid`, sRGB-OutputIntent, Datei-ID); Aufbau in `korn/einbetten.py`, Inhalt in `korn/daten.py`. `tests/test_pdfa_verapdf.py` prüft es mit [veraPDF](https://verapdf.org) (Profil PDF/A-3B); der Test wird übersprungen, wenn veraPDF fehlt (gesucht über `VERAPDF`, `PATH` oder `%LOCALAPPDATA%\Programs\veraPDF`, braucht Java). In der CI läuft er unter Linux immer.
+Ein so exportiertes PDF oder PNG öffnet die App wieder als Projekt (`korn.projekt_aus_export`). Unter „PDF-Archivformat“ (`meta.pdfa`: `""`, `"3b"`, `"4f"`; ältere Projekte mit `true` gelten als 3b) entsteht:
+
+- **PDF/A-3b** nach ISO 19005-3 (PDF 1.7): XMP mit `pdfaid` part 3 / conformance B, Info-Verzeichnis gleichlautend, sRGB-OutputIntent, Datei-ID.
+- **PDF/A-4f** nach ISO 19005-4:2020 (PDF 2.0, Kopfzeile `%PDF-2.0`): XMP mit part 4, rev 2020, conformance F (beliebige eingebettete Dateien); kein Info-Verzeichnis, alle Angaben nur im XMP. Ohne Anhänge (Einbetten abgeschaltet) wird daraus PDF/A-4, weil 4f mindestens eine eingebettete Datei verlangt.
+
+Aufbau in `korn/einbetten.py`, Inhalt in `korn/daten.py`. `tests/test_pdfa_verapdf.py` prüft beide mit [veraPDF](https://verapdf.org) (Profile PDF/A-3B, PDF/A-4F, PDF/A-4); der Test wird übersprungen, wenn veraPDF fehlt (gesucht über `VERAPDF`, `PATH` oder `%LOCALAPPDATA%\Programs\veraPDF`, braucht Java). In der CI läuft er unter Linux immer.
 
 ## Tests
 
