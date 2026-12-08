@@ -1,6 +1,7 @@
 # Baut das Setup und legt ein GitHub-Release an, sobald ein Versions-Tag gepusht wird:
 #   git tag v0.2.0 && git push origin v0.2.0
 # Der Tag muss zur Version in korn/version.py passen; die Beschreibung kommt aus CHANGELOG.md.
+# Gebaut wird nur, wenn vorher alle Tests (tests.yml) bestanden sind.
 name: Release
 
 on:
@@ -11,7 +12,11 @@ permissions:
   contents: write
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
   release:
+    needs: tests
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5

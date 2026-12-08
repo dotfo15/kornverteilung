@@ -19,10 +19,21 @@ Projektdateien haben die Endung **`.korn`** (lesbares JSON). Ältere `.json`-Pro
 | `korn/` | Berechnung und Zeichnen (ohne GUI); Übersicht in `korn/__init__.py` |
 | `korn/blatt/` | Formblatt: Layout, Kopf, Diagramm, Tabelle |
 | `gui/` | Tkinter-Oberfläche, ein Modul je Reiter |
+| `tests/` | pytest-Tests der Formeln mit Quellen (Übersicht in `docs/VERIFIKATION.md`) |
 | `installer/` | PyInstaller-Spec, Inno-Setup-Skript, `build.py` |
 | `assets/` | Programmsymbol (`make_icon.py` erzeugt es neu) |
 
 Einstellungen (Standardlogo, gespeicherte Siebsätze, Aräometer, Bänder) liegen in `%APPDATA%\Kornverteilung\einstellungen.json`.
+
+## Tests
+
+```
+uv run pytest
+```
+
+Die Tests prüfen die Formeln gegen zitierte Werte (Tanaka, IAPWS, DIN 18196, LfULG UK32) und Handrechnungen.
+Sie laufen bei jedem Push unter Windows und Linux (`.github/workflows/tests.yml`); ein Release wird nur gebaut,
+wenn sie bestehen. Welche Formel wie geprüft ist und was noch offen ist, steht in `docs/VERIFIKATION.md`.
 
 ## Version und Updates
 

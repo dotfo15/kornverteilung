@@ -24,8 +24,9 @@ ARAEOMETER_FIELDS = [
 
 
 def water_density(T: float) -> float:
-    """Dichte von Wasser [g/cm³] (Tanaka et al. 2001)."""
-    return 1.0 - (T + 288.9414) / (508929.2 * (T + 68.12963)) * (T - 3.9863) ** 2
+    """Dichte von luftfreiem Wasser bei 101,325 kPa [g/cm³] (Tanaka et al. 2001, Metrologia 38, 301, Gl. 1)."""
+    a1, a2, a3, a4, a5 = -3.983035, 301.797, 522528.9, 69.34881, 0.999974950
+    return a5 * (1.0 - (T + a1) ** 2 * (T + a2) / (a3 * (T + a4)))
 
 
 def water_viscosity(T: float) -> float:
