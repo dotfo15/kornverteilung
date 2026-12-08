@@ -1,0 +1,15 @@
+# Änderungen
+
+Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
+und in der App beim Update angezeigt.
+
+## 0.1.0
+
+Erste Version.
+
+- Siebung (Trocken- und Nasssiebung, vier Eingabearten) und Sedimentation mit dem Aräometer
+- Formblatt nach DIN EN ISO 17892-4 mit Berechnungsprotokoll als PDF oder PNG, Logo im Kopf
+- Beliebig viele Kurven: linear, Spline oder Polynom, Hilfslinien für d10/d30/d60 und weitere Werte
+- Bodengruppe nach DIN 18196 (mit w_L/w_P), Frostempfindlichkeitsklasse, kf nach Beyer, Hazen, Seelheim, USBR
+- Körnungsbänder mit Prüfung der Kurven
+- Projektdateien `.korn`, gespeicherte Siebsätze, Aräometer und Bänder

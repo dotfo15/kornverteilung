@@ -51,3 +51,19 @@ Ergebnis: `dist/Kornverteilung-Setup-<Version>.exe` (Python und alle Bibliotheke
 - entfernt beim Deinstallieren Programm, Verknüpfung und Startmenü-Eintrag.
 
 `build/` und `dist/` sind Bauordner und nicht im Git.
+
+## Release veröffentlichen
+
+Repository: <https://github.com/dotfo15/kornverteilung> (privat). Releases baut GitHub selbst (`.github/workflows/release.yml`):
+
+1. Version in `korn/version.py` und `pyproject.toml` erhöhen, z. B. auf `0.2.0`.
+2. In `CHANGELOG.md` einen Abschnitt `## 0.2.0` mit den Änderungen anlegen (wird Release-Beschreibung und Update-Hinweis in der App).
+3. Committen und den Tag pushen:
+   ```powershell
+   git commit -am "Version 0.2.0"
+   git tag v0.2.0
+   git push origin main v0.2.0
+   ```
+4. GitHub baut das Setup und legt das Release `v0.2.0` mit `Kornverteilung-Setup-0.2.0.exe` und der Prüfsumme `….exe.sha256` an (Fortschritt unter *Actions*).
+
+Der Tag muss genau `v` + Version sein, sonst bricht der Bau ab.
