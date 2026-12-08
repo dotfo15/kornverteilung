@@ -25,7 +25,7 @@ from .update import Updater
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 
-VIEWS = [("formblatt", korn.N_("Formblatt")), ("protokoll", korn.N_("Berechnungsprotokoll"))]
+VIEWS = [("formblatt", korn.N_("ui.window.test_sheet")), ("protokoll", korn.N_("ui.window.calculation_report"))]
 
 
 class App(tk.Tk):
@@ -64,11 +64,11 @@ class App(tk.Tk):
         self.preview.bind("<Configure>", lambda e: self.schedule())
 
         self.kopf = KopfdatenTab(self.nb, self.schedule, self.status.set)
-        self.nb.add(self.kopf, text=T("Kopfdaten"))
+        self.nb.add(self.kopf, text=T("ui.window.header"))
         self.araeometer = AraeometerTab(self.nb, self.schedule)
-        self.nb.add(self.araeometer, text=T("Aräometer"))
+        self.nb.add(self.araeometer, text=T("ui.window.hydrometer"))
         self.baender = BaenderTab(self.nb, self.schedule)
-        self.nb.add(self.baender, text=T("Körnungsbänder"))
+        self.nb.add(self.baender, text=T("common.grading_envelopes"))
         self.curves: list[CurveTab] = []
         self.add_curve(select=False)
 
@@ -97,20 +97,20 @@ class App(tk.Tk):
                 ttk.Button(bar, text=txt, command=cmd, style="Toolbar.TButton").pack(side="left", padx=1)
             ttk.Separator(bar, orient="vertical").pack(side="left", fill="y", padx=8, pady=2)
 
-        group([(T("Neu"), self.new), (T("Öffnen…"), self.open), (T("Speichern"), self.save),
-               (T("Speichern unter…"), self.save_as)])
-        group([(T("PDF exportieren…"), self.export_pdf), (T("PNG exportieren…"), self.export_png)])
-        group([(T("+ Kurve"), self.add_curve), (T("Kurve kopieren"), self.copy_curve),
-               (T("Kurve löschen"), self.remove_curve)])
-        ttk.Label(bar, text=T("Ansicht")).pack(side="left", padx=(0, 4))
+        group([(T("ui.window.new"), self.new), (T("ui.window.open_dialog"), self.open), (T("ui.window.save"), self.save),
+               (T("ui.save_as_dialog"), self.save_as)])
+        group([(T("ui.window.export_pdf_dialog"), self.export_pdf), (T("ui.window.export_png_dialog"), self.export_png)])
+        group([(T("ui.window.add_curve"), self.add_curve), (T("ui.window.copy_curve"), self.copy_curve),
+               (T("ui.window.delete_curve"), self.remove_curve)])
+        ttk.Label(bar, text=T("ui.window.view")).pack(side="left", padx=(0, 4))
         self.view = tk.StringVar(value="formblatt")
         self.view.trace_add("write", lambda *a: self.schedule())
         Choice(bar, self.view, [(k, T(v)) for k, v in VIEWS], width=22).pack(side="left")
-        ttk.Button(bar, text=T("Nach Updates suchen…"), command=self.updater.check,
+        ttk.Button(bar, text=T("ui.window.check_for_updates_dialog"), command=self.updater.check,
                    style="Toolbar.TButton").pack(side="right", padx=1)
         self.ui_lang = tk.StringVar(value=sprache.UI)
         Choice(bar, self.ui_lang, list(korn.SPRACHEN.items()), width=9).pack(side="right", padx=(4, 10))
-        ttk.Label(bar, text=T("Sprache")).pack(side="right")
+        ttk.Label(bar, text=T("ui.window.language")).pack(side="right")
         self.ui_lang.trace_add("write", lambda *a: self.switch_language(self.ui_lang.get()))
 
     def switch_language(self, code: str):
@@ -132,7 +132,7 @@ class App(tk.Tk):
 
     def _set_title(self):
         doc = self.path.name if getattr(self, "path", None) else "DIN EN ISO 17892-4"
-        self.title(T("Korngrößenverteilung") + f" {korn.__version__} – {doc}")
+        self.title(T("ui.window.particle_size_distribution") + f" {korn.__version__} – {doc}")
 
     def _set_icon(self):
         try:
@@ -176,7 +176,7 @@ class App(tk.Tk):
 
     def _renumber(self):
         for i, c in enumerate(self.curves):
-            self.nb.tab(c, text=T("Kurve {n}", n=i + 1) + (" ∑" if c.is_mix() else ""))
+            self.nb.tab(c, text=T("common.curve_n", n=i + 1) + (" ∑" if c.is_mix() else ""))
 
     def add_curve(self, data: dict | None = None, select=True):
         ct = CurveTab(self.nb, len(self.curves), self.schedule)
@@ -196,7 +196,7 @@ class App(tk.Tk):
             return self.add_curve()
         data = copy.deepcopy(src.get())
         data.pop("id", None)                      # die Kopie bekommt eine eigene Kennung
-        data["name"] = T("Probe {n}", n=len(self.curves) + 1)
+        data["name"] = T("ui.sample_n", n=len(self.curves) + 1)
         self.add_curve(data)
 
     def _drop_curve(self, c: CurveTab):
@@ -207,16 +207,16 @@ class App(tk.Tk):
     def remove_curve(self):
         c = self._current_curve()
         if c is None:
-            messagebox.showinfo(T("Kurve löschen"), T("Bitte zuerst den Reiter der Kurve auswählen, die gelöscht werden soll."))
+            messagebox.showinfo(T("ui.window.delete_curve"), T("ui.window.please_select_tab_of_curve_to"))
             return
         if len(self.curves) == 1:
-            messagebox.showinfo(T("Kurve löschen"), T("Die letzte Kurve kann nicht gelöscht werden."))
+            messagebox.showinfo(T("ui.window.delete_curve"), T("ui.window.last_curve_cannot_be_deleted"))
             return
-        name = c.v["name"].get() or T("diese Kurve")
+        name = c.v["name"].get() or T("ui.window.this_curve")
         users = [m for m in self.curves if m is not c and m.is_mix() and c.cid in m.mix_values()]
-        extra = ("\n\n" + T("Sie ist Ausgangskurve von {kurven}; ihr Anteil dort entfällt.",
+        extra = ("\n\n" + T("ui.window.it_is_component_of_kurven_its",
                              kurven=", ".join(f"„{m.v['name'].get()}“" for m in users))) if users else ""
-        if not messagebox.askyesno(T("Kurve löschen"), T("„{name}“ mit allen Eingaben löschen?", name=name) + extra):
+        if not messagebox.askyesno(T("ui.window.delete_curve"), T("ui.window.delete_name_with_all_its_data", name=name) + extra):
             return
         idx = self.curves.index(c)
         self._drop_curve(c)
@@ -226,7 +226,7 @@ class App(tk.Tk):
 
     def update_mix_sources(self):
         """Mischkurven bieten alle gemessenen Kurven als Ausgangskurven an."""
-        srcs = [(c.cid, T("Kurve {n}", n=i + 1) + ": " + (c.v["name"].get() or T("(ohne Namen)")))
+        srcs = [(c.cid, T("common.curve_n", n=i + 1) + ": " + (c.v["name"].get() or T("ui.window.no_name")))
                 for i, c in enumerate(self.curves) if not c.is_mix()]
         for c in self.curves:
             c.update_sources([s for s in srcs if s[0] != c.cid])
@@ -268,16 +268,16 @@ class App(tk.Tk):
             self.preview.configure(image=self._img)
             if blatt != sprache.UI:                        # Hinweise in der Sprache der Oberfläche
                 results = korn.calc_all(project)
-            warns = [T("Kurve {n}", n=i + 1) + f": {w_}" for i, r in enumerate(results) if r for w_ in r.warnings]
+            warns = [T("common.curve_n", n=i + 1) + f": {w_}" for i, r in enumerate(results) if r for w_ in r.warnings]
             self.status.set("⚠  " + "   |   ".join(warns) if warns else "")
         except Exception as e:  # noqa: BLE001  – Vorschau soll nie abstürzen
-            self.status.set("⚠  " + T("Fehler: {fehler}", fehler=e))
+            self.status.set("⚠  " + T("ui.window.error_fehler", fehler=e))
 
     # ------------------------------------------------------------ files
     def new(self):
         self.path = None
         self._set_title()
-        self.apply({"kurven": [{"aktiv": True, "name": T("Probe {n}", n=1)}],
+        self.apply({"kurven": [{"aktiv": True, "name": T("ui.sample_n", n=1)}],
                     "logo": load_settings().get("standard_logo")})
 
     def load(self, path: Path):
@@ -287,10 +287,10 @@ class App(tk.Tk):
             self.path = None if aus_export else Path(path)   # „Speichern“ fragt dann nach einer .korn-Datei
             self._set_title()
             if aus_export:
-                self.status.set(T("Projekt aus „{datei}“ übernommen. Zum Speichern „Speichern unter…“ wählen.",
+                self.status.set(T("ui.window.project_taken_from_datei_use_save",
                                   datei=Path(path).name))
         except Exception as e:  # noqa: BLE001
-            messagebox.showerror(T("Öffnen"), T("Datei konnte nicht gelesen werden:\n{fehler}", fehler=e))
+            messagebox.showerror(T("ui.window.open"), T("ui.window.file_could_not_be_read_fehler", fehler=e))
 
     def open(self):
         p = filedialog.askopenfilename(filetypes=korn.PROJEKT_FILETYPES)
@@ -311,7 +311,7 @@ class App(tk.Tk):
             self.save()
 
     def _default_name(self, ext):
-        nr = self.kopf.meta["pruefungs_nr"].get().strip() or T("Kornverteilung")
+        nr = self.kopf.meta["pruefungs_nr"].get().strip() or T("ui.window.grain_size_distribution")
         return (self.path.stem if self.path else nr) + ext
 
     def export_pdf(self):
@@ -319,11 +319,11 @@ class App(tk.Tk):
                                          filetypes=[("PDF", "*.pdf")])
         if p:
             korn.export_pdf(p, copy.deepcopy(self.collect()))
-            self.status.set(T("PDF gespeichert: {datei}", datei=p))
+            self.status.set(T("ui.window.pdf_saved_datei", datei=p))
 
     def export_png(self):
         p = filedialog.asksaveasfilename(defaultextension=".png", initialfile=self._default_name(".png"),
                                          filetypes=[("PNG", "*.png")])
         if p:
             korn.export_png(p, self.collect())
-            self.status.set(T("PNG gespeichert: {datei}", datei=p))
+            self.status.set(T("ui.window.png_saved_datei", datei=p))

@@ -42,7 +42,7 @@ def bodengruppe(f, kies, cu, cc, fines_type: str, plast=None) -> str:
             return f"{main}{fines_type}{star}"
         return f"{main}U{star} / {main}T{star}"
     if not plast:
-        return tr("{gruppe} (w_L nötig)", gruppe=fines_type or "U/T")
+        return tr("class.gruppe_w_l_needed", gruppe=fines_type or "U/T")
     typ, grad = plast[0], plast[1]
     if typ == "UT":
         return "UL / TL"

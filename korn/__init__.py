@@ -28,7 +28,7 @@ Module:
     export          PDF / PNG
 """
 from .version import __version__
-from .baender import BAND_FARBEN, BAND_LEGENDE, band_check, band_points, band_style
+from .baender import BAND_FARBEN, BAND_LEGENDE, BAND_LEGENDE_TEXT, band_check, band_points, band_style
 from .anpassung import MAX_QUELLEN, Anpassung, fit_anteile
 from .berechnung import calc_all, calc_curve, calc_quellen, ist_mischung
 from .blatt import META_LEFT, META_RIGHT, auto_title, draw_sheet, new_sheet_figure
@@ -50,7 +50,7 @@ from .zahlen import fmt, fmt_d, fmt_sci, fmt_sci_plain, num, parse_prozente, r_u
 
 __all__ = [
     "__version__", "SPRACHEN", "N_", "tr", "use", "blatt_sprache",
-    "ARAEOMETER_FIELDS", "BAND_FARBEN", "BAND_LEGENDE", "EINGABEARTEN", "H", "KF_VERFAHREN", "KURVENFORMEN",
+    "ARAEOMETER_FIELDS", "BAND_FARBEN", "BAND_LEGENDE", "BAND_LEGENDE_TEXT", "EINGABEARTEN", "H", "KF_VERFAHREN", "KURVENFORMEN",
     "LINIEN", "LOGO_EXTS", "MARKER", "META_LEFT", "META_RIGHT", "PROJEKT_EXT", "PROJEKT_FILETYPES", "STANDARD_SIEBE", "STANDARD_ZEITEN", "W",
     "XMAX", "XMIN", "CurveResult", "auto_title", "axis_config", "band_check", "band_points", "band_style",
     "bodengruppe", "calc_all", "calc_curve", "ist_mischung", "calc_quellen", "fit_anteile", "Anpassung", "MAX_QUELLEN", "calc_sed", "calc_sieve", "d_at", "draw_report_pages",

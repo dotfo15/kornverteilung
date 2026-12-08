@@ -106,10 +106,11 @@ def test_blatt_englisch_zeichnen(projekt):
 
 
 def test_statische_texte_markiert():
-    """Statische Anzeigetexte bleiben deutsch (Schlüssel), tr() übersetzt sie."""
-    assert korn.KURVENFORMEN["linear"] == "linear (Polygonzug)"
-    assert "rechts unten" in korn.BAND_LEGENDE
+    """Statische Anzeigetexte sind Slugs, tr() übersetzt sie; gespeicherte Werte bleiben unverändert."""
+    assert korn.tr(korn.KURVENFORMEN["linear"]) == "linear (Polygonzug)"
+    # gespeicherter Wert im Projekt (meta.band_legende) bleibt deutsch, nur die Anzeige ist übersetzt
+    assert "rechts unten" in korn.BAND_LEGENDE and set(korn.BAND_LEGENDE_TEXT) == set(korn.BAND_LEGENDE)
     with korn.use("en"):
         assert korn.tr(korn.KURVENFORMEN["linear"]) == "linear (polyline)"
-        assert korn.tr("rechts unten") == "lower right"
+        assert korn.tr(korn.BAND_LEGENDE_TEXT["rechts unten"]) == "lower right"
         assert [korn.tr(lab) for _, lab in korn.META_LEFT][0] == "Test no."

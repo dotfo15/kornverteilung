@@ -63,7 +63,7 @@ def logo_from_file(path) -> dict:
     """Logo-Datei einlesen und für die Projektdatei einbetten (prüft, ob sie lesbar ist)."""
     path = Path(path)
     if path.suffix.lower() not in LOGO_EXTS:
-        raise ValueError(tr("Format {endung} wird nicht unterstützt ({formate})", endung=path.suffix,
+        raise ValueError(tr("logo.format_endung_is_not_supported_formate", endung=path.suffix,
                             formate=", ".join(LOGO_EXTS)))
     data = path.read_bytes()
     _logo_array(data, path.suffix.lower())

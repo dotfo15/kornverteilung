@@ -44,9 +44,9 @@ class Table(ttk.LabelFrame):
         self.body.pack(fill="x")
         bar = ttk.Frame(self)
         bar.pack(fill="x", pady=(4, 0))
-        ttk.Button(bar, text=T("+ Zeile"), command=lambda: (self.add_row(), self.on_change())).pack(side="left")
-        ttk.Button(bar, text=T("Aus Excel einfügen"), command=self.paste).pack(side="left", padx=4)
-        ttk.Button(bar, text=T("Leeren"), command=self.clear_values).pack(side="left")
+        ttk.Button(bar, text=T("ui.widgets.add_row"), command=lambda: (self.add_row(), self.on_change())).pack(side="left")
+        ttk.Button(bar, text=T("ui.widgets.paste_from_excel"), command=self.paste).pack(side="left", padx=4)
+        ttk.Button(bar, text=T("ui.widgets.clear"), command=self.clear_values).pack(side="left")
         self._header()
 
     def _header(self):
@@ -124,9 +124,9 @@ class LibraryBar(ttk.Frame):
         self.cb = ttk.Combobox(self, textvariable=self.sel, state="readonly", width=20,
                                postcommand=self._refresh)
         self.cb.pack(side="left", padx=4)
-        ttk.Button(self, text=T("Laden"), command=self.load).pack(side="left")
-        ttk.Button(self, text=T("Speichern unter…"), command=self.save).pack(side="left", padx=4)
-        ttk.Button(self, text=T("Löschen"), command=self.delete).pack(side="left")
+        ttk.Button(self, text=T("ui.widgets.load"), command=self.load).pack(side="left")
+        ttk.Button(self, text=T("ui.save_as_dialog"), command=self.save).pack(side="left", padx=4)
+        ttk.Button(self, text=T("ui.widgets.delete"), command=self.delete).pack(side="left")
         self._refresh()
 
     def _refresh(self):
@@ -138,23 +138,23 @@ class LibraryBar(ttk.Frame):
             self.apply_value(val)
 
     def save(self):
-        name = simpledialog.askstring(self.title, T("Name:"), initialvalue=self.sel.get(), parent=self)
+        name = simpledialog.askstring(self.title, T("ui.widgets.name"), initialvalue=self.sel.get(), parent=self)
         if not name or not name.strip():
             return
         name = name.strip()
-        if name in library(self.kind) and not messagebox.askyesno(self.title, T("„{name}“ überschreiben?", name=name)):
+        if name in library(self.kind) and not messagebox.askyesno(self.title, T("ui.widgets.overwrite_name", name=name)):
             return
         try:
             library_store(self.kind, name, self.get_value())
         except OSError as e:
-            messagebox.showerror(self.title, T("Konnte nicht gespeichert werden:\n{fehler}", fehler=e))
+            messagebox.showerror(self.title, T("ui.widgets.could_not_be_saved_fehler", fehler=e))
             return
         self.sel.set(name)
         self._refresh()
 
     def delete(self):
         name = self.sel.get()
-        if name and messagebox.askyesno(self.title, T("„{name}“ aus der Liste löschen?", name=name)):
+        if name and messagebox.askyesno(self.title, T("ui.widgets.remove_name_from_list", name=name)):
             library_store(self.kind, name, None)
             self.sel.set("")
             self._refresh()

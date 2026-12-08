@@ -37,8 +37,8 @@ def dokument_info(project: dict, results: list, jetzt: dt.datetime | None = None
     meta = project.get("meta", {})
     g = lambda k: str(meta.get(k, "") or "").strip()
     nr, bv = g("pruefungs_nr"), g("bauvorhaben")
-    titel = " – ".join(x for x in (tr("Bestimmung der Korngrößenverteilung"), auto_title(project, results), nr) if x)
-    thema = " – ".join(x for x in (tr("nach DIN EN ISO 17892-4"), bv) if x)
+    titel = " – ".join(x for x in (tr("common.determination_of_particle_size_distribution"), auto_title(project, results), nr) if x)
+    thema = " – ".join(x for x in (tr("common.according_to_din_en_iso_17892"), bv) if x)
     kurven = [k.get("name") or "" for k, r in zip(project.get("kurven", []), results) if r is not None]
     stich = [x for x in (NORM, nr, bv, g("entnahmestelle"), g("entnahmetiefe"), *kurven) if x]
     return {

@@ -9,10 +9,10 @@ from .version import __version__
 
 PROJEKT_EXT = ".korn"
 PROJEKT_FORMAT = 1      # erhöhen, wenn sich der Aufbau der Datei ändert (ältere Dateien dann umwandeln)
-# Bezeichnungen deutsch (N_): bei der Anzeige mit tr() übersetzen
-PROJEKT_FILETYPES = [(N_("Kornverteilung-Projekt"), "*" + PROJEKT_EXT),
-                     (N_("Export mit eingebettetem Projekt (PDF, PNG)"), "*.pdf *.png"),
-                     (N_("Ältere Projekte (JSON)"), "*.json"), (N_("Alle Dateien"), "*.*")]
+# Bezeichnungen als Slugs (N_): bei der Anzeige mit tr() übersetzen
+PROJEKT_FILETYPES = [(N_("project.kornverteilung_project"), "*" + PROJEKT_EXT),
+                     (N_("project.export_with_embedded_project_pdf_png"), "*.pdf *.png"),
+                     (N_("project.older_projects_json"), "*.json"), (N_("common.all_files"), "*.*")]
 EXPORT_EXTS = (".pdf", ".png")      # exportierte Formblätter, aus denen sich das Projekt wieder öffnen lässt
 
 
@@ -27,14 +27,12 @@ def load_project(path) -> dict:
         from .einbetten import projekt_aus_export
         data = projekt_aus_export(path)
         if data is None:
-            raise ValueError(tr("Die Datei enthält kein eingebettetes Projekt. Nur PDF- und PNG-Dateien, die "
-                                "Kornverteilung mit eingebetteten Daten exportiert hat, lassen sich öffnen."))
+            raise ValueError(tr("project.file_contains_no_embedded_project_only"))
     else:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     fmt = data.get("format", 1)
     if not isinstance(fmt, int) or fmt > PROJEKT_FORMAT:
-        raise ValueError(tr("Die Datei stammt aus einer neueren Programmversion ({version}). "
-                            "Bitte Kornverteilung aktualisieren (installiert: {installiert}).",
+        raise ValueError(tr("project.file_was_saved_by_newer_program",
                             version=data.get("programmversion", "?"), installiert=__version__))
     return data
 

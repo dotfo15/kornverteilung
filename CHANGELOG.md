@@ -8,6 +8,7 @@ und in der App beim Update angezeigt.
 (Vor dem Release in `## <Version>` umbenennen.)
 
 - Mischkurven über den ganzen Kornbereich: Endet eine Ausgangskurve unter 100 % Durchgang (z. B. Datenblatt bis 0,5 mm mit 98,8 %), endete die Mischung bisher dort. Jetzt gilt die Annahme 100 % beim nächstgröberen Sieb (einer anderen Ausgangskurve, sonst der Normreihe R 20); sie wird als Warnung angezeigt und ist je Mischung abschaltbar („Unvollständige Ausgangskurven oben mit 100 % schließen“). Die Anpassung an ein Körnungsband rechnet ebenso. Abgeschaltet nennt eine Warnung, welche Kurve die Mischung begrenzt.
+- Übersetzungen über Schlüssel: Texte stehen als englische Slugs im Quelltext und in je einem Katalog für Deutsch und Englisch (`korn/sprachen/de.py`, `en.py`). Projektdateien bleiben unverändert.
 
 ## 0.3.0
 

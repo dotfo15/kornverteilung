@@ -12,16 +12,16 @@ from .zahlen import fmt, fmt_d, num, r_units
 
 G = 9.81
 STANDARD_ZEITEN = [0.5, 1, 2, 5, 15, 45, 120, 360, 1440]
-# (Schlüssel, Bezeichnung (deutsch, N_: bei der Anzeige mit tr() übersetzen), Vorgabe)
+# (Schlüssel, Bezeichnung als Slug (N_, bei der Anzeige mit tr() übersetzen), Vorgabe)
 ARAEOMETER_FIELDS = [
-    ("kal_R1", N_("Kalibrierung: Ablesung R₁"), ""),
-    ("kal_H1", N_("  Abstand Marke R₁ – Birnenhals H₁ [mm]"), ""),
-    ("kal_R2", N_("Kalibrierung: Ablesung R₂"), ""),
-    ("kal_H2", N_("  Abstand Marke R₂ – Birnenhals H₂ [mm]"), ""),
-    ("h_birne", N_("Länge der Birne h [mm]"), ""),
-    ("v_birne", N_("Volumen der Birne V_h [cm³]"), ""),
-    ("a_zyl", N_("Querschnitt Messzylinder A_c [cm²]"), ""),
-    ("c_m", N_("Meniskuskorrektur C_m"), "0"),
+    ("kal_R1", N_("sed.calibration_reading_r1"), ""),
+    ("kal_H1", N_("sed.distance_mark_r1_neck_of_bulb"), ""),
+    ("kal_R2", N_("sed.calibration_reading_r2"), ""),
+    ("kal_H2", N_("sed.distance_mark_r2_neck_of_bulb"), ""),
+    ("h_birne", N_("sed.length_of_bulb_h_mm"), ""),
+    ("v_birne", N_("sed.volume_of_bulb_v_h_cm3"), ""),
+    ("a_zyl", N_("sed.cross_section_of_cylinder_c_cm2"), ""),
+    ("c_m", N_("sed.meniscus_correction_c_m"), "0"),
 ]
 
 
@@ -47,32 +47,32 @@ def calc_sed(s: dict, ar: dict, sieve, res: CurveResult):
     R2, H2 = r_units(num(ar.get("kal_R2")), dens), num(ar.get("kal_H2"))
     h, Vh, Ac = num(ar.get("h_birne")), num(ar.get("v_birne")), num(ar.get("a_zyl"))
     Cm = num(ar.get("c_m")) or 0.0
-    missing = [n for n, v in [(tr("Trockenmasse"), m_d), (tr("Korndichte"), rho_s), ("R₁", R1), ("H₁", H1),
-                              ("R₂", R2), ("H₂", H2), (tr("Birnenlänge"), h), (tr("Birnenvolumen"), Vh),
-                              (tr("Zylinderquerschnitt"), Ac)] if v is None]
+    missing = [n for n, v in [(tr("sed.dry_mass"), m_d), (tr("sed.particle_density"), rho_s), ("R₁", R1), ("H₁", H1),
+                              ("R₂", R2), ("H₂", H2), (tr("sed.bulb_length"), h), (tr("sed.bulb_volume"), Vh),
+                              (tr("sed.cylinder_cross_section"), Ac)] if v is None]
     if missing:
-        res.warnings.append(tr("Sedimentation: fehlt {was}", was=", ".join(missing)))
+        res.warnings.append(tr("sed.sedimentation_missing_was", was=", ".join(missing)))
         return None
     if R1 == R2 or m_d <= 0:
-        res.warnings.append(tr("Sedimentation: Kalibrierung/Trockenmasse ungültig"))
+        res.warnings.append(tr("sed.sedimentation_calibration_dry_mass_invalid"))
         return None
     factor = 1.0
     bezug = num(s.get("bezug_mm"))
     if bezug:
         if sieve is None:
-            res.warnings.append(tr("Sedimentation: Bezugskorngröße angegeben, aber keine Siebung"))
+            res.warnings.append(tr("sed.sedimentation_reference_particle_size_given_but"))
         else:
             P = p_at(sieve[0], sieve[1], bezug)
             if P is None:
-                res.warnings.append(tr("Sedimentation: Durchgang bei {d} mm nicht bestimmbar", d=fmt_d(bezug)))
+                res.warnings.append(tr("sed.sedimentation_passing_at_d_mm_cannot", d=fmt_d(bezug)))
             else:
                 factor = P / 100
     slope = (H2 - H1) / (R2 - R1)
     res.sed_info.append(
-        tr("Trockenmasse {m} g, ρs = {rho_s} g/cm³, V = {V} cm³, Nullablesung R0 = {R0}, Bezug: {bezug}",
+        tr("sed.dry_mass_m_g_s_rho",
            m=fmt(m_d), rho_s=fmt(rho_s, 3), V=fmt(V, 0), R0=fmt(R0),
-           bezug=tr("Anteil < {d} mm = {anteil} % der Gesamtprobe", d=fmt_d(bezug), anteil=fmt(factor * 100))
-           if bezug else tr("Gesamtprobe")))
+           bezug=tr("sed.fraction_d_mm_anteil_pct_of", d=fmt_d(bezug), anteil=fmt(factor * 100))
+           if bezug else tr("sed.total_sample")))
     out_d, out_p = [], []
     for row in s.get("ablesungen", []):
         t, R, T = (num(v) for v in (list(row) + [None, None, None])[:3])

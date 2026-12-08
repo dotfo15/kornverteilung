@@ -16,22 +16,22 @@ DEFAULTS = {key: default for key, _, default in korn.ARAEOMETER_FIELDS}
 class AraeometerTab(Scrollable):
     def __init__(self, master, on_change):
         super().__init__(master)
-        sec = Section(self.inner, T("Kalibrierung und Abmessungen"), "araeometer")
+        sec = Section(self.inner, T("ui.hydrometer.calibration_and_dimensions"), "araeometer")
         sec.pack(fill="x", padx=8, pady=8)
         f = sec.body
         self.ar: dict[str, tk.Variable] = {}
-        hint(f, T("Gilt für alle Kurven. Ablesungen als R = (ρ − 1)·1000 oder direkt als Dichte (Häkchen setzen)."),
+        hint(f, T("ui.hydrometer.applies_to_all_curves_readings_as"),
              wrap=480).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 6))
         self.ar["dichte"] = tk.BooleanVar(value=False)
         self.ar["dichte"].trace_add("write", lambda *a: on_change())
-        ttk.Checkbutton(f, text=T("Ablesungen sind Dichten (z. B. 1,0215)"), variable=self.ar["dichte"]).grid(
+        ttk.Checkbutton(f, text=T("ui.hydrometer.readings_are_densities_e_g_1"), variable=self.ar["dichte"]).grid(
             row=1, column=0, columnspan=3, sticky="w")
         for i, (key, lab, default) in enumerate(korn.ARAEOMETER_FIELDS, 2):
             v = tk.StringVar(value=default)
             v.trace_add("write", lambda *a: on_change())
             self.ar[key] = v
             field(f, i, T(lab), v, 10)
-        LibraryBar(f, "araeometer", T("Gespeichert"), self.get, self.apply_saved).grid(
+        LibraryBar(f, "araeometer", T("ui.saved"), self.get, self.apply_saved).grid(
             row=len(korn.ARAEOMETER_FIELDS) + 3, column=0, columnspan=3, sticky="w", pady=(10, 0))
 
     def get(self) -> dict:

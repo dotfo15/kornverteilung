@@ -45,9 +45,9 @@ def calc_curve(k: dict, ar: dict, kf_method: str, meta: dict | None = None,
         d = np.concatenate(parts_d); p = np.concatenate(parts_p); fl = np.concatenate(flags)
         aw = []
         if sieve is not None:
-            aw.append(tr("Nasssiebung") if s.get("nass") else tr("Trockensiebung"))
+            aw.append(tr("calc.wet_sieving") if s.get("nass") else tr("common.dry_sieving"))
         if sed is not None:
-            aw.append(tr("Sedimentation"))
+            aw.append(tr("calc.sedimentation"))
     o = np.argsort(d, kind="stable")
     res.d, res.p, res.is_sieve = d[o], p[o], fl[o]
     res.kurvenform = k.get("kurvenform") or "linear"
@@ -76,7 +76,7 @@ def calc_curve(k: dict, ar: dict, kf_method: str, meta: dict | None = None,
     res.kkz = kornkennziffer([ton, schluff, sand, kies, steine])
     res.plast = plastizitaet(num(k.get("w_l")), num(k.get("w_p")))
     if res.plast and res.plast[2] < 0:
-        res.warnings.append(tr("Ausrollgrenze größer als Fließgrenze"))
+        res.warnings.append(tr("calc.plastic_limit_greater_than_liquid_limit"))
         res.plast = None
     res.bodengruppe = k.get("bodengruppe") or bodengruppe(fines, kies, c["Cu"], c["Cc"], k.get("feinkorn_typ", ""),
                                                          res.plast)
@@ -86,7 +86,7 @@ def calc_curve(k: dict, ar: dict, kf_method: str, meta: dict | None = None,
     if res.kf is not None:
         res.kf_text = f"{fmt_sci(res.kf)} m/s" if res.kf_valid else f"({fmt_sci(res.kf)}) m/s"
         if not res.kf_valid:
-            res.warnings.append(tr("kf nach {verfahren} außerhalb des Gültigkeitsbereichs", verfahren=kf_method))
+            res.warnings.append(tr("calc.kf_by_verfahren_outside_its_range", verfahren=kf_method))
     return res
 
 
@@ -115,7 +115,7 @@ def calc_all(project: dict) -> list[CurveResult | None]:
     for j, b in enumerate(project.get("baender", []) or []):
         if not (b.get("aktiv", True) and b.get("pruefen", True)):
             continue
-        name = b.get("name") or tr("Band {n}", n=j + 1)
+        name = b.get("name") or tr("common.envelope_n", n=j + 1)
         for r in res:
             if r is None:
                 continue
@@ -124,5 +124,5 @@ def calc_all(project: dict) -> list[CurveResult | None]:
                 continue
             r.baender.append((name, chk[0], chk[1]))
             if chk[0] is False:
-                r.warnings.append(tr("außerhalb von „{name}“", name=name))
+                r.warnings.append(tr("calc.outside_name", name=name))
     return res

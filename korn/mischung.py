@@ -73,9 +73,9 @@ def _w(x: float) -> str:
 
 def mix_label(shares, quellen: dict) -> str:
     """Kurztext für die Arbeitsweise, z. B. „Mischung K1/K2 (60/40)“."""
-    nrs = [tr("K{n}", n=quellen[c][0]) for c, _ in shares if c in quellen]
+    nrs = [tr("mixture.c_n", n=quellen[c][0]) for c, _ in shares if c in quellen]
     ws = [_w(w) for c, w in shares if c in quellen]
-    return tr("Mischung {kurven} ({anteile})", kurven="/".join(nrs), anteile="/".join(ws)) if nrs else tr("Mischung")
+    return tr("mixture.mixture_kurven_anteile", kurven="/".join(nrs), anteile="/".join(ws)) if nrs else tr("common.mixture")
 
 
 def calc_mix(k: dict, quellen: dict, res: CurveResult):
@@ -83,28 +83,27 @@ def calc_mix(k: dict, quellen: dict, res: CurveResult):
     Rückgabe (d, p) wie calc_sieve, oder None."""
     shares = anteile(k)
     if not shares:
-        res.warnings.append(tr("Mischung: keine Anteile angegeben"))
+        res.warnings.append(tr("mixture.mixture_no_proportions_given"))
         return None
     used = []
     for cid, w in shares:
         nr, src = quellen.get(cid, (None, None))
         if nr is None:
-            res.warnings.append(tr("Mischung: Ausgangskurve nicht mehr vorhanden"))
+            res.warnings.append(tr("mixture.mixture_source_curve_no_longer_exists"))
             return None
         if src is None or len(src.curve_d) < 2:
-            res.warnings.append(tr("Mischung: Kurve {n} hat keine Körnungslinie", n=nr))
+            res.warnings.append(tr("mixture.mixture_curve_n_has_no_grading", n=nr))
             return None
         used.append((nr, src, w))
     total = sum(w for *_, w in used)
-    res.mix_info.append(tr("Anteile: {liste}", liste=", ".join(
-        tr("Kurve {n} „{name}“ {anteil} %", n=nr, name=src.name, anteil=_w(w)) for nr, src, w in used)))
+    res.mix_info.append(tr("mixture.proportions_liste", liste=", ".join(
+        tr("mixture.curve_n_name_anteil_pct", n=nr, name=src.name, anteil=_w(w)) for nr, src, w in used)))
     if abs(total - 100) > 0.05:
-        res.warnings.append(tr("Mischung: Anteile ergeben {summe} %, auf 100 % bezogen", summe=fmt(total, 1)))
+        res.warnings.append(tr("mixture.mixture_proportions_add_up_to_summe", summe=fmt(total, 1)))
     kurven = ergaenzte_kurven([src for _, src, _ in used], ergaenzen(k))
     for (nr, src, _), (_, _, dz) in zip(used, kurven):
         if dz is not None:
-            res.warnings.append(tr("Mischung: Annahme 100 % Durchgang bei {d} mm für Kurve {n} (gröbster Punkt "
-                                   "{d0} mm mit {p} %)", d=fmt_d(dz), n=nr, d0=fmt_d(src.curve_d[-1]),
+            res.warnings.append(tr("mixture.mixture_assumed_100_pct_passing_at", d=fmt_d(dz), n=nr, d0=fmt_d(src.curve_d[-1]),
                                    p=fmt(src.curve_p[-1], 1)))
     xs = np.unique(np.concatenate([src.d for _, src, _ in used] + [[dz] for *_, dz in kurven if dz]))
     rows = []
@@ -114,20 +113,20 @@ def calc_mix(k: dict, quellen: dict, res: CurveResult):
             continue
         rows.append((float(x), ps, sum(w * p for p, (*_, w) in zip(ps, used)) / total))
     if len(rows) < 2:
-        res.warnings.append(tr("Mischung: kein gemeinsamer Korngrößenbereich der Ausgangskurven"))
+        res.warnings.append(tr("mixture.mixture_source_curves_have_no_common"))
         return None
     if rows[0][0] > xs[0] * 1.0001:
-        ends = [tr("Kurve {n} endet bei {d} mm mit {p} % Durchgang", n=nr, d=fmt_d(src.curve_d[0]),
+        ends = [tr("mixture.curve_n_ends_at_d_mm", n=nr, d=fmt_d(src.curve_d[0]),
                    p=fmt(src.curve_p[0], 1))
                 for (nr, src, _), (d, p, _) in zip(used, kurven) if p_at(d, p, xs[0]) is None]
-        res.mix_info.append(tr("Unterhalb {d} mm nicht bestimmbar ({enden}; Verteilung darunter unbekannt).",
+        res.mix_info.append(tr("mixture.cannot_be_determined_below_d_mm",
                                d=fmt_d(rows[0][0]), enden="; ".join(ends)))
     if rows[-1][0] < xs[-1] / 1.0001:
-        ends = [tr("Kurve {n} endet bei {d} mm mit {p} % Durchgang", n=nr, d=fmt_d(src.curve_d[-1]),
+        ends = [tr("mixture.curve_n_ends_at_d_mm", n=nr, d=fmt_d(src.curve_d[-1]),
                    p=fmt(src.curve_p[-1], 1))
                 for (nr, src, _), (d, p, _) in zip(used, kurven) if p_at(d, p, xs[-1]) is None]
-        res.warnings.append(tr("Mischung: oberhalb {d} mm nicht bestimmbar ({enden})",
+        res.warnings.append(tr("mixture.mixture_cannot_be_determined_above_d",
                                d=fmt_d(rows[-1][0]), enden="; ".join(ends)))
-    res.mix_cols = [tr("K{n}", n=nr) for nr, _, _ in used]
+    res.mix_cols = [tr("mixture.c_n", n=nr) for nr, _, _ in used]
     res.mix_rows = rows
     return np.array([r[0] for r in rows]), np.array([r[2] for r in rows])

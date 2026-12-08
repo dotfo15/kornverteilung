@@ -29,7 +29,7 @@ Einstellungen (Standardlogo, gespeicherte Siebsätze, Aräometer, Bänder, Sprac
 
 Deutsch und Englisch. Die **Sprache des Programms** wählt man oben rechts (gilt für alle Projekte, das Fenster wird mit dem offenen Projekt neu aufgebaut). Die **Sprache des Formblatts** (auch Protokoll und PDF) steht in den Kopfdaten und wird mit dem Projekt gespeichert; ältere Projekte sind deutsch.
 
-Quelltext ist Deutsch, der deutsche Text ist der Schlüssel (`korn/i18n.py`: `tr`, `N_`, `use`; in der Oberfläche `T`). Übersetzungen stehen in `korn/sprachen/en_ausgabe.py` (Formblatt, Protokoll, Meldungen) und `en_oberflaeche.py` (Fenster). `tests/test_sprachen.py` schlägt fehl, wenn ein markierter Text keine Übersetzung hat. Eine weitere Sprache: Katalog anlegen, in `SPRACHEN` und `katalog()` eintragen.
+Texte stehen nicht im Quelltext, sondern über englische Schlüssel (Slugs, z. B. `mixture.mixture_assumed_100_pct_passing_at`, `ui.curve.…`, `common.…`) in einem Katalog je Sprache: `korn/sprachen/de.py` und `korn/sprachen/en.py` (`korn/i18n.py`: `tr`, `N_`, `use`; in der Oberfläche `T`). Fehlt ein Slug in einer Sprache, erscheint der deutsche Text. `tests/test_sprachen.py` prüft, dass jeder verwendete Slug in allen Katalogen steht, mit denselben Platzhaltern, und dass keine ungenutzten Einträge bleiben. Werte, die im Projekt gespeichert werden (z. B. Legendenposition `rechts unten`), bleiben unverändert; nur ihre Anzeige läuft über Slugs. Eine weitere Sprache: `korn/sprachen/<code>.py` mit allen Slugs anlegen, in `SPRACHEN` und `katalog()` eintragen.
 
 ## Daten im Export
 

@@ -59,8 +59,8 @@ def draw_diagram(fig, project: dict, results: list) -> None:
     axg.set_xticklabels([fmt_d(t) for t in ticks])
     axg.set_yticks(range(0, 101, 10))
     axg.tick_params(length=0, labelsize=8.5, pad=3)
-    axg.set_ylabel(tr("Massenanteile a der Körner < d der Gesamtmenge [%]"), fontsize=9.5)
-    _text(fig, PX0, YP - 4.2, tr("Korndurchmesser d [mm]"), 9.5)
+    axg.set_ylabel(tr("sheet.percentage_by_mass_of_particles_d"), fontsize=9.5)
+    _text(fig, PX0, YP - 4.2, tr("sheet.particle_size_d_mm"), 9.5)
     draw_bands(axg, project)
     draw_curves(axg, project, results)
 
@@ -85,15 +85,15 @@ def draw_bands(axg, project: dict) -> None:
         axg.plot(xs, yhi, color=col, lw=1.0, ls=(0, (6, 2, 1.5, 2)), zorder=2.5)
         if b.get("fuellung", True):
             handles.append(Patch(facecolor=col, alpha=0.3, edgecolor=col, lw=0.8,
-                                 label=b.get("name") or tr("Band {n}", n=j + 1)))
+                                 label=b.get("name") or tr("common.envelope_n", n=j + 1)))
         else:
             handles.append(Line2D([], [], color=col, lw=1.0, ls=(0, (6, 2, 1.5, 2)),
-                                  label=b.get("name") or tr("Band {n}", n=j + 1)))
+                                  label=b.get("name") or tr("common.envelope_n", n=j + 1)))
     loc = BAND_LEGENDE.get(meta.get("band_legende") or "rechts unten", "lower right")
     if handles and loc:
         leg = axg.legend(handles=handles, loc=loc, fontsize=7,
                          frameon=True, framealpha=0.9, edgecolor="0.5", fancybox=False,
-                         title=tr("Körnungsbänder"), title_fontsize=7)
+                         title=tr("common.grading_envelopes"), title_fontsize=7)
         leg.set_zorder(6)
 
 

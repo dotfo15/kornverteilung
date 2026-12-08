@@ -7,13 +7,13 @@ from ..zahlen import num
 from .layout import X0, X1, Y0, YH, _fit_text, _line, _rect, _text, _text_mm, _wrap_mm
 
 
-# (Schlüssel, Bezeichnung): Bezeichnungen deutsch (N_), bei der Anzeige mit tr() übersetzen
-META_LEFT = [("pruefungs_nr", N_("Prüfungs-Nr.")), ("bauvorhaben", N_("Bauvorhaben")),
-             ("ausgefuehrt_durch", N_("Ausgeführt durch")), ("am", N_("am")), ("bemerkung", N_("Bemerkung"))]
-META_RIGHT = [("entnahmestelle", N_("Entnahmestelle")), ("station", N_("Station [m rechts der Achse]")),
-              ("entnahmetiefe", N_("Entnahmetiefe [m unter GOK]")), ("bodenart", N_("Bodenart")),
-              ("art_entnahme", N_("Art der Entnahme")), ("entnahme_am", N_("Entnahme am")),
-              ("entnahme_durch", N_("Entnahme durch"))]
+# (Schlüssel, Bezeichnung): Bezeichnungen als Slugs (N_), bei der Anzeige mit tr() übersetzen
+META_LEFT = [("pruefungs_nr", N_("sheet.test_no")), ("bauvorhaben", N_("sheet.project")),
+             ("ausgefuehrt_durch", N_("sheet.performed_by")), ("am", N_("sheet.on")), ("bemerkung", N_("sheet.remark"))]
+META_RIGHT = [("entnahmestelle", N_("sheet.sampling_point")), ("station", N_("sheet.station_m_right_of_axis")),
+              ("entnahmetiefe", N_("sheet.sampling_depth_m_below_ground_level")), ("bodenart", N_("sheet.soil_type")),
+              ("art_entnahme", N_("sheet.sampling_method")), ("entnahme_am", N_("sheet.sampled_on")),
+              ("entnahme_durch", N_("sheet.sampled_by"))]
 
 
 def auto_title(project, results) -> str:
@@ -21,10 +21,10 @@ def auto_title(project, results) -> str:
     if t:
         return t
     if any(r and r.sed_rows for r in results):
-        return tr("Sieb-/Sedimentationsanalyse")
+        return tr("sheet.sieve_sedimentation_analysis")
     if any(k.get("siebung", {}).get("nass") for k in project.get("kurven", [])):
-        return tr("Naß-/Trockensiebung")
-    return tr("Trockensiebung")
+        return tr("sheet.wet_dry_sieving")
+    return tr("common.dry_sieving")
 
 
 def draw_header(fig, project: dict, results: list) -> None:
@@ -74,18 +74,18 @@ def draw_header(fig, project: dict, results: list) -> None:
             _fit_text(fig, label_r + 1.5, y, g(key), val_w)
     # Kopf Mitte
     cx, cw = (c1 + c2) / 2, c2 - c1 - 4
-    _fit_text(fig, cx, Y0 + 6.6, tr("Bestimmung der Korngrößenverteilung"), cw, 9.5, ha="center")
+    _fit_text(fig, cx, Y0 + 6.6, tr("common.determination_of_particle_size_distribution"), cw, 9.5, ha="center")
     _fit_text(fig, cx, Y0 + 16.4, auto_title(project, results), cw, 15, min_size=9, ha="center")
-    _fit_text(fig, cx, Y0 + 25, tr("nach DIN EN ISO 17892-4"), cw, 9.5, ha="center")
+    _fit_text(fig, cx, Y0 + 25, tr("common.according_to_din_en_iso_17892"), cw, 9.5, ha="center")
     # Kopf rechts: Bezeichnungen: Werte Einheit
-    einheiten = (tr("m rechts der Achse"), tr("m unter GOK"))
-    right = [(0, tr("Entnahmestelle") + ":", "entnahmestelle", None),
-             (1, tr("Station") + ":", "station", einheiten[0]),
-             (2, tr("Entnahmetiefe") + ":", "entnahmetiefe", einheiten[1]),
-             (3, tr("Bodenart") + ":", "bodenart", None),
-             (5, tr("Art der Entnahme") + ":", "art_entnahme", None),
-             (6, tr("Entnahme am") + ":", "entnahme_am", None)]
-    durch = tr("durch") + ":"
+    einheiten = (tr("sheet.m_right_of_axis"), tr("sheet.m_below_ground_level"))
+    right = [(0, tr("sheet.sampling_point") + ":", "entnahmestelle", None),
+             (1, tr("sheet.station") + ":", "station", einheiten[0]),
+             (2, tr("sheet.sampling_depth") + ":", "entnahmetiefe", einheiten[1]),
+             (3, tr("sheet.soil_type") + ":", "bodenart", None),
+             (5, tr("sheet.sampling_method") + ":", "art_entnahme", None),
+             (6, tr("sheet.sampled_on") + ":", "entnahme_am", None)]
+    durch = tr("sheet.by") + ":"
     lab_r = c2 + 26.6
     r_end = c3 - 1.5
     unit_x = min(256.0, r_end - max(_text_mm(u, 8.5) for u in einheiten))

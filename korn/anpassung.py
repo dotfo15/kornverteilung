@@ -83,16 +83,16 @@ def fit_anteile(quellen: list[CurveResult], band: dict, ergaenzen: bool = True) 
     if pts is None:
         return None
     if not quellen:
-        raise ValueError(tr("keine Ausgangskurve gewählt"))
+        raise ValueError(tr("fit.no_source_curve_selected"))
     if len(quellen) > MAX_QUELLEN:
-        raise ValueError(tr("höchstens {n} Ausgangskurven", n=MAX_QUELLEN))
+        raise ValueError(tr("fit.at_most_n_source_curves", n=MAX_QUELLEN))
     for q in quellen:
         if len(q.curve_d) < 2:
-            raise ValueError(tr("„{name}“ hat keine Körnungslinie", name=q.name))
+            raise ValueError(tr("fit.name_has_no_grading_curve", name=q.name))
     bd, lo, hi = pts
     xs, P = _stellen(quellen, bd, ergaenzen)
     if len(xs) < 2:
-        raise ValueError(tr("Ausgangskurven und Band haben keinen gemeinsamen Korngrößenbereich"))
+        raise ValueError(tr("fit.source_curves_and_envelope_have_no"))
     lx = np.log10(xs)
     plo = np.interp(lx, np.log10(bd), lo)
     phi = np.interp(lx, np.log10(bd), hi)
@@ -122,21 +122,21 @@ def fit_anteile(quellen: list[CurveResult], band: dict, ergaenzen: bool = True) 
     if ok:
         dist = np.minimum(m - plo, phi - m)[breit] if breit.any() else np.array([])
         abstand = float(dist.min()) if len(dist) else None
-        txt = tr("Mischung liegt im Band")
+        txt = tr("fit.mixture_lies_within_envelope")
         if abstand is not None:
             k = int(np.argmin(np.where(breit, np.minimum(m - plo, phi - m), np.inf)))
-            txt += tr("; kleinster Abstand zu einer Grenze {abstand} % (bei d = {d} mm)", abstand=fmt(abstand, 1), d=fmt_d(xs[k]))
+            txt += tr("fit.smallest_distance_to_limit_abstand_pct", abstand=fmt(abstand, 1), d=fmt_d(xs[k]))
     else:
         abstand = None
         notes = []
         if over.max() > _TOL:
             k = int(over.argmax())
-            notes.append(tr("bis {p} % über der Obergrenze (bei d = {d} mm)", p=fmt(over[k], 1), d=fmt_d(xs[k])))
+            notes.append(tr("common.up_to_p_pct_above_upper", p=fmt(over[k], 1), d=fmt_d(xs[k])))
         if under.max() > _TOL:
             k = int(under.argmax())
-            notes.append(tr("bis {p} % unter der Untergrenze (bei d = {d} mm)", p=fmt(under[k], 1), d=fmt_d(xs[k])))
-        txt = tr("Band mit diesen Ausgangskurven nicht erreichbar; beste Mischung {abweichungen}", abweichungen=", ".join(notes))
+            notes.append(tr("common.up_to_p_pct_below_lower", p=fmt(under[k], 1), d=fmt_d(xs[k])))
+        txt = tr("fit.envelope_cannot_be_reached_with_these", abweichungen=", ".join(notes))
     if xs[0] > bd[0] * 1.0001 or xs[-1] < bd[-1] * 0.9999:
-        txt += tr(" (geprüft nur {von}–{bis} mm, die Ausgangskurven decken das Band nicht ganz ab)",
+        txt += tr("fit.checked_only_von_bis_mm_source",
                   von=fmt_d(xs[0]), bis=fmt_d(xs[-1]))
     return Anpassung([int(a) for a in best], ok, txt, V, abstand)

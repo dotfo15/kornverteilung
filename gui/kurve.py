@@ -12,7 +12,7 @@ from .sprache import T
 from .stil import Choice, Section, hint, label, unicode_sub
 from .widgets import LibraryBar, Scrollable, Table, field
 
-ARTEN = {"messung": korn.N_("Messung (Siebung / Sedimentation)"), "mischung": korn.N_("Mischung aus anderen Kurven")}
+ARTEN = {"messung": korn.N_("ui.curve.measurement_sieving_sedimentation"), "mischung": korn.N_("ui.curve.mixture_of_other_curves")}
 
 
 def zahl(x) -> str:
@@ -53,122 +53,119 @@ class CurveTab(ttk.Frame):
             return fr
 
         # ---------------------------------------------------------------- Angaben
-        top = ttk.LabelFrame(f, text=T("Angaben"), padding=8)
+        top = ttk.LabelFrame(f, text=T("ui.curve.details"), padding=8)
         top.pack(fill="x", padx=8, pady=(8, 4))
         self._top = top
-        Choice(row_frame(top, 0, T("Art")), sv("art", "messung"), [(k, T(v)) for k, v in ARTEN.items()],
+        Choice(row_frame(top, 0, T("ui.curve.type")), sv("art", "messung"), [(k, T(v)) for k, v in ARTEN.items()],
                width=34).pack(side="left")
         self.v["art"].trace_add("write", lambda *a: self._show_art())
-        field(top, 1, T("Name / Kurve Nr."), sv("name", T("Probe {n}", n=idx + 1)), 30)
-        field(top, 2, T("Geologische Bezeichnung"), sv("geol_bezeichnung"), 30)
-        field(top, 3, T("Arbeitsweise (überschreiben)"), sv("arbeitsweise"), 30, note=T("leer = automatisch"))
+        field(top, 1, T("ui.curve.name_curve_no"), sv("name", T("ui.sample_n", n=idx + 1)), 30)
+        field(top, 2, T("common.geological_description"), sv("geol_bezeichnung"), 30)
+        field(top, 3, T("ui.curve.method_override"), sv("arbeitsweise"), 30, note=T("ui.curve.empty_automatic"))
 
         # ---------------------------------------------------------------- Bodenklassifikation
-        sec = Section(f, T("Bodenklassifikation"), "kurve.klassifikation")
+        sec = Section(f, T("ui.curve.soil_classification"), "kurve.klassifikation")
         sec.pack(fill="x", padx=8, pady=4)
         kl = sec.body
-        pl = row_frame(kl, 0, T("Konsistenzgrenzen"))
+        pl = row_frame(kl, 0, T("ui.curve.consistency_limits"))
         label(pl, "w_L").pack(side="left")
         ttk.Entry(pl, textvariable=sv("w_l"), width=6).pack(side="left", padx=(3, 10))
         label(pl, "w_P").pack(side="left")
         ttk.Entry(pl, textvariable=sv("w_p"), width=6).pack(side="left", padx=3)
         ttk.Label(pl, text="%").pack(side="left")
-        hint(pl, T("für die Bodengruppe bei Feinkorn > 5 %")).pack(side="left", padx=6)
-        fk = row_frame(kl, 1, T("Feinkorn ohne w_L/w_P"))
+        hint(pl, T("ui.curve.for_soil_group_with_fines_5")).pack(side="left", padx=6)
+        fk = row_frame(kl, 1, T("ui.curve.fines_without_w_l_w_p"))
         Choice(fk, sv("feinkorn_typ"), [("", "–"), ("U", "U"), ("T", "T")], width=5).pack(side="left")
-        hint(fk, T("U = Schluff, T = Ton (Konsistenzgrenzen haben Vorrang)")).pack(side="left", padx=6)
-        field(kl, 2, T("Bodengruppe (überschreiben)"), sv("bodengruppe"), 10, note=T("leer = automatisch"))
+        hint(fk, T("ui.curve.u_silt_t_clay_consistency_limits")).pack(side="left", padx=6)
+        field(kl, 2, T("ui.curve.soil_group_override"), sv("bodengruppe"), 10, note=T("ui.curve.empty_automatic"))
 
         # ---------------------------------------------------------------- Mischung
-        self.fr_mix = Section(f, T("Mischung"), "kurve.mischung")
+        self.fr_mix = Section(f, T("common.mixture"), "kurve.mischung")
         mx = self.fr_mix.body
-        hint(mx, T("Massenanteil jeder Ausgangskurve an der Mischung. Leer = nicht beteiligt. Ausgangskurven dürfen "
-                   "ausgeblendet sein; Mischungen sind selbst keine Ausgangskurven."), wrap=500).grid(
+        hint(mx, T("ui.curve.mass_share_of_each_component_curve"), wrap=500).grid(
             row=0, column=0, columnspan=3, sticky="w")
         self.mix_list = ttk.Frame(mx)
         self.mix_list.grid(row=1, column=0, columnspan=3, sticky="w", pady=6)
         self.mix_sum = ttk.Label(mx)
         self.mix_sum.grid(row=2, column=0, columnspan=3, sticky="w")
-        ttk.Checkbutton(mx, text=T("Unvollständige Ausgangskurven oben mit 100 % schließen"),
+        ttk.Checkbutton(mx, text=T("ui.curve.close_incomplete_source_curves_at_100"),
                         variable=bv("mix_ergaenzen", True)).grid(row=3, column=0, columnspan=3, sticky="w",
                                                                 pady=(8, 0))
-        hint(mx, T("Annahme: Eine Ausgangskurve, deren gröbster Punkt unter 100 % liegt, erreicht 100 % beim "
-                   "nächstgröberen Sieb (einer anderen Ausgangskurve, sonst der Normreihe R 20). Wird als Warnung "
-                   "angezeigt. Ausgeschaltet endet die Mischung beim gröbsten Punkt dieser Kurve."), wrap=500).grid(
+        hint(mx, T("ui.curve.assumption_source_curve_whose_coarsest_point"), wrap=500).grid(
             row=4, column=0, columnspan=3, sticky="w", padx=(22, 0))
-        ttk.Button(mx, text=T("Anteile an Körnungsband anpassen…"),
+        ttk.Button(mx, text=T("ui.curve.fit_shares_to_grading_envelope_dialog"),
                    command=lambda: self.request_fit and self.request_fit()).grid(
             row=5, column=0, columnspan=3, sticky="w", pady=(8, 0))
 
         # ---------------------------------------------------------------- Siebung
-        self.fr_sieb = Section(f, T("Siebung"), "kurve.siebung")
+        self.fr_sieb = Section(f, T("common.sieving"), "kurve.siebung")
         s = self.fr_sieb.body
-        ttk.Checkbutton(s, text=T("Nasssiebung (Feinanteil ausgewaschen)"), variable=bv("nass")).grid(
+        ttk.Checkbutton(s, text=T("ui.curve.wet_sieving_fines_washed_out"), variable=bv("nass")).grid(
             row=0, column=0, columnspan=3, sticky="w")
-        field(s, 1, T("Trockenmasse gesamt"), sv("m_gesamt"), 10, "g", T("bei Nasssiebung Pflicht"))
-        field(s, 2, T("Schale / Siebboden"), sv("schale"), 10, "g")
-        ei = row_frame(s, 3, T("Eingabe"))
+        field(s, 1, T("ui.curve.total_dry_mass"), sv("m_gesamt"), 10, "g", T("ui.curve.required_for_wet_sieving"))
+        field(s, 2, T("ui.curve.pan"), sv("schale"), 10, "g")
+        ei = row_frame(s, 3, T("ui.curve.input"))
         Choice(ei, sv("eingabe", "masse"), [(k, T(v)) for k, v in korn.EINGABEARTEN.items()], width=24).pack(
             side="left")
-        hint(ei, T("bei % ohne Massen, Schale und Nasssiebung"), wrap=260).pack(side="left", padx=6)
+        hint(ei, T("ui.curve.with_pct_no_masses_pan_or"), wrap=260).pack(side="left", padx=6)
         self.v["eingabe"].trace_add("write", lambda *a: self.siebe.set_heading(1, self._eingabe_text()))
-        LibraryBar(s, "siebsaetze", T("Siebsatz"), self._sieve_sizes, self._apply_sieve_set).grid(
+        LibraryBar(s, "siebsaetze", T("ui.curve.sieve_set"), self._sieve_sizes, self._apply_sieve_set).grid(
             row=4, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        self.siebe = Table(s, T("Siebrückstände"), [T("Sieb d [mm]"), self._eingabe_text()], on_change, [11, 18])
+        self.siebe = Table(s, T("ui.curve.sieve_residues"), [T("ui.curve.sieve_d_mm"), self._eingabe_text()], on_change, [11, 18])
         self.siebe.grid(row=5, column=0, columnspan=3, sticky="ew", pady=4)
         self.siebe.set([[zahl(d), ""] for d in korn.STANDARD_SIEBE])
 
         # ---------------------------------------------------------------- Sedimentation
-        self.fr_sed = Section(f, T("Sedimentation (Aräometer)"), "kurve.sedimentation")
+        self.fr_sed = Section(f, T("common.sedimentation_hydrometer"), "kurve.sedimentation")
         d = self.fr_sed.body
-        ttk.Checkbutton(d, text=T("Sedimentation durchgeführt"), variable=bv("sed_aktiv")).grid(
+        ttk.Checkbutton(d, text=T("ui.curve.sedimentation_performed"), variable=bv("sed_aktiv")).grid(
             row=0, column=0, columnspan=3, sticky="w")
-        field(d, 1, T("Trockenmasse m_d"), sv("m_d"), 10, "g")
-        field(d, 2, T("Korndichte ρ_s"), sv("rho_s", zahl("2,65")), 10, "g/cm³")
-        field(d, 3, T("Suspensionsvolumen"), sv("volumen", "1000"), 10, "cm³")
-        field(d, 4, T("Bezugskorngröße"), sv("bezug_mm", "2"), 10, "mm",
-              T("Probe = Anteil < d; leer = Gesamtprobe"))
-        field(d, 5, T("Nullablesung R_0"), sv("r0", "0"), 10, note=T("mit Dispergiermittel"))
-        self.abl = Table(d, T("Ablesungen"), ["t [min]", T("Ablesung R'"), "T [°C]"], on_change, [9, 11, 8])
+        field(d, 1, T("ui.curve.dry_mass_m_d"), sv("m_d"), 10, "g")
+        field(d, 2, T("ui.curve.particle_density_s"), sv("rho_s", zahl("2,65")), 10, "g/cm³")
+        field(d, 3, T("ui.curve.suspension_volume"), sv("volumen", "1000"), 10, "cm³")
+        field(d, 4, T("ui.curve.reference_grain_size"), sv("bezug_mm", "2"), 10, "mm",
+              T("ui.curve.sample_fraction_d_empty_whole_sample"))
+        field(d, 5, T("ui.curve.zero_reading_r_0"), sv("r0", "0"), 10, note=T("ui.curve.with_dispersant"))
+        self.abl = Table(d, T("ui.curve.readings"), ["t [min]", T("ui.curve.reading_r"), "T [°C]"], on_change, [9, 11, 8])
         self.abl.grid(row=6, column=0, columnspan=3, sticky="ew", pady=4)
         self.abl.set([[zahl(t), "", ""] for t in korn.STANDARD_ZEITEN])
 
         # ---------------------------------------------------------------- Auswertung und Darstellung
-        self._dar = Section(f, T("Auswertung und Darstellung"), "kurve.darstellung")
+        self._dar = Section(f, T("ui.evaluation_and_presentation"), "kurve.darstellung")
         self._dar.pack(fill="x", padx=8, pady=(4, 8))
         ds_ = self._dar.body
-        ttk.Checkbutton(ds_, text=T("Kurve anzeigen"), variable=bv("aktiv", True)).grid(
+        ttk.Checkbutton(ds_, text=T("ui.curve.show_curve"), variable=bv("aktiv", True)).grid(
             row=0, column=0, columnspan=3, sticky="w", pady=(0, 2))
-        kf = row_frame(ds_, 1, T("Kurvenform"))
+        kf = row_frame(ds_, 1, T("ui.curve.curve_shape"))
         Choice(kf, sv("kurvenform", "linear"), [(k, T(v)) for k, v in korn.KURVENFORMEN.items()],
                width=30).pack(side="left")
-        ttk.Label(kf, text=T("Grad")).pack(side="left", padx=(8, 0))
+        ttk.Label(kf, text=T("ui.curve.degree")).pack(side="left", padx=(8, 0))
         ttk.Spinbox(kf, from_=1, to=9, width=3, textvariable=sv("polygrad", "3")).pack(side="left", padx=3)
-        hint(kf, T("(nur Polynom)")).pack(side="left")
-        wd = row_frame(ds_, 2, T("Weitere Durchgangswerte"))
+        hint(kf, T("ui.curve.polynomial_only")).pack(side="left")
+        wd = row_frame(ds_, 2, T("ui.curve.further_passing_values"))
         ttk.Entry(wd, textvariable=sv("weitere_d"), width=14).pack(side="left")
         ttk.Label(wd, text="%").pack(side="left", padx=(3, 0))
-        hint(wd, T("z. B. 15; 85 – Korngröße wird abgelesen")).pack(side="left", padx=6)
-        ds = row_frame(ds_, 4, T("Farbe"))
+        hint(wd, T("ui.curve.e_g_15_85_grain_size")).pack(side="left", padx=6)
+        ds = row_frame(ds_, 4, T("ui.curve.colour"))
         self.swatch = tk.Label(ds, width=3, relief="solid", borderwidth=1)
         self.swatch.pack(side="left")
-        ttk.Button(ds, text=T("Farbe…"), command=self.pick_color).pack(side="left", padx=3)
-        ttk.Button(ds, text=T("auto"), width=5, command=lambda: self.v["farbe"].set("")).pack(side="left")
+        ttk.Button(ds, text=T("ui.colour_dialog"), command=self.pick_color).pack(side="left", padx=3)
+        ttk.Button(ds, text=T("ui.curve.auto"), width=5, command=lambda: self.v["farbe"].set("")).pack(side="left")
         sv("farbe").trace_add("write", lambda *a: self._show_color())
         self.idx = idx
-        lm = row_frame(ds_, 5, T("Linie"))
-        Choice(lm, sv("linie", ""), [("", T("auto"))] + [(v, T(k)) for k, v in korn.LINIEN.items()],
+        lm = row_frame(ds_, 5, T("ui.curve.line"))
+        Choice(lm, sv("linie", ""), [("", T("ui.curve.auto"))] + [(v, T(k)) for k, v in korn.LINIEN.items()],
                width=13).pack(side="left")
-        ttk.Label(lm, text=T("Marker")).pack(side="left", padx=(12, 3))
-        Choice(lm, sv("marker", "auto"), [("auto", T("auto"))] + [(v, T(k)) for k, v in korn.MARKER.items()],
+        ttk.Label(lm, text=T("ui.curve.marker")).pack(side="left", padx=(12, 3))
+        Choice(lm, sv("marker", "auto"), [("auto", T("ui.curve.auto"))] + [(v, T(k)) for k, v in korn.MARKER.items()],
                width=13).pack(side="left")
-        dl = row_frame(ds_, 3, T("Hilfslinien"))
+        dl = row_frame(ds_, 3, T("ui.curve.guide_lines"))
         for q in (10, 30, 60):
             ttk.Checkbutton(dl, text=unicode_sub(f"d_{q}"), variable=bv(f"dl{q}")).pack(side="left", padx=(0, 8))
-        ttk.Checkbutton(dl, text=T("weitere"), variable=bv("dl_weitere")).pack(side="left", padx=(0, 8))
+        ttk.Checkbutton(dl, text=T("ui.curve.further"), variable=bv("dl_weitere")).pack(side="left", padx=(0, 8))
         ttk.Separator(dl, orient="vertical").pack(side="left", fill="y", padx=6)
-        ttk.Checkbutton(dl, text=T("waagerecht"), variable=bv("dl_waag", True)).pack(side="left", padx=(0, 8))
-        ttk.Checkbutton(dl, text=T("senkrecht"), variable=bv("dl_senk", True)).pack(side="left")
+        ttk.Checkbutton(dl, text=T("ui.curve.horizontal"), variable=bv("dl_waag", True)).pack(side="left", padx=(0, 8))
+        ttk.Checkbutton(dl, text=T("ui.vertical"), variable=bv("dl_senk", True)).pack(side="left")
         self._show_color()
         self._show_art()
 
@@ -205,7 +202,7 @@ class CurveTab(ttk.Frame):
         for w in self.mix_list.winfo_children():
             w.destroy()
         if not sources:
-            ttk.Label(self.mix_list, text=T("Keine gemessene Kurve vorhanden. Zuerst mit „+ Kurve“ anlegen."),
+            ttk.Label(self.mix_list, text=T("ui.curve.no_measured_curve_yet_add_one"),
                       style="Warn.TLabel").grid(row=0, column=0, sticky="w")
         for j, (cid, lab) in enumerate(sources):
             ttk.Label(self.mix_list, text=lab).grid(row=j, column=0, sticky="w", padx=(0, 12), pady=1)
@@ -223,13 +220,13 @@ class CurveTab(ttk.Frame):
     def _show_sum(self):
         total = sum(korn.num(x) or 0.0 for x in self.mix_values().values())
         ok = abs(total - 100) <= 0.05
-        txt = T("Summe: {summe} %", summe=korn.fmt(total, 1)) + ("" if ok else "   " + T("(wird auf 100 % bezogen)"))
+        txt = T("ui.curve.total_summe_pct", summe=korn.fmt(total, 1)) + ("" if ok else "   " + T("ui.curve.scaled_to_100_pct"))
         self.mix_sum.configure(text=txt, style="Ok.TLabel" if ok else "Warn.TLabel")
 
     # Darstellung
     def pick_color(self):
         cur = self.v["farbe"].get() or korn.style(self.idx)["color"]
-        rgb, hexcol = colorchooser.askcolor(color=cur, title=T("Kurvenfarbe"), parent=self)
+        rgb, hexcol = colorchooser.askcolor(color=cur, title=T("ui.curve.curve_colour"), parent=self)
         if hexcol:
             self.v["farbe"].set(hexcol)
 
