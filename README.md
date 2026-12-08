@@ -41,7 +41,7 @@ Standardmäßig bettet der Export die Daten ein (Kopfdaten → Export, je Projek
 | `kornverteilung-ergebnisse.json` (Format `kornverteilung-results`, Version 1, englische Schlüssel) | Data | `Kornverteilung-Ergebnisse` |
 | `kornverteilung-messpunkte.csv` (Semikolon, Dezimalpunkt, UTF-8) | Data | – |
 
-Ein so exportiertes PDF oder PNG öffnet die App wieder als Projekt (`korn.projekt_aus_export`). Mit „PDF/A-3“ entsteht ein PDF/A-3b nach ISO 19005-3 (XMP mit `pdfaid`, sRGB-OutputIntent, Datei-ID); Aufbau in `korn/einbetten.py`, Inhalt in `korn/daten.py`. Formal geprüft werden kann es z. B. mit veraPDF.
+Ein so exportiertes PDF oder PNG öffnet die App wieder als Projekt (`korn.projekt_aus_export`). Mit „PDF/A-3“ entsteht ein PDF/A-3b nach ISO 19005-3 (XMP mit `pdfaid`, sRGB-OutputIntent, Datei-ID); Aufbau in `korn/einbetten.py`, Inhalt in `korn/daten.py`. `tests/test_pdfa_verapdf.py` prüft es mit [veraPDF](https://verapdf.org) (Profil PDF/A-3B); der Test wird übersprungen, wenn veraPDF fehlt (gesucht über `VERAPDF`, `PATH` oder `%LOCALAPPDATA%\Programs\veraPDF`, braucht Java). In der CI läuft er unter Linux immer.
 
 ## Tests
 

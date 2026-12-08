@@ -10,6 +10,10 @@ from matplotlib.textpath import TextPath
 rcParams["font.family"] = ["Arial", "Liberation Sans", "DejaVu Sans"]
 rcParams["mathtext.default"] = "regular"
 rcParams["pdf.fonttype"] = 42
+# matplotlib 3.11 bemisst die Größe der Schrift-Teilmengen im PDF nach ps.fonttype: bei 3 (Standard)
+# kommen Zeichen über U+00FF (z. B. „–“) in eine zweite Teilmenge, deren erstes Zeichen den Code 0 hat.
+# Code 0 ist in PDF/A dem .notdef-Glyph vorbehalten (ISO 19005-3, 6.2.11.8), veraPDF lehnt das ab.
+rcParams["ps.fonttype"] = 42
 
 
 W, H = 297.0, 210.0  # A4 quer, mm

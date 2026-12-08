@@ -16,7 +16,7 @@ und in der App beim Update angezeigt.
 - Oberfläche überarbeitet: Abschnitte je Reiter, Formelzeichen mit echter Tiefstellung (w_L, ρ_s, V_h …), Hinweise umbrechen statt abgeschnitten zu werden, gruppierte Werkzeugleiste, Mischkurven-Reiter mit ∑. Abschnitte lassen sich per Klick auf die Überschrift einklappen (bleibt gespeichert); Kurvenreiter neu gegliedert in Angaben, Bodenklassifikation, Siebung/Sedimentation oder Mischung, Auswertung und Darstellung.
 - PDF und PNG tragen Dokumentangaben: Programm und Version, Titel mit Prüfungs-Nr., Bauvorhaben, Bearbeiter („Ausgeführt durch“), Norm, Stichwörter (Entnahmestelle, -tiefe, Kurven), Sprache und Erstellungszeit; im PDF als Dokumenteigenschaften, im PNG als Textfelder.
 - Daten im Export (Standard, abschaltbar in den Kopfdaten unter „Export“): das PDF enthält das Projekt (`.korn`), die Ergebnisse als JSON (Messpunkte, Kennwerte, Bodengruppe, kf, Bandprüfung) und die Messpunkte als CSV als Dateianhänge; das PNG Projekt und Ergebnisse als Textfelder. Ein so exportiertes PDF oder PNG lässt sich wieder als Projekt öffnen.
-- Optional PDF/A-3b (ISO 19005-3) zur Langzeitarchivierung: XMP-Metadaten, sRGB-Ausgabeprofil, Anhänge mit AFRelationship (Projekt „Source“, Ergebnisse „Data“).
+- Optional PDF/A-3b (ISO 19005-3) zur Langzeitarchivierung: XMP-Metadaten, sRGB-Ausgabeprofil, Anhänge mit AFRelationship (Projekt „Source“, Ergebnisse „Data“). Mit veraPDF geprüft (automatischer Test).
 
 ## 0.2.0
 
