@@ -1,0 +1,52 @@
+"""Korngrößenverteilung (Siebung + Sedimentation) nach DIN EN ISO 17892-4.
+
+Berechnung aus Rohdaten und Zeichnen des Formblatts. Wird von der GUI (app.py)
+benutzt, lässt sich aber auch direkt aufrufen:
+
+    uv run python -m korn projekt.korn         -> projekt.pdf
+
+Module:
+    version         Programmversion
+    projekt         Projektdatei (.korn) lesen und schreiben
+    zahlen          Eingaben lesen, Zahlen formatieren
+    ergebnis        CurveResult, Ablesen auf der Kurve
+    siebung         Siebrückstände -> Durchgang
+    sedimentation   Aräometer, Stokes-Gesetz
+    kurvenform      Polygonzug / Spline / Polynom
+    klassifikation  Bodengruppe, Frostklasse, kf, Kornkennziffer
+    baender         Körnungsbänder
+    berechnung      calc_curve / calc_all
+    darstellung     Korngrößenachse und Linienstile
+    logo            Logo im Kopf
+    blatt/          Formblatt (layout, kopf, diagramm, tabelle)
+    protokoll       Berechnungsprotokoll
+    export          PDF / PNG
+"""
+from .version import __version__
+from .baender import BAND_FARBEN, BAND_LEGENDE, band_check, band_points, band_style
+from .berechnung import calc_all, calc_curve
+from .blatt import META_LEFT, META_RIGHT, auto_title, draw_sheet, new_sheet_figure
+from .blatt.layout import H, W
+from .darstellung import LINIEN, MARKER, XMAX, XMIN, axis_config, style
+from .ergebnis import CurveResult, d_at, p_at
+from .export import export_pdf, export_png
+from .klassifikation import KF_VERFAHREN, bodengruppe, frostklasse, kf_value, kornkennziffer, plastizitaet
+from .kurvenform import KURVENFORMEN, smooth_curve
+from .logo import LOGO_EXTS, logo_array, logo_from_file
+from .projekt import PROJEKT_EXT, PROJEKT_FILETYPES, load_project, save_project
+from .protokoll import draw_report_pages, report_lines
+from .sedimentation import ARAEOMETER_FIELDS, STANDARD_ZEITEN, calc_sed, water_density, water_viscosity
+from .siebung import EINGABEARTEN, STANDARD_SIEBE, calc_sieve
+from .zahlen import fmt, fmt_d, fmt_sci, fmt_sci_plain, num, parse_prozente, r_units
+
+__all__ = [
+    "__version__",
+    "ARAEOMETER_FIELDS", "BAND_FARBEN", "BAND_LEGENDE", "EINGABEARTEN", "H", "KF_VERFAHREN", "KURVENFORMEN",
+    "LINIEN", "LOGO_EXTS", "MARKER", "META_LEFT", "META_RIGHT", "PROJEKT_EXT", "PROJEKT_FILETYPES", "STANDARD_SIEBE", "STANDARD_ZEITEN", "W",
+    "XMAX", "XMIN", "CurveResult", "auto_title", "axis_config", "band_check", "band_points", "band_style",
+    "bodengruppe", "calc_all", "calc_curve", "calc_sed", "calc_sieve", "d_at", "draw_report_pages",
+    "draw_sheet", "export_pdf", "export_png", "load_project", "save_project", "fmt", "fmt_d", "fmt_sci", "fmt_sci_plain", "frostklasse",
+    "kf_value", "kornkennziffer", "logo_array", "logo_from_file", "new_sheet_figure", "num", "p_at",
+    "parse_prozente", "plastizitaet", "r_units", "report_lines", "smooth_curve", "style", "water_density",
+    "water_viscosity",
+]

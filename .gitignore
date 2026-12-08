@@ -1,0 +1,8 @@
+# Umgebung und Caches
+.venv/
+__pycache__/
+*.pyc
+
+# Bauordner (PyInstaller / Inno Setup)
+build/
+dist/

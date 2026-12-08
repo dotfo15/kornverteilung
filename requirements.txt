@@ -1,0 +1,58 @@
+contourpy==1.4.0
+    # via matplotlib
+cycler==0.12.1
+    # via matplotlib
+flatbuffers==25.12.19
+    # via onnxruntime
+fonttools==4.69.1
+    # via matplotlib
+kiwisolver==1.5.1
+    # via matplotlib
+matplotlib==3.11.2
+    # via kornverteilung
+networkx==3.7
+    # via pymupdf
+numpy==2.5.5
+    # via
+    #   contourpy
+    #   kornverteilung
+    #   matplotlib
+    #   onnxruntime
+    #   pymupdf
+onnxruntime==1.32.0
+    # via pymupdf
+packaging==26.4
+    # via
+    #   matplotlib
+    #   onnxruntime
+pillow==13.0.0
+    # via
+    #   kornverteilung
+    #   matplotlib
+protobuf==7.36.2
+    # via onnxruntime
+psutil==7.2.2
+    # via pymupdf
+pymupdf==2.2
+    # via
+    #   kornverteilung
+    #   pymupdf-layout
+    #   pymupdf4llm
+pymupdf-layout==2.2
+    # via
+    #   pymupdf
+    #   pymupdf4llm
+pymupdf4llm==2.2
+    # via
+    #   pymupdf
+    #   pymupdf-layout
+pyparsing==3.3.3
+    # via matplotlib
+python-dateutil==4.0.0
+    # via matplotlib
+pyyaml==6.0.4
+    # via pymupdf
+tabulate==0.10.0
+    # via pymupdf
+tzdata==2026.6
+    # via python-dateutil

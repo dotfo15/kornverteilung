@@ -1,0 +1,237 @@
+{
+  "format": 1,
+  "programmversion": "0.1.0",
+  "meta": {
+    "pruefungs_nr": "2026-001",
+    "bauvorhaben": "Beispielprojekt",
+    "ausgefuehrt_durch": "Labor",
+    "am": "07.12.2026",
+    "bemerkung": "",
+    "entnahmestelle": "BS 1",
+    "station": "0+120",
+    "entnahmetiefe": "1,5 – 2,0",
+    "bodenart": "S, u', g'",
+    "art_entnahme": "gestört",
+    "entnahme_am": "01.12.2026",
+    "entnahme_durch": "Bohrfirma",
+    "bemerkungen": "Beispieldaten – Aräometerkalibrierung sind Platzhalterwerte.",
+    "visuelle_beschreibung": "",
+    "kf_verfahren": "Beyer",
+    "titel": "",
+    "band_legende": "rechts unten"
+  },
+  "araeometer": {
+    "kal_R1": "0",
+    "kal_H1": "155",
+    "kal_R2": "30",
+    "kal_H2": "30",
+    "h_birne": "140",
+    "v_birne": "67",
+    "a_zyl": "27,8",
+    "c_m": "0,5"
+  },
+  "baender": [
+    {
+      "name": "Beispielband Sand (fiktiv)",
+      "aktiv": true,
+      "pruefen": true,
+      "fuellung": true,
+      "farbe": "",
+      "punkte": [
+        [
+          "0,063",
+          "0",
+          "5"
+        ],
+        [
+          "0,25",
+          "10",
+          "40"
+        ],
+        [
+          "0,5",
+          "35",
+          "70"
+        ],
+        [
+          "1",
+          "60",
+          "90"
+        ],
+        [
+          "2",
+          "85",
+          "100"
+        ],
+        [
+          "4",
+          "95",
+          ""
+        ]
+      ]
+    }
+  ],
+  "kurven": [
+    {
+      "aktiv": true,
+      "name": "Probe 1",
+      "geol_bezeichnung": "Auelehm",
+      "feinkorn_typ": "U",
+      "siebung": {
+        "nass": true,
+        "m_gesamt": "850",
+        "schale": "3,1",
+        "siebe": [
+          [
+            "63",
+            "0"
+          ],
+          [
+            "31,5",
+            "0"
+          ],
+          [
+            "16",
+            "22,5"
+          ],
+          [
+            "8",
+            "41,3"
+          ],
+          [
+            "4",
+            "55,8"
+          ],
+          [
+            "2",
+            "68,2"
+          ],
+          [
+            "1",
+            "74,0"
+          ],
+          [
+            "0,5",
+            "98,6"
+          ],
+          [
+            "0,25",
+            "121,4"
+          ],
+          [
+            "0,125",
+            "96,3"
+          ],
+          [
+            "0,063",
+            "58,7"
+          ]
+        ]
+      },
+      "sedimentation": {
+        "aktiv": true,
+        "m_d": "50",
+        "rho_s": "2,65",
+        "volumen": "1000",
+        "bezug_mm": "2",
+        "r0": "1,0",
+        "ablesungen": [
+          [
+            "1",
+            "10,8",
+            "20"
+          ],
+          [
+            "2",
+            "10,0",
+            "20"
+          ],
+          [
+            "5",
+            "8,8",
+            "20"
+          ],
+          [
+            "15",
+            "7,4",
+            "20,5"
+          ],
+          [
+            "45",
+            "6,0",
+            "21"
+          ],
+          [
+            "120",
+            "4,9",
+            "21"
+          ],
+          [
+            "360",
+            "3,8",
+            "20,5"
+          ],
+          [
+            "1440",
+            "2,7",
+            "19,5"
+          ]
+        ]
+      }
+    },
+    {
+      "aktiv": true,
+      "name": "Probe 2",
+      "geol_bezeichnung": "Flusssand",
+      "feinkorn_typ": "",
+      "siebung": {
+        "nass": false,
+        "m_gesamt": "451,0",
+        "schale": "4,6",
+        "siebe": [
+          [
+            "8",
+            "0"
+          ],
+          [
+            "4",
+            "5,2"
+          ],
+          [
+            "2",
+            "18,4"
+          ],
+          [
+            "1",
+            "45,1"
+          ],
+          [
+            "0,5",
+            "120,3"
+          ],
+          [
+            "0,25",
+            "160,8"
+          ],
+          [
+            "0,125",
+            "75,2"
+          ],
+          [
+            "0,063",
+            "20,4"
+          ]
+        ]
+      },
+      "sedimentation": {
+        "aktiv": false,
+        "ablesungen": []
+      },
+      "d_linien": {
+        "d10": true,
+        "d30": true,
+        "d60": true
+      }
+    }
+  ]
+}
