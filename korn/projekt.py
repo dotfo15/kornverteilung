@@ -10,8 +10,10 @@ from .version import __version__
 PROJEKT_EXT = ".korn"
 PROJEKT_FORMAT = 1      # erhöhen, wenn sich der Aufbau der Datei ändert (ältere Dateien dann umwandeln)
 # Bezeichnungen deutsch (N_): bei der Anzeige mit tr() übersetzen
-PROJEKT_FILETYPES = [(N_("Kornverteilung-Projekt"), "*" + PROJEKT_EXT), (N_("Ältere Projekte (JSON)"), "*.json"),
-                     (N_("Alle Dateien"), "*.*")]
+PROJEKT_FILETYPES = [(N_("Kornverteilung-Projekt"), "*" + PROJEKT_EXT),
+                     (N_("Export mit eingebettetem Projekt (PDF, PNG)"), "*.pdf *.png"),
+                     (N_("Ältere Projekte (JSON)"), "*.json"), (N_("Alle Dateien"), "*.*")]
+EXPORT_EXTS = (".pdf", ".png")      # exportierte Formblätter, aus denen sich das Projekt wieder öffnen lässt
 
 
 def blatt_sprache(project: dict) -> str:
@@ -20,7 +22,15 @@ def blatt_sprache(project: dict) -> str:
 
 
 def load_project(path) -> dict:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    """.korn/.json, oder ein exportiertes PDF/PNG mit eingebettetem Projekt."""
+    if Path(path).suffix.lower() in EXPORT_EXTS:
+        from .einbetten import projekt_aus_export
+        data = projekt_aus_export(path)
+        if data is None:
+            raise ValueError(tr("Die Datei enthält kein eingebettetes Projekt. Nur PDF- und PNG-Dateien, die "
+                                "Kornverteilung mit eingebetteten Daten exportiert hat, lassen sich öffnen."))
+    else:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
     fmt = data.get("format", 1)
     if not isinstance(fmt, int) or fmt > PROJEKT_FORMAT:
         raise ValueError(tr("Die Datei stammt aus einer neueren Programmversion ({version}). "
@@ -29,7 +39,12 @@ def load_project(path) -> dict:
     return data
 
 
-def save_project(path, project: dict) -> None:
+def project_bytes(project: dict) -> bytes:
+    """Inhalt einer .korn-Datei (auch zum Einbetten in PDF und PNG)."""
     data = {"format": PROJEKT_FORMAT, "programmversion": __version__,
             **{k: v for k, v in project.items() if k not in ("format", "programmversion")}}
-    Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+
+
+def save_project(path, project: dict) -> None:
+    Path(path).write_bytes(project_bytes(project))

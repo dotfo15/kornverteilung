@@ -283,8 +283,12 @@ class App(tk.Tk):
     def load(self, path: Path):
         try:
             self.apply(korn.load_project(path))
-            self.path = Path(path)
+            aus_export = Path(path).suffix.lower() in korn.EXPORT_EXTS
+            self.path = None if aus_export else Path(path)   # „Speichern“ fragt dann nach einer .korn-Datei
             self._set_title()
+            if aus_export:
+                self.status.set(T("Projekt aus „{datei}“ übernommen. Zum Speichern „Speichern unter…“ wählen.",
+                                  datei=Path(path).name))
         except Exception as e:  # noqa: BLE001
             messagebox.showerror(T("Öffnen"), T("Datei konnte nicht gelesen werden:\n{fehler}", fehler=e))
 

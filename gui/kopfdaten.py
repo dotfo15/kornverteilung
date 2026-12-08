@@ -103,6 +103,22 @@ class KopfdatenTab(Scrollable):
         Choice(of, self._var("achse_bis"), [("100", "100 mm"), ("630", "630 mm")], width=12).grid(
             row=row, column=1, sticky="w", pady=2)
         hint(of, T("630: Steine bis 200 mm, Blöcke darüber"), wrap=260).grid(row=row, column=2, sticky="w", padx=4)
+
+        sec = Section(self.inner, T("Export"), "kopf.export")
+        sec.pack(fill="x", padx=8, pady=(0, 8))
+        ex = sec.body
+        self.flags: dict[str, tk.BooleanVar] = {}
+        for i, (key, default, text, note) in enumerate([
+                ("daten_einbetten", True, T("Daten in PDF und PNG einbetten"),
+                 T("Projekt, Messpunkte (CSV) und Ergebnisse (JSON); das Projekt lässt sich aus dem Export wieder "
+                   "öffnen")),
+                ("pdfa", False, T("PDF als PDF/A-3 (Archivformat)"),
+                 T("ISO 19005-3: eingebettete Schriften und Farbprofil, Anhänge als Quelle/Daten gekennzeichnet"))]):
+            v = tk.BooleanVar(value=default)
+            v.trace_add("write", lambda *a: self.on_change())
+            self.flags[key] = v
+            ttk.Checkbutton(ex, text=text, variable=v).grid(row=2 * i, column=0, sticky="w")
+            hint(ex, note, wrap=520).grid(row=2 * i + 1, column=0, sticky="w", padx=(22, 0), pady=(0, 4))
         self.bem.bind("<<Modified>>", self._bem_changed)
 
     def _var(self, key) -> tk.StringVar:
@@ -125,6 +141,7 @@ class KopfdatenTab(Scrollable):
     def get(self) -> tuple[dict, dict | None]:
         """(meta, logo) für die Projektdatei."""
         meta = {k: v.get() for k, v in self.meta.items()}
+        meta.update({k: v.get() for k, v in self.flags.items()})
         meta["bemerkungen"] = self.bem.get("1.0", "end").rstrip()
         logo = {**self.logo, **self._logo_layout()} if self.logo else None
         return meta, logo
@@ -134,6 +151,8 @@ class KopfdatenTab(Scrollable):
             # ältere Projekte ohne Angabe sind deutsch
             v.set(str(meta.get(k, "de" if k == "sprache" and meta else self._default(k))))
         self.meta["kf_verfahren"].set(korn.kf_verfahren(meta.get("kf_verfahren")))
+        self.flags["daten_einbetten"].set(bool(meta.get("daten_einbetten", True)))
+        self.flags["pdfa"].set(bool(meta.get("pdfa", False)))
         self.bem.delete("1.0", "end")
         self.bem.insert("1.0", meta.get("bemerkungen", ""))
         self.set_logo(logo)

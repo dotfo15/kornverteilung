@@ -230,4 +230,9 @@ TEXTE: dict[str, str] = {
     "0,0036·d20^2,3 (d in mm). Plastizität: A-Linie Ip = 0,73·(wL − 20).":
         "kf: Beyer C(Cu)·d10², Hazen 0.0116·d10², Seelheim 0.00357·d50², Mallet/Pacquant (USBR) "
         "0.0036·d20^2.3 (d in mm). Plasticity: A-line Ip = 0.73·(wL − 20).",
+    "Export mit eingebettetem Projekt (PDF, PNG)": "Export with embedded project (PDF, PNG)",
+    "Die Datei enthält kein eingebettetes Projekt. Nur PDF- und PNG-Dateien, die Kornverteilung mit eingebetteten "
+    "Daten exportiert hat, lassen sich öffnen.":
+        "The file contains no embedded project. Only PDF and PNG files exported by Kornverteilung with embedded "
+        "data can be opened.",
 }

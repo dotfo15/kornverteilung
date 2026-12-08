@@ -31,6 +31,18 @@ Deutsch und Englisch. Die **Sprache des Programms** wählt man oben rechts (gilt
 
 Quelltext ist Deutsch, der deutsche Text ist der Schlüssel (`korn/i18n.py`: `tr`, `N_`, `use`; in der Oberfläche `T`). Übersetzungen stehen in `korn/sprachen/en_ausgabe.py` (Formblatt, Protokoll, Meldungen) und `en_oberflaeche.py` (Fenster). `tests/test_sprachen.py` schlägt fehl, wenn ein markierter Text keine Übersetzung hat. Eine weitere Sprache: Katalog anlegen, in `SPRACHEN` und `katalog()` eintragen.
 
+## Daten im Export
+
+Standardmäßig bettet der Export die Daten ein (Kopfdaten → Export, je Projekt abschaltbar):
+
+| Datei | im PDF (Anhang, AFRelationship) | im PNG (Textfeld) |
+|---|---|---|
+| Projekt (`<Name>.korn`) | Source | `Kornverteilung-Projekt` |
+| `kornverteilung-ergebnisse.json` (Format `kornverteilung-results`, Version 1, englische Schlüssel) | Data | `Kornverteilung-Ergebnisse` |
+| `kornverteilung-messpunkte.csv` (Semikolon, Dezimalpunkt, UTF-8) | Data | – |
+
+Ein so exportiertes PDF oder PNG öffnet die App wieder als Projekt (`korn.projekt_aus_export`). Mit „PDF/A-3“ entsteht ein PDF/A-3b nach ISO 19005-3 (XMP mit `pdfaid`, sRGB-OutputIntent, Datei-ID); Aufbau in `korn/einbetten.py`, Inhalt in `korn/daten.py`. Formal geprüft werden kann es z. B. mit veraPDF.
+
 ## Tests
 
 ```

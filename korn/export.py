@@ -3,15 +3,22 @@
 Beide Dateien tragen Dokumentangaben: Programm und Version, Titel, Prüfungs-Nr., Bauvorhaben, Bearbeiter,
 Norm, Sprache, Kurven. Im PDF als Dokumenteigenschaften (Titel, Autor, Thema, Stichwörter, Erstellt mit),
 im PNG als Textfelder (Title, Author, Description, Software, Creation Time, …).
+
+Standardmäßig werden Projekt, Ergebnisse (JSON) und Messpunkte (CSV) eingebettet (meta.daten_einbetten,
+Vorgabe an); das PDF kann als PDF/A-3 geschrieben werden (meta.pdfa). Siehe daten.py und einbetten.py.
 """
 from __future__ import annotations
 
 import datetime as dt
+import io
+from pathlib import Path
 
 from matplotlib.backends.backend_pdf import PdfPages
 
 from .berechnung import calc_all
 from .blatt import auto_title, draw_sheet, new_sheet_figure
+from .daten import anhaenge
+from .einbetten import pdf_fertigstellen, png_textfelder
 from .i18n import current, tr, use
 from .projekt import blatt_sprache
 from .protokoll import draw_report_pages
@@ -40,17 +47,26 @@ def dokument_info(project: dict, results: list, jetzt: dt.datetime | None = None
         "Subject": thema,
         "Keywords": "; ".join(stich),
         "Creator": programm(),
+        "Producer": f"{programm()} (matplotlib, PyMuPDF)",
         "Language": current(),
         "Date": (jetzt or dt.datetime.now().astimezone()).replace(microsecond=0),
     }
 
 
-def _pdf_meta(info: dict) -> dict:
-    m = {k: info[k] for k in ("Title", "Author", "Subject", "Keywords", "Creator") if info[k]}
-    m["Producer"] = f"{programm()} (matplotlib)"
-    # in UTC: matplotlib schreibt die Zeitzone mit falschem Vorzeichen (+01:00 wird -01'00')
-    m["CreationDate"] = info["Date"].astimezone(dt.timezone.utc)
-    return m
+def daten_einbetten(project: dict) -> bool:
+    """Projekt und Ergebnisse in PDF/PNG einbetten (Vorgabe: ja)."""
+    return bool((project.get("meta") or {}).get("daten_einbetten", True))
+
+
+def als_pdfa(project: dict) -> bool:
+    """PDF als PDF/A-3b schreiben (Vorgabe: nein)."""
+    return bool((project.get("meta") or {}).get("pdfa", False))
+
+
+def _anhaenge(path, project, results, info, einbetten):
+    if not einbetten:
+        return []
+    return anhaenge(project, results, info, projekt_name=(Path(path).stem or "projekt") + ".korn")
 
 
 def _png_meta(info: dict) -> dict:
@@ -60,7 +76,10 @@ def _png_meta(info: dict) -> dict:
     return {k: v for k, v in m.items() if v}
 
 
-def export_pdf(path, project: dict) -> None:
+def export_pdf(path, project: dict, einbetten: bool | None = None, pdfa: bool | None = None) -> None:
+    """einbetten / pdfa: None = Einstellung des Projekts."""
+    einbetten = daten_einbetten(project) if einbetten is None else einbetten
+    pdfa = als_pdfa(project) if pdfa is None else pdfa
     # Ergebnisse tragen Texte (Arbeitsweise, Hinweise), daher auch die Berechnung in der Blattsprache
     with use(blatt_sprache(project)):
         results = calc_all(project)
@@ -68,16 +87,20 @@ def export_pdf(path, project: dict) -> None:
         draw_sheet(fig, project, results)
         pages = draw_report_pages(project, results)
         info = dokument_info(project, results)
-    with PdfPages(path, metadata=_pdf_meta(info)) as pdf:
+    buf = io.BytesIO()
+    with PdfPages(buf) as pdf:
         pdf.savefig(fig)
         for f in pages:
             pdf.savefig(f)
+    pdf_fertigstellen(buf.getvalue(), path, info, _anhaenge(path, project, results, info, einbetten), pdfa)
 
 
-def export_png(path, project: dict, dpi=200) -> None:
+def export_png(path, project: dict, dpi=200, einbetten: bool | None = None) -> None:
+    einbetten = daten_einbetten(project) if einbetten is None else einbetten
     fig = new_sheet_figure()
     with use(blatt_sprache(project)):
         results = calc_all(project)
         draw_sheet(fig, project, results)
         info = dokument_info(project, results)
-    fig.savefig(path, dpi=dpi, metadata=_png_meta(info))
+    meta = _png_meta(info) | png_textfelder(_anhaenge(path, project, results, info, einbetten))
+    fig.savefig(path, dpi=dpi, metadata=meta)

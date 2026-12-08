@@ -84,6 +84,15 @@ TEXTE: dict[str, str] = {
     "im Formblatt; das Protokoll zeigt alle": "on the test sheet; the report shows all",
     "Korngrößenachse bis": "Grain size axis up to",
     "630: Steine bis 200 mm, Blöcke darüber": "630: cobbles up to 200 mm, boulders above",
+    "Export": "Export",
+    "Daten in PDF und PNG einbetten": "Embed data in PDF and PNG",
+    "Projekt, Messpunkte (CSV) und Ergebnisse (JSON); das Projekt lässt sich aus dem Export wieder öffnen":
+        "Project, measured points (CSV) and results (JSON); the project can be reopened from the export",
+    "PDF als PDF/A-3 (Archivformat)": "PDF as PDF/A-3 (archival format)",
+    "ISO 19005-3: eingebettete Schriften und Farbprofil, Anhänge als Quelle/Daten gekennzeichnet":
+        "ISO 19005-3: embedded fonts and colour profile, attachments marked as source/data",
+    "Projekt aus „{datei}“ übernommen. Zum Speichern „Speichern unter…“ wählen.":
+        "Project taken from “{datei}”. Use “Save as…” to save it.",
 
     # Aräometer
     "Gilt für alle Kurven. Ablesungen als R = (ρ − 1)·1000 oder direkt als Dichte (Häkchen setzen).":
