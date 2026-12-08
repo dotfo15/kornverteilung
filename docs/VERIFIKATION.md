@@ -82,6 +82,17 @@ Kennkorngrößen deshalb 1–15 % auseinander. Beispiel S. 19: d10 = 0,361 mm st
 Die Ausgangskurven werden auf der gezeichneten Kurve abgelesen. Ist eine Ausgangskurve geglättet (Spline/Polynom),
 geht die Glättung in die Mischung ein.
 
+### Anteile für ein Körnungsband
+
+| Regel | Quelle | Status | Test |
+|---|---|---|---|
+| Ganze Prozente, Summe 100; alle Kombinationen (ab 5 Ausgangskurven grobes Raster, dann 1-%-Schritte um den besten Punkt) | Festlegung | geprüft | `test_raster`, `test_viele_kurven_grob_dann_fein` |
+| Erst kleinste Grenzüberschreitung, im Band dann größter kleinster Abstand zur Grenze, bezogen auf die Bandbreite | Festlegung | geprüft (Handrechnung 59/41) | `test_zwei_kurven_handrechnung`, `test_band_nicht_erreichbar` |
+| Gefundene Anteile bestehen die normale Bandprüfung | Gegenprobe mit `band_check` | geprüft | `test_ergebnis_besteht_die_bandpruefung` |
+
+Gesucht wird auf den Messpunkten mit log-linearer Verbindung. Ist die Mischkurve selbst geglättet, gilt danach die
+Bandprüfung der gezeichneten Kurve im Formblatt.
+
 ## Programm-Hilfsfunktionen
 
 | Bereich | Status | Test |

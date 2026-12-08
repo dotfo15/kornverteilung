@@ -16,6 +16,7 @@ Module:
     klassifikation  Bodengruppe, Frostklasse, kf, Kornkennziffer
     baender         Körnungsbänder
     mischung        Mischkurve aus Anteilen anderer Kurven
+    anpassung       Mischungsanteile für ein Körnungsband suchen
     berechnung      calc_curve / calc_all
     darstellung     Korngrößenachse und Linienstile
     logo            Logo im Kopf
@@ -25,7 +26,8 @@ Module:
 """
 from .version import __version__
 from .baender import BAND_FARBEN, BAND_LEGENDE, band_check, band_points, band_style
-from .berechnung import calc_all, calc_curve, ist_mischung
+from .anpassung import MAX_QUELLEN, Anpassung, fit_anteile
+from .berechnung import calc_all, calc_curve, calc_quellen, ist_mischung
 from .blatt import META_LEFT, META_RIGHT, auto_title, draw_sheet, new_sheet_figure
 from .blatt.layout import H, W
 from .darstellung import LINIEN, MARKER, XMAX, XMIN, axis_config, style
@@ -46,7 +48,7 @@ __all__ = [
     "ARAEOMETER_FIELDS", "BAND_FARBEN", "BAND_LEGENDE", "EINGABEARTEN", "H", "KF_VERFAHREN", "KURVENFORMEN",
     "LINIEN", "LOGO_EXTS", "MARKER", "META_LEFT", "META_RIGHT", "PROJEKT_EXT", "PROJEKT_FILETYPES", "STANDARD_SIEBE", "STANDARD_ZEITEN", "W",
     "XMAX", "XMIN", "CurveResult", "auto_title", "axis_config", "band_check", "band_points", "band_style",
-    "bodengruppe", "calc_all", "calc_curve", "ist_mischung", "calc_sed", "calc_sieve", "d_at", "draw_report_pages",
+    "bodengruppe", "calc_all", "calc_curve", "ist_mischung", "calc_quellen", "fit_anteile", "Anpassung", "MAX_QUELLEN", "calc_sed", "calc_sieve", "d_at", "draw_report_pages",
     "draw_sheet", "export_pdf", "export_png", "load_project", "save_project", "fmt", "fmt_d", "fmt_sci", "fmt_sci_plain", "frostklasse",
     "kf_value", "kf_verfahren", "kornkennziffer", "logo_array", "logo_from_file", "new_sheet_figure", "num", "p_at",
     "parse_prozente", "plastizitaet", "r_units", "report_lines", "smooth_curve", "style", "water_density",

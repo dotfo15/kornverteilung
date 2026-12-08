@@ -112,6 +112,10 @@ class CurveTab(ttk.Frame):
         self.mix_list.grid(row=1, column=0, columnspan=3, sticky="w", pady=4)
         self.mix_sum = ttk.Label(mx)
         self.mix_sum.grid(row=2, column=0, columnspan=3, sticky="w")
+        self.request_fit = None                # vom Hauptfenster gesetzt: öffnet den Anpassungsdialog
+        ttk.Button(mx, text="Anteile an Körnungsband anpassen…",
+                   command=lambda: self.request_fit and self.request_fit()).grid(
+            row=3, column=0, columnspan=3, sticky="w", pady=(6, 0))
 
         s = ttk.LabelFrame(f, text="Siebung", padding=6)
         s.pack(fill="x", padx=6, pady=4)

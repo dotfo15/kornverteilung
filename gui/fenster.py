@@ -11,6 +11,7 @@ from tkinter import filedialog, messagebox, ttk
 
 import korn
 
+from .anpassung import FitDialog
 from .araeometer import AraeometerTab
 from .baender import BaenderTab
 from .einstellungen import load_settings
@@ -136,6 +137,7 @@ class App(tk.Tk):
 
     def add_curve(self, data: dict | None = None, select=True):
         ct = CurveTab(self.nb, len(self.curves), self.schedule)
+        ct.request_fit = lambda: self.open_fit(ct)
         self.nb.add(ct, text="")
         self.curves.append(ct)
         if data:
@@ -185,6 +187,11 @@ class App(tk.Tk):
                 for i, c in enumerate(self.curves) if not c.is_mix()]
         for c in self.curves:
             c.update_sources([s for s in srcs if s[0] != c.cid])
+
+    def open_fit(self, c: CurveTab):
+        """Anteile einer Mischkurve an ein Körnungsband anpassen."""
+        self.update_mix_sources()
+        FitDialog(self, c, self.collect())
 
     # ------------------------------------------------------------ rendering
     def schedule(self, *_):

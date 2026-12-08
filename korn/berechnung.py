@@ -89,14 +89,24 @@ def calc_curve(k: dict, ar: dict, kf_method: str, meta: dict | None = None,
     return res
 
 
-def calc_all(project: dict) -> list[CurveResult | None]:
+def _messungen(project: dict):
     ar = project.get("araeometer", {})
-    method = kf_verfahren(project.get("meta", {}).get("kf_verfahren"))
     meta = project.get("meta", {})
+    method = kf_verfahren(meta.get("kf_verfahren"))
     kurven = project.get("kurven", [])
     # gemessene Kurven zuerst, auch ausgeblendete: sie können Ausgangskurven einer Mischung sein
     alle = [None if ist_mischung(k) else calc_curve(k, ar, method, meta) for k in kurven]
     quellen = {str(k["id"]): (i + 1, alle[i]) for i, k in enumerate(kurven) if k.get("id") and not ist_mischung(k)}
+    return ar, meta, method, kurven, alle, quellen
+
+
+def calc_quellen(project: dict) -> dict:
+    """Mögliche Ausgangskurven einer Mischung: Kurven-ID -> (Kurvennummer, CurveResult | None)."""
+    return _messungen(project)[-1]
+
+
+def calc_all(project: dict) -> list[CurveResult | None]:
+    ar, meta, method, kurven, alle, quellen = _messungen(project)
     for i, k in enumerate(kurven):
         if ist_mischung(k) and k.get("aktiv", True):
             alle[i] = calc_curve(k, ar, method, meta, quellen)
