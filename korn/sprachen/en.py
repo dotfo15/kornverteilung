@@ -432,7 +432,7 @@ TEXTE: dict[str, str] = {
         "“{datei}” is open by {benutzer} on {rechner} since {seit} ({programm}) and cannot be overwritten. Please choose another name.",
     # --- ui.recent
     "ui.recent.recent":
-        "Recent ▾",
+        "Recent",
     "ui.recent.empty":
         "(no projects yet)",
     "ui.recent.clear":

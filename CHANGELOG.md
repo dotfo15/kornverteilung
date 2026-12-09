@@ -3,6 +3,13 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
+## Unveröffentlicht
+
+(Vor dem Release in `## <Version>` umbenennen.)
+
+- Beim Start mit einer gesperrten Projektdatei galt das leere Fenster hinter dem Sperr-Dialog als geändert (`*` im Titel); nach „Abbrechen“ fragte das Schließen dann nach dem Speichern eines leeren Projekts.
+- Menü „Zuletzt“ zeigte zwei Pfeile.
+
 ## 0.4.0
 
 - Mischkurven über den ganzen Kornbereich: Endet eine Ausgangskurve unter 100 % Durchgang (z. B. Datenblatt bis 0,5 mm mit 98,8 %), endete die Mischung bisher dort. Jetzt gilt die Annahme 100 % beim nächstgröberen Sieb (einer anderen Ausgangskurve, sonst der Normreihe R 20); sie wird als Warnung angezeigt und ist je Mischung abschaltbar („Unvollständige Ausgangskurven oben mit 100 % schließen“). Die Anpassung an ein Körnungsband rechnet ebenso. Abgeschaltet nennt eine Warnung, welche Kurve die Mischung begrenzt.

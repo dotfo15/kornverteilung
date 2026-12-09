@@ -9,3 +9,6 @@ dist/
 
 # GitHub-Token für die Update-Prüfung (nie einchecken)
 .env
+
+# Sperrdateien geöffneter Projekte (korn/sperre.py)
+.~lock.*#

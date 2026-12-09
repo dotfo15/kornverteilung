@@ -104,6 +104,7 @@ class App(tk.Tk):
             self.view.set(state["view"])
             self.nb.select(min(state["tab"], len(self.nb.tabs()) - 1))
         elif path:
+            self._ausgangszustand()     # leeres Fenster gilt als unverändert, auch während Dialoge beim Laden
             self.load(path)
         else:
             self.kopf.set_logo(load_settings().get("standard_logo"))
