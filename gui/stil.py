@@ -33,6 +33,7 @@ def apply_theme(root: tk.Misc) -> None:
     style.configure("Head.TLabel", font=(SCHRIFT, 9, "bold"))
     style.configure("Section.TLabel", font=(SCHRIFT, 9, "bold"), foreground=AKZENT)
     style.configure("Toolbar.TButton", padding=(8, 3))
+    style.configure("Toolbar.TMenubutton", padding=(8, 3))
     style.configure("Status.TLabel", padding=(8, 3))
 
 

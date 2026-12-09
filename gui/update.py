@@ -285,13 +285,12 @@ class Updater:
             messagebox.showinfo(T("ui.update.updates"), T("ui.update.this_kornverteilung_runs_from_source_code"), parent=self.app)
             webbrowser.open(rel["page"])
             return
-        ans = messagebox.askyesnocancel(
-            T("ui.update.install_update"), T("ui.update.app_will_close_for_update_and"), parent=self.app)
-        if ans is None:
-            return
-        if ans:
-            self.app.save()
-            if self.app.path is None:      # „Speichern unter“ abgebrochen
+        if self.app.geaendert():           # nur bei ungespeicherten Änderungen fragen
+            ans = messagebox.askyesnocancel(
+                T("ui.update.install_update"), T("ui.update.app_will_close_for_update_and"), parent=self.app)
+            if ans is None:
+                return
+            if ans and not self.app.save():    # „Speichern unter“ abgebrochen oder Fehler
                 return
         status = self.app.status
         result = {}

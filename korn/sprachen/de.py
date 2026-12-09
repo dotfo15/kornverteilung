@@ -435,6 +435,52 @@ TEXTE: dict[str, str] = {
         "„{datei}“ ist geöffnet von {benutzer} auf {rechner} seit {seit} ({programm}).\n\nTrotzdem speichern? Dessen Änderungen gehen verloren, wenn es danach ebenfalls speichert.",
     "ui.lock.target_held":
         "„{datei}“ ist geöffnet von {benutzer} auf {rechner} seit {seit} ({programm}) und kann nicht überschrieben werden. Bitte einen anderen Namen wählen.",
+    # --- ui.recent
+    "ui.recent.recent":
+        "Zuletzt ▾",
+    "ui.recent.empty":
+        "(noch keine Projekte)",
+    "ui.recent.clear":
+        "Liste leeren",
+    "ui.recent.missing":
+        "„{datei}“ gibt es nicht mehr. Es wird aus der Liste entfernt.",
+    # --- ui.recovery
+    "ui.recovery.title":
+        "Projekt wiederherstellen",
+    "ui.recovery.intro":
+        "Kornverteilung wurde nicht regulär beendet. Diese ungespeicherten Änderungen wurden gesichert:",
+    "ui.recovery.explain":
+        "Ein wiederhergestelltes Projekt gilt als ungespeichert – erst „Speichern“ übernimmt es in die Projektdatei. „Später“ behält die Kopien bis zum nächsten Start.",
+    "ui.recovery.restore":
+        "Wiederherstellen",
+    "ui.recovery.discard":
+        "Verwerfen",
+    "ui.recovery.later":
+        "Später",
+    "ui.recovery.saved_at":
+        "gesichert {zeit}",
+    "ui.recovery.discard_confirm":
+        "Die gesicherten Änderungen an „{name}“ vom {zeit} endgültig löschen?",
+    "ui.recovery.untitled":
+        "Unbenanntes Projekt",
+    "ui.recovery.restored_status":
+        "Änderungen vom {zeit} wiederhergestellt. Zum Übernehmen speichern.",
+    # --- ui.undo
+    "ui.undo.undo":
+        "↶ Rückgängig",
+    "ui.undo.redo":
+        "↷ Wiederholen",
+    "ui.undo.nothing_to_undo":
+        "Nichts rückgängig zu machen.",
+    "ui.undo.nothing_to_redo":
+        "Nichts zu wiederholen.",
+    # --- ui.unsaved
+    "ui.unsaved.title":
+        "Ungespeicherte Änderungen",
+    "ui.unsaved.save_changes":
+        "Änderungen an „{name}“ speichern?",
+    "ui.unsaved.save_failed":
+        "„{datei}“ konnte nicht gespeichert werden:\n{fehler}",
     # --- ui.window
     "ui.window.test_sheet": "Formblatt",
     "ui.window.calculation_report": "Berechnungsprotokoll",

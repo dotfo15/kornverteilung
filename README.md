@@ -54,6 +54,13 @@ Ein geöffnetes Projekt ist gesperrt: Neben `projekt.korn` liegt solange die ver
 
 Die Sperre hält das Betriebssystem, nicht das Programm: Unter Windows wird die Sperrdatei mit `FILE_FLAG_DELETE_ON_CLOSE` offen gehalten und verschwindet beim Beenden **und bei einem Absturz** von selbst (auf einem Netzlaufwerk, sobald die Verbindung des Rechners endet). Andere Systeme nutzen `flock`. Eine liegengebliebene Sperrdatei, die niemand geöffnet hält, wird ersetzt. Beim Sprachwechsel bleibt die Sperre bestehen.
 
+## Änderungen nicht verlieren
+
+- **Ungespeicherte Änderungen**: Der Fenstertitel zeigt dann `*` vor dem Dateinamen. Schließen, „Neu“, „Öffnen“, ein zuletzt geöffnetes Projekt und das Update fragen vorher, ob gespeichert werden soll. Wer zum gespeicherten Stand zurückkehrt (auch per Rückgängig), hat keine Änderungen mehr.
+- **Rückgängig/Wiederholen** (Strg+Z, Strg+Y bzw. Strg+Umschalt+Z, Knöpfe in der Werkzeugleiste): Das Fenster merkt sich nach jeder Änderungspause von 0,4 s den ganzen Projektstand (`gui/verlauf.py`, bis 100 Schritte). Zügiges Tippen ist ein Schritt; auch neue, kopierte und gelöschte Kurven lassen sich zurücknehmen. Der Verlauf beginnt beim Öffnen neu und bleibt beim Sprachwechsel erhalten.
+- **Wiederherstellung nach Absturz** (`gui/wiederherstellung.py`): Bei ungespeicherten Änderungen schreibt das Fenster jede Minute eine Kopie nach `%APPDATA%\Kornverteilung\Wiederherstellung\`. Sie ist wie ein geöffnetes Projekt gesperrt; die Sperre verschwindet beim Absturz. Speichern und normales Beenden löschen die Kopie. Findet der nächste Start Kopien ohne laufendes Fenster, bietet er sie zum Wiederherstellen an (oder Verwerfen, oder „Später“). Ein wiederhergestelltes Projekt gilt als ungespeichert, bis es gespeichert wird.
+- **Zuletzt geöffnet** (Menü „Zuletzt ▾“ neben „Öffnen“): die letzten zehn geöffneten oder gespeicherten Projekte, in der Einstellungsdatei unter `zuletzt`. Nicht mehr vorhandene Dateien fallen beim Anklicken aus der Liste.
+
 ## Tests
 
 ```

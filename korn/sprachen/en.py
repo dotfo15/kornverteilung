@@ -430,6 +430,52 @@ TEXTE: dict[str, str] = {
         "“{datei}” is open by {benutzer} on {rechner} since {seit} ({programm}).\n\nSave anyway? Their changes will be lost if they save afterwards.",
     "ui.lock.target_held":
         "“{datei}” is open by {benutzer} on {rechner} since {seit} ({programm}) and cannot be overwritten. Please choose another name.",
+    # --- ui.recent
+    "ui.recent.recent":
+        "Recent ▾",
+    "ui.recent.empty":
+        "(no projects yet)",
+    "ui.recent.clear":
+        "Clear list",
+    "ui.recent.missing":
+        "“{datei}” no longer exists. It is removed from the list.",
+    # --- ui.recovery
+    "ui.recovery.title":
+        "Recover project",
+    "ui.recovery.intro":
+        "Kornverteilung was not closed properly. These unsaved changes were backed up:",
+    "ui.recovery.explain":
+        "A recovered project counts as unsaved; only “Save” writes it to the project file. “Later” keeps the copies until the next start.",
+    "ui.recovery.restore":
+        "Recover",
+    "ui.recovery.discard":
+        "Discard",
+    "ui.recovery.later":
+        "Later",
+    "ui.recovery.saved_at":
+        "backed up {zeit}",
+    "ui.recovery.discard_confirm":
+        "Permanently delete the backed-up changes to “{name}” from {zeit}?",
+    "ui.recovery.untitled":
+        "Untitled project",
+    "ui.recovery.restored_status":
+        "Changes from {zeit} recovered. Save to keep them.",
+    # --- ui.undo
+    "ui.undo.undo":
+        "↶ Undo",
+    "ui.undo.redo":
+        "↷ Redo",
+    "ui.undo.nothing_to_undo":
+        "Nothing to undo.",
+    "ui.undo.nothing_to_redo":
+        "Nothing to redo.",
+    # --- ui.unsaved
+    "ui.unsaved.title":
+        "Unsaved changes",
+    "ui.unsaved.save_changes":
+        "Save changes to “{name}”?",
+    "ui.unsaved.save_failed":
+        "“{datei}” could not be saved:\n{fehler}",
     # --- ui.window
     "ui.window.test_sheet": "Test sheet",
     "ui.window.calculation_report": "Calculation report",
