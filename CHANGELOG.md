@@ -3,9 +3,7 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
-## Unveröffentlicht
-
-(Vor dem Release in `## <Version>` umbenennen.)
+## 0.4.2
 
 - Update mit Fortschrittsfenster: Nach „Jetzt aktualisieren“ zeigt ein Fenster den Download mit Balken, MB und Prozent und lässt sich abbrechen. Danach meldet es, dass sich die App für die Installation schließt und neu startet. Bisher stand der Fortschritt nur klein in der Statuszeile.
 
