@@ -219,16 +219,10 @@ def test_vorab_installieren_braucht_bestaetigung(monkeypatch):
     assert len(fragen) == 1 and "9.0.0b1" in fragen[0][1]
 
 
-def test_dialog_wahl_zwischen_stabil_und_vorab(monkeypatch):
-    import tkinter as tk
-    from gui import fenster, sprache
-    monkeypatch.setattr(update.Updater, "check_on_startup", lambda self: None)
-    sprache.init("de")
-    try:
-        app = fenster.App(None)
-    except tk.TclError as e:
-        pytest.skip(f"keine Anzeige: {e}")
+def test_dialog_wahl_zwischen_stabil_und_vorab(hauptfenster):
+    app = hauptfenster
     installiert = []
+    d = None
     try:
         stabil = {"version": "8.0.0", "vorab": False, "notes": "stabil", "page": "", "setup_url": "u", "sha_url": "s"}
         vorab = {"version": "9.0.0b1", "vorab": True, "notes": "vorab", "page": "", "setup_url": None, "sha_url": None}
@@ -247,5 +241,5 @@ def test_dialog_wahl_zwischen_stabil_und_vorab(monkeypatch):
         d._installieren()
         assert installiert == [stabil]
     finally:
-        app.destroy()
-        app.freigeben()
+        if d is not None and d.winfo_exists():
+            d.destroy()

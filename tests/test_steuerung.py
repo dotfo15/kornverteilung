@@ -15,29 +15,12 @@ SCAN_ZEILEN = [[4, None], [2, None], [1, 77.91], [0.5, 192.67], [0.4, 59.39], [0
                [0.063, 1.6]]
 
 
-@pytest.fixture(scope="module")
-def _fenster():
-    """Ein Fenster für alle Tests: Tk mehrfach neu zu starten schlägt unter Windows gelegentlich fehl."""
-    import tkinter as tk
-    from gui import fenster, sprache, update
-    update.Updater.check_on_startup = lambda self: None
-    sprache.init("de")
-    try:
-        a = fenster.App(None)
-    except tk.TclError as e:
-        pytest.skip(f"keine Anzeige: {e}")
-    a.update()
-    yield a
-    a.destroy()
-    a.freigeben()
-
-
 @pytest.fixture
-def app(_fenster, monkeypatch):
+def app(hauptfenster, monkeypatch):
     """Fenster auf ein leeres, ungeändertes Projekt zurücksetzen."""
     from gui import fenster
     monkeypatch.setattr(fenster.messagebox, "askyesnocancel", lambda *a, **k: False)   # Änderungen verwerfen
-    a = _fenster
+    a = hauptfenster
     a._sperre_setzen(None)
     a.path = None
     a.apply({"kurven": [{"aktiv": True, "name": "Probe 1"}]})
