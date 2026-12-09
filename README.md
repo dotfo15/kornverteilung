@@ -48,6 +48,12 @@ Ein so exportiertes PDF oder PNG öffnet die App wieder als Projekt (`korn.proje
 
 Aufbau in `korn/einbetten.py`, Inhalt in `korn/daten.py`. `tests/test_pdfa_verapdf.py` prüft beide mit [veraPDF](https://verapdf.org) (Profile PDF/A-3B, PDF/A-4F, PDF/A-4); der Test wird übersprungen, wenn veraPDF fehlt (gesucht über `VERAPDF`, `PATH` oder `%LOCALAPPDATA%\Programs\veraPDF`, braucht Java). In der CI läuft er unter Linux immer.
 
+## Gleichzeitiges Bearbeiten
+
+Ein geöffnetes Projekt ist gesperrt: Neben `projekt.korn` liegt solange die versteckte Sperrdatei `.~lock.projekt.korn#` mit Benutzer, Rechner und Zeitpunkt (`korn/sperre.py`). Öffnet ein zweites Programm – auch auf einem anderen Rechner über ein Netzlaufwerk – dieselbe Datei, nennt es den Inhaber und bietet „Schreibgeschützt öffnen“ (Speichern nur unter neuem Namen), „Trotzdem bearbeiten“ (ohne Sperre; beim Speichern wird erneut gefragt) oder „Abbrechen“. Der Fenstertitel zeigt `[schreibgeschützt]` bzw. `[nicht gesperrt]`.
+
+Die Sperre hält das Betriebssystem, nicht das Programm: Unter Windows wird die Sperrdatei mit `FILE_FLAG_DELETE_ON_CLOSE` offen gehalten und verschwindet beim Beenden **und bei einem Absturz** von selbst (auf einem Netzlaufwerk, sobald die Verbindung des Rechners endet). Andere Systeme nutzen `flock`. Eine liegengebliebene Sperrdatei, die niemand geöffnet hält, wird ersetzt. Beim Sprachwechsel bleibt die Sperre bestehen.
+
 ## Tests
 
 ```

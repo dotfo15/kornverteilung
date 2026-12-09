@@ -406,6 +406,35 @@ TEXTE: dict[str, str] = {
     "ui.widgets.clear": "Leeren",
     "ui.widgets.load": "Laden",
     "ui.widgets.delete": "Löschen",
+    # --- ui.lock
+    "ui.lock.title":
+        "Projekt bereits geöffnet",
+    "ui.lock.held_by":
+        "„{datei}“ ist geöffnet von {benutzer} auf {rechner} seit {seit} ({programm}).",
+    "ui.lock.explain":
+        "Bearbeiten beide gleichzeitig, überschreibt beim Speichern einer die Änderungen des anderen. Schreibgeschützt geöffnet lässt sich das Projekt nur unter neuem Namen speichern. Die Sperre verschwindet von selbst, sobald das andere Programm die Datei schließt oder beendet wird.",
+    "ui.lock.open_read_only":
+        "Schreibgeschützt öffnen",
+    "ui.lock.edit_anyway":
+        "Trotzdem bearbeiten",
+    "ui.lock.cancel":
+        "Abbrechen",
+    "ui.lock.read_only":
+        "schreibgeschützt",
+    "ui.lock.not_locked":
+        "nicht gesperrt",
+    "ui.lock.read_only_status":
+        "Schreibgeschützt geöffnet. Zum Speichern „Speichern unter…“ wählen.",
+    "ui.lock.unlocked_status":
+        "⚠  Ohne Sperre geöffnet: {benutzer} auf {rechner} hat die Datei ebenfalls offen.",
+    "ui.lock.no_lock_status":
+        "⚠  Projekt nicht gesperrt (Sperrdatei nicht anlegbar: {fehler}).",
+    "ui.lock.save_title":
+        "Speichern",
+    "ui.lock.save_while_held":
+        "„{datei}“ ist geöffnet von {benutzer} auf {rechner} seit {seit} ({programm}).\n\nTrotzdem speichern? Dessen Änderungen gehen verloren, wenn es danach ebenfalls speichert.",
+    "ui.lock.target_held":
+        "„{datei}“ ist geöffnet von {benutzer} auf {rechner} seit {seit} ({programm}) und kann nicht überschrieben werden. Bitte einen anderen Namen wählen.",
     # --- ui.window
     "ui.window.test_sheet": "Formblatt",
     "ui.window.calculation_report": "Berechnungsprotokoll",

@@ -401,6 +401,35 @@ TEXTE: dict[str, str] = {
     "ui.widgets.clear": "Clear",
     "ui.widgets.load": "Load",
     "ui.widgets.delete": "Delete",
+    # --- ui.lock
+    "ui.lock.title":
+        "Project already open",
+    "ui.lock.held_by":
+        "“{datei}” is open by {benutzer} on {rechner} since {seit} ({programm}).",
+    "ui.lock.explain":
+        "If both edit at the same time, whoever saves last overwrites the other's changes. Opened read-only, the project can only be saved under a new name. The lock disappears by itself as soon as the other program closes the file or exits.",
+    "ui.lock.open_read_only":
+        "Open read-only",
+    "ui.lock.edit_anyway":
+        "Edit anyway",
+    "ui.lock.cancel":
+        "Cancel",
+    "ui.lock.read_only":
+        "read-only",
+    "ui.lock.not_locked":
+        "not locked",
+    "ui.lock.read_only_status":
+        "Opened read-only. Use “Save as…” to save.",
+    "ui.lock.unlocked_status":
+        "⚠  Opened without lock: {benutzer} on {rechner} also has the file open.",
+    "ui.lock.no_lock_status":
+        "⚠  Project not locked (lock file could not be created: {fehler}).",
+    "ui.lock.save_title":
+        "Save",
+    "ui.lock.save_while_held":
+        "“{datei}” is open by {benutzer} on {rechner} since {seit} ({programm}).\n\nSave anyway? Their changes will be lost if they save afterwards.",
+    "ui.lock.target_held":
+        "“{datei}” is open by {benutzer} on {rechner} since {seit} ({programm}) and cannot be overwritten. Please choose another name.",
     # --- ui.window
     "ui.window.test_sheet": "Test sheet",
     "ui.window.calculation_report": "Calculation report",

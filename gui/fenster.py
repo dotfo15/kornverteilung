@@ -4,12 +4,15 @@ from __future__ import annotations
 import base64
 import copy
 import io
+import os
 import sys
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 import korn
+import korn.sperre
+from korn.sperre import Gesperrt, Sperre
 
 from .anpassung import FitDialog
 from .araeometer import AraeometerTab
@@ -18,11 +21,16 @@ from . import sprache
 from .einstellungen import load_settings
 from .kopfdaten import KopfdatenTab
 from .kurve import CurveTab
+from .sperre import GesperrtDialog, inhaber_text
 from .sprache import T
 from .stil import VORSCHAU, Choice, apply_theme
 from .update import Updater
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
+
+
+def _gleich(a: Path, b: Path) -> bool:
+    return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
 
 
 VIEWS = [("formblatt", korn.N_("ui.window.test_sheet")), ("protokoll", korn.N_("ui.window.calculation_report"))]
@@ -34,6 +42,8 @@ class App(tk.Tk):
         super().__init__()
         apply_theme(self)
         self.restart_state = None
+        self.sperre: Sperre | None = None
+        self.nur_lesen = False
         self._set_title()
         self._set_icon()
         self.geometry("1600x950")
@@ -75,6 +85,7 @@ class App(tk.Tk):
         if state:
             self.apply(state["project"])
             self.path = state["path"]
+            self.sperre, self.nur_lesen = state.get("sperre"), state.get("nur_lesen", False)
             self._set_title()
             self.view.set(state["view"])
             self.nb.select(min(state["tab"], len(self.nb.tabs()) - 1))
@@ -127,11 +138,16 @@ class App(tk.Tk):
         tabs = self.nb.tabs()
         self.restart_state = {"project": self.collect(), "path": self.path, "view": self.view.get(),
                               "tab": tabs.index(self.nb.select()) if self.nb.select() in tabs else 0,
-                              "lang": code}
+                              "lang": code, "sperre": self.sperre, "nur_lesen": self.nur_lesen}
+        self.sperre = None                            # geht an das neue Fenster über
         self.destroy()
 
     def _set_title(self):
         doc = self.path.name if getattr(self, "path", None) else "DIN EN ISO 17892-4"
+        if getattr(self, "path", None) and getattr(self, "nur_lesen", False):
+            doc += f" [{T('ui.lock.read_only')}]"
+        elif getattr(self, "path", None) and getattr(self, "sperre", None) is None:
+            doc += f" [{T('ui.lock.not_locked')}]"
         self.title(T("ui.window.particle_size_distribution") + f" {korn.__version__} – {doc}")
 
     def _set_icon(self):
@@ -274,23 +290,62 @@ class App(tk.Tk):
             self.status.set("⚠  " + T("ui.window.error_fehler", fehler=e))
 
     # ------------------------------------------------------------ files
+    # Sperre: korn/sperre.py. self.sperre hält die Sperre auf self.path (None: keine); self.nur_lesen:
+    # schreibgeschützt geöffnet, weil ein anderes Programm die Datei offen hat.
+    def _sperre_setzen(self, s: Sperre | None, nur_lesen: bool = False):
+        if self.sperre is not None and self.sperre is not s:
+            self.sperre.freigeben()
+        self.sperre, self.nur_lesen = s, nur_lesen
+
+    def freigeben(self):
+        """Sperre lösen (beim Beenden)."""
+        self._sperre_setzen(None)
+
+    def _sperren(self, path: Path, fragen: bool = True):
+        """(Sperre | None, Modus): "ok", "lesen", "bearbeiten", "ohne" (Sperre nicht anlegbar) oder None (abbrechen).
+        fragen=False: bei fremder Sperre nicht fragen, sondern Gesperrt weiterreichen."""
+        if self.sperre is not None and _gleich(self.sperre.path, path):
+            return self.sperre, "ok"
+        try:
+            return Sperre(path).sperren(), "ok"
+        except Gesperrt as e:
+            if not fragen:
+                raise
+            return None, GesperrtDialog(self, path, e.inhaber).result
+        except OSError as e:
+            self.status.set(T("ui.lock.no_lock_status", fehler=e.strerror or e))
+            return None, "ohne"
+
     def new(self):
+        self._sperre_setzen(None)
         self.path = None
         self._set_title()
         self.apply({"kurven": [{"aktiv": True, "name": T("ui.sample_n", n=1)}],
                     "logo": load_settings().get("standard_logo")})
 
     def load(self, path: Path):
+        path = Path(path)
         try:
-            self.apply(korn.load_project(path))
-            aus_export = Path(path).suffix.lower() in korn.EXPORT_EXTS
-            self.path = None if aus_export else Path(path)   # „Speichern“ fragt dann nach einer .korn-Datei
-            self._set_title()
-            if aus_export:
-                self.status.set(T("ui.window.project_taken_from_datei_use_save",
-                                  datei=Path(path).name))
+            project = korn.load_project(path)
         except Exception as e:  # noqa: BLE001
             messagebox.showerror(T("ui.window.open"), T("ui.window.file_could_not_be_read_fehler", fehler=e))
+            return
+        aus_export = path.suffix.lower() in korn.EXPORT_EXTS
+        s, modus = (None, "ohne") if aus_export else self._sperren(path)
+        if modus is None:
+            return
+        self._sperre_setzen(s, nur_lesen=modus == "lesen")
+        self.apply(project)
+        self.path = None if aus_export else path   # „Speichern“ fragt dann nach einer .korn-Datei
+        self._set_title()
+        if aus_export:
+            self.status.set(T("ui.window.project_taken_from_datei_use_save", datei=path.name))
+        elif modus == "lesen":
+            self.status.set(T("ui.lock.read_only_status"))
+        elif modus == "bearbeiten":
+            inh = korn.sperre.lesen(path)
+            if inh:
+                self.status.set(T("ui.lock.unlocked_status", **inhaber_text(inh)))
 
     def open(self):
         p = filedialog.askopenfilename(filetypes=korn.PROJEKT_FILETYPES)
@@ -300,15 +355,38 @@ class App(tk.Tk):
     def save(self):
         if not self.path:
             return self.save_as()
+        if self.nur_lesen:
+            self.status.set(T("ui.lock.read_only_status"))
+            return self.save_as()
+        if self.sperre is None:
+            # ohne Sperre geöffnet: jetzt sperren, falls die Datei inzwischen frei ist, sonst nachfragen
+            try:
+                self._sperre_setzen(Sperre(self.path).sperren())
+            except Gesperrt as e:
+                if not messagebox.askyesno(T("ui.lock.save_title"), T(
+                        "ui.lock.save_while_held", datei=self.path.name, **inhaber_text(e.inhaber)),
+                        icon="warning", default="no"):
+                    return
+            except OSError:
+                pass
         korn.save_project(self.path, self.collect())
         self._set_title()
 
     def save_as(self):
         p = filedialog.asksaveasfilename(defaultextension=korn.PROJEKT_EXT, filetypes=korn.PROJEKT_FILETYPES[:1],
                                          initialfile=self._default_name(korn.PROJEKT_EXT))
-        if p:
-            self.path = Path(p)
-            self.save()
+        if not p:
+            return
+        p = Path(p)
+        try:
+            s, _ = self._sperren(p, fragen=False)
+        except Gesperrt as e:
+            messagebox.showerror(T("ui.lock.save_title"),
+                                 T("ui.lock.target_held", datei=p.name, **inhaber_text(e.inhaber)))
+            return
+        self._sperre_setzen(s)
+        self.path = p
+        self.save()
 
     def _default_name(self, ext):
         nr = self.kopf.meta["pruefungs_nr"].get().strip() or T("ui.window.grain_size_distribution")

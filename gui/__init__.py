@@ -8,6 +8,7 @@ Module:
     kurve          Reiter je Kurve
     widgets        Scrollrahmen, Eingabetabelle, gespeicherte Listen
     anpassung      Dialog: Mischungsanteile für ein Körnungsband
+    sperre         Dialog: Projekt ist schon von einem anderen Programm geöffnet
     stil           Schriften, Farben, Tiefstellung, Auswahl mit übersetzten Texten
     sprache        Sprache der Oberfläche (T)
     einstellungen  Einstellungsdatei (Standardlogo, Siebsätze, Aräometer, Bänder)
@@ -27,6 +28,7 @@ def run(path: Path | None = None) -> None:
         app.mainloop()
         state = app.restart_state
         if state is None:
+            app.freigeben()           # Sperrdatei des Projekts löschen
             break
 
 
