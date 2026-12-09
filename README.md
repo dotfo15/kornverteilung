@@ -105,13 +105,14 @@ Repository: <https://github.com/dotfo15/kornverteilung> (privat). Releases baut 
 
 1. Version in `korn/version.py` und `pyproject.toml` erhöhen, z. B. auf `0.2.0`.
 2. In `CHANGELOG.md` einen Abschnitt `## 0.2.0` mit den Änderungen anlegen (wird Release-Beschreibung und Update-Hinweis in der App).
-3. Committen und den Tag pushen:
+3. Beispiel-Formblatt neu erzeugen: `uv run installer/beispiele.py` (schreibt `beispiel.pdf` und `beispiel.png` aus `beispiel.korn`). Vergessen fällt auf: `tests/test_beispiele.py` schlägt fehl, wenn die Beispiele von einer anderen Version stammen oder nicht zu `beispiel.korn` passen, und ohne grüne Tests baut der Release-Workflow nicht.
+4. Committen und den Tag pushen:
    ```powershell
    git commit -am "Version 0.2.0"
-   git tag v0.2.0
+   git tag -m "Kornverteilung 0.2.0" v0.2.0
    git push origin main v0.2.0
    ```
-4. GitHub baut das Setup und legt das Release `v0.2.0` mit `Kornverteilung-Setup-0.2.0.exe` und der Prüfsumme `….exe.sha256` an (Fortschritt unter *Actions*).
+5. GitHub baut das Setup und legt das Release `v0.2.0` mit `Kornverteilung-Setup-0.2.0.exe` und der Prüfsumme `….exe.sha256` an (Fortschritt unter *Actions*).
 
 Der Tag muss genau `v` + Version sein, sonst bricht der Bau ab.
 
