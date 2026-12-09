@@ -377,7 +377,6 @@ TEXTE: dict[str, str] = {
     "ui.update.this_kornverteilung_runs_from_source_code":
         "Diese Kornverteilung läuft aus dem Quellcode und kann sich nicht selbst aktualisieren. Die "
         "Release-Seite wird geöffnet.",
-    "ui.update.installing_update_version_dialog": "Update {version} wird installiert …",
     "ui.update.update_now": "Jetzt aktualisieren",
     "ui.update.no_connection_to_github_fehler": "Keine Verbindung zu GitHub:\n{fehler}",
     "ui.update.kornverteilung_version_is_up_to_date": "Kornverteilung {version} ist aktuell.",
@@ -481,6 +480,29 @@ TEXTE: dict[str, str] = {
         "Änderungen an „{name}“ speichern?",
     "ui.unsaved.save_failed":
         "„{datei}“ konnte nicht gespeichert werden:\n{fehler}",
+    # --- ui.update (Fortschritt)
+    "ui.update.installing_update":
+        "Update wird installiert",
+    "ui.update.connecting":
+        "Verbindung wird aufgebaut …",
+    "ui.update.app_closes_after_download":
+        "Nach dem Download schließt sich Kornverteilung, installiert das Update und startet neu.",
+    "ui.update.cancel_download":
+        "Abbrechen",
+    "ui.update.downloaded_of_total":
+        "{geladen} von {gesamt} MB ({prozent} %)",
+    "ui.update.downloaded_mb":
+        "{geladen} MB geladen",
+    "ui.update.cancelling":
+        "Wird abgebrochen …",
+    "ui.update.starting_installation":
+        "Installation wird gestartet …",
+    "ui.update.download_verified":
+        "Download vollständig, Prüfsumme in Ordnung.",
+    "ui.update.app_closes_now":
+        "Kornverteilung schließt sich jetzt und startet nach der Installation neu.",
+    "ui.update.update_cancelled":
+        "Update abgebrochen.",
     # --- ui.window
     "ui.window.test_sheet": "Formblatt",
     "ui.window.calculation_report": "Berechnungsprotokoll",

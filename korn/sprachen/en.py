@@ -372,7 +372,6 @@ TEXTE: dict[str, str] = {
     "ui.update.updates": "Updates",
     "ui.update.this_kornverteilung_runs_from_source_code":
         "This Kornverteilung runs from source code and cannot update itself. The release page will be opened.",
-    "ui.update.installing_update_version_dialog": "Installing update {version} …",
     "ui.update.update_now": "Update now",
     "ui.update.no_connection_to_github_fehler": "No connection to GitHub:\n{fehler}",
     "ui.update.kornverteilung_version_is_up_to_date": "Kornverteilung {version} is up to date.",
@@ -476,6 +475,29 @@ TEXTE: dict[str, str] = {
         "Save changes to “{name}”?",
     "ui.unsaved.save_failed":
         "“{datei}” could not be saved:\n{fehler}",
+    # --- ui.update (Fortschritt)
+    "ui.update.installing_update":
+        "Installing update",
+    "ui.update.connecting":
+        "Connecting …",
+    "ui.update.app_closes_after_download":
+        "After the download, Kornverteilung closes, installs the update and restarts.",
+    "ui.update.cancel_download":
+        "Cancel",
+    "ui.update.downloaded_of_total":
+        "{geladen} of {gesamt} MB ({prozent} %)",
+    "ui.update.downloaded_mb":
+        "{geladen} MB downloaded",
+    "ui.update.cancelling":
+        "Cancelling …",
+    "ui.update.starting_installation":
+        "Starting installation …",
+    "ui.update.download_verified":
+        "Download complete, checksum verified.",
+    "ui.update.app_closes_now":
+        "Kornverteilung closes now and restarts after the installation.",
+    "ui.update.update_cancelled":
+        "Update cancelled.",
     # --- ui.window
     "ui.window.test_sheet": "Test sheet",
     "ui.window.calculation_report": "Calculation report",

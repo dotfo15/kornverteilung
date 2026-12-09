@@ -120,7 +120,7 @@ Der Tag muss genau `v` + Version sein, sonst bricht der Bau ab.
 
 Die App fragt beim Start (höchstens einmal am Tag) und über **Nach Updates suchen…** das neueste Release ab (`gui/update.py`). Ist es neuer, zeigt sie die Änderungen und bietet an:
 
-- **Jetzt aktualisieren:** lädt das Setup, prüft die SHA-256-Prüfsumme, installiert still über die vorhandene Version und startet die App neu (nur in der installierten App).
+- **Jetzt aktualisieren:** lädt das Setup, prüft die SHA-256-Prüfsumme, installiert still über die vorhandene Version und startet die App neu (nur in der installierten App). Ein Fortschrittsfenster zeigt den Download (Balken, MB und Prozent) und lässt sich bis zum Ende des Downloads abbrechen; danach meldet es, dass sich die App für die Installation schließt. Währenddessen ist das Hauptfenster gesperrt, damit keine Eingaben verloren gehen.
 - **Release-Seite öffnen**, **Später**, **Diese Version überspringen**.
 
 „Beim Start automatisch nach Updates suchen“ lässt sich im Update-Fenster abschalten. Ohne Netz passiert nichts.

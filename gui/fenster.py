@@ -414,6 +414,8 @@ class App(tk.Tk):
         return self.save() if ans else True
 
     def beenden(self):
+        if self.updater.laeuft:                         # Update läuft: der Fortschritt schließt die App selbst
+            return
         if self.aenderungen_sichern():
             self.destroy()
 

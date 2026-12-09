@@ -158,8 +158,13 @@ def latest_release() -> dict:
             "setup_url": own(assets.get(setup)), "sha_url": own(assets.get(setup + ".sha256"))}
 
 
-def download_setup(rel: dict, progress=None) -> Path:
-    """Setup laden und mit der veröffentlichten SHA-256-Prüfsumme vergleichen."""
+class Abgebrochen(Exception):
+    """Download vom Benutzer abgebrochen."""
+
+
+def download_setup(rel: dict, progress=None, abbruch: threading.Event | None = None) -> Path:
+    """Setup laden und mit der veröffentlichten SHA-256-Prüfsumme vergleichen.
+    progress(geladen, gesamt) nach jedem Block; abbruch gesetzt: Abgebrochen, angefangene Datei gelöscht."""
     if not rel.get("setup_url") or not rel.get("sha_url"):
         raise ValueError(T("ui.update.release_contains_no_setup_with_checksum"))
     expected = _get(rel["sha_url"], "application/octet-stream").decode("ascii", "replace").split()[0].lower()
@@ -171,11 +176,16 @@ def download_setup(rel: dict, progress=None) -> Path:
         total = int(r.headers.get("Content-Length") or 0)
         done = 0
         while chunk := r.read(1 << 16):
+            if abbruch is not None and abbruch.is_set():
+                break
             f.write(chunk)
             h.update(chunk)
             done += len(chunk)
             if progress:
                 progress(done, total)
+    if abbruch is not None and abbruch.is_set():
+        target.unlink(missing_ok=True)
+        raise Abgebrochen()
     if h.hexdigest() != expected:
         target.unlink(missing_ok=True)
         raise ValueError(T("ui.update.checksum_of_downloaded_setup_does_not"))
@@ -233,6 +243,7 @@ class Updater:
     def __init__(self, app):
         self.app = app
         self._busy = False
+        self.laeuft = False          # Update wird geladen/installiert: Hauptfenster nicht schließen
 
     def check_on_startup(self):
         if auto_check_enabled() and _due():
@@ -292,42 +303,127 @@ class Updater:
                 return
             if ans and not self.app.save():    # „Speichern unter“ abgebrochen oder Fehler
                 return
-        status = self.app.status
         result = {}
+        abbruch = threading.Event()
+        fenster = UpdateFortschritt(self.app, rel["version"], abbruch.set)
+        self.laeuft = True
 
         def progress(done, total):
             result["p"] = (done, total)
 
         def work():
             try:
-                result["file"] = download_setup(rel, progress)
+                result["file"] = download_setup(rel, progress, abbruch)
             except Exception as e:  # noqa: BLE001
                 result["err"] = e
 
         def show():
             if "p" in result:
-                d, t = result["p"]
-                status.set(T("ui.update.downloading_update_version_dialog", version=rel["version"])
-                           + f" {d * 100 // t if t else d // 1_000_000} {'%' if t else 'MB'}")
+                fenster.fortschritt(*result["p"])
             if th.is_alive():
-                self.app.after(300, show)
+                self.app.after(150, show)
             else:
                 done()
 
         def done():
             if "err" in result:
-                status.set("")
+                self.laeuft = False
+            if isinstance(result.get("err"), Abgebrochen):
+                fenster.destroy()
+                self.app.status.set(T("ui.update.update_cancelled"))
+                return
+            if "err" in result:
+                fenster.destroy()
                 messagebox.showerror(T("ui.update.update"), T("ui.update.update_could_not_be_downloaded_fehler", fehler=result["err"]),
                                      parent=self.app)
                 webbrowser.open(rel["page"])
                 return
-            status.set(T("ui.update.installing_update_version_dialog", version=rel["version"]))
-            subprocess.Popen(setup_command(result["file"]), close_fds=True)
-            self.app.after(500, self.app.destroy)
+            fenster.installieren()
+            try:
+                subprocess.Popen(setup_command(result["file"]), close_fds=True)
+            except OSError as e:
+                self.laeuft = False
+                fenster.destroy()
+                messagebox.showerror(T("ui.update.update"), T("ui.update.update_could_not_be_downloaded_fehler", fehler=e),
+                                     parent=self.app)
+                return
+            self.app.after(SCHLIESSEN_MS, self.app.destroy)     # Hinweis kurz stehen lassen
 
         th = threading.Thread(target=work, daemon=True)
         th.start()
         show()
+
+
+SCHLIESSEN_MS = 1500
+
+
+def _mb(n: int) -> str:
+    from . import sprache
+    t = f"{n / 1_000_000:.1f}"
+    return t.replace(".", ",") if sprache.UI == "de" else t
+
+
+class UpdateFortschritt(tk.Toplevel):
+    """Fortschritt von der Update-Bestätigung bis zum Schließen der App: Download mit Balken und Abbrechen,
+    dann der Hinweis, dass die App für die Installation schließt. Modal, damit keine Eingaben verloren gehen."""
+
+    def __init__(self, app, version: str, abbrechen):
+        super().__init__(app)
+        self.title(T("ui.update.installing_update"))
+        self.transient(app)
+        self.resizable(False, False)
+        self._abbrechen = abbrechen
+        self._unbestimmt = False
+        f = ttk.Frame(self, padding=16)
+        f.pack(fill="both", expand=True)
+        self.text = ttk.Label(f, text=T("ui.update.downloading_update_version_dialog", version=version),
+                              font=("Segoe UI", 10, "bold"))
+        self.text.pack(anchor="w")
+        self.balken = ttk.Progressbar(f, length=380, mode="determinate", maximum=100)
+        self.balken.pack(fill="x", pady=(10, 4))
+        self.detail = ttk.Label(f, text=T("ui.update.connecting"))
+        self.detail.pack(anchor="w")
+        self.hinweis = ttk.Label(f, text=T("ui.update.app_closes_after_download"), wraplength=380, justify="left",
+                                 foreground="#555")
+        self.hinweis.pack(anchor="w", pady=(8, 10))
+        self.knopf = ttk.Button(f, text=T("ui.update.cancel_download"), command=self._abbruch)
+        self.knopf.pack(anchor="e")
+        self.protocol("WM_DELETE_WINDOW", self._abbruch)
+        self.update_idletasks()
+        x = app.winfo_rootx() + (app.winfo_width() - self.winfo_reqwidth()) // 2
+        y = app.winfo_rooty() + (app.winfo_height() - self.winfo_reqheight()) // 3
+        self.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+        self.grab_set()
+        self.focus_set()
+
+    def fortschritt(self, geladen: int, gesamt: int):
+        if gesamt:
+            self.balken["value"] = min(100.0, geladen * 100 / gesamt)
+            self.detail.configure(text=T("ui.update.downloaded_of_total", geladen=_mb(geladen), gesamt=_mb(gesamt),
+                                         prozent=geladen * 100 // gesamt))
+        else:                                   # Größe unbekannt: laufender Balken
+            if not self._unbestimmt:
+                self._unbestimmt = True
+                self.balken.configure(mode="indeterminate")
+                self.balken.start(15)
+            self.detail.configure(text=T("ui.update.downloaded_mb", geladen=_mb(geladen)))
+
+    def _abbruch(self):
+        if str(self.knopf["state"]) == "disabled":
+            return                              # Installation läuft: nicht mehr abbrechbar
+        self.knopf.state(["disabled"])
+        self.detail.configure(text=T("ui.update.cancelling"))
+        self._abbrechen()
+
+    def installieren(self):
+        """Download fertig und geprüft: App schließt gleich für die Installation."""
+        self.text.configure(text=T("ui.update.starting_installation"))
+        self.balken.stop()
+        self.balken.configure(mode="determinate", value=100)
+        self.detail.configure(text=T("ui.update.download_verified"))
+        self.hinweis.configure(text=T("ui.update.app_closes_now"))
+        self.knopf.state(["disabled"])
+        self.update_idletasks()
 
 
 class UpdateDialog(tk.Toplevel):

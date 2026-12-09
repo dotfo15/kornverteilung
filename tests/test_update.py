@@ -101,3 +101,35 @@ def test_einstellungen_im_tmp():
     update.set_auto_check(False)
     assert not update.auto_check_enabled()
     assert "pytest" in str(update.einstellungen.SETTINGS).lower() or "tmp" in str(update.einstellungen.SETTINGS).lower()
+
+
+def test_download_abbrechen(monkeypatch):
+    """Abbrechen während des Downloads: Abgebrochen, keine halbe Datei bleibt liegen."""
+    import threading
+    data = b"x" * (1 << 18)
+    rel = {"version": "9.9.9", "setup_url": "s", "sha_url": "h"}
+    _fake_net(monkeypatch, {"s": data, "h": hashlib.sha256(data).hexdigest().encode()})
+    abbruch = threading.Event()
+    stand = []
+
+    def progress(done, total):
+        stand.append(done)
+        abbruch.set()                          # nach dem ersten Block abbrechen
+
+    angelegt = []
+    real = update.tempfile.mkdtemp
+    monkeypatch.setattr(update.tempfile, "mkdtemp", lambda **kw: angelegt.append(real(**kw)) or angelegt[-1])
+    with pytest.raises(update.Abgebrochen):
+        update.download_setup(rel, progress, abbruch)
+    assert stand == [1 << 16]
+    assert not list(Path(angelegt[0]).iterdir())
+
+
+def test_download_meldet_fortschritt(monkeypatch):
+    data = b"y" * 200_000
+    rel = {"version": "9.9.9", "setup_url": "s", "sha_url": "h"}
+    _fake_net(monkeypatch, {"s": data, "h": hashlib.sha256(data).hexdigest().encode()})
+    stand = []
+    path = update.download_setup(rel, lambda d, t: stand.append((d, t)))
+    assert stand[-1][0] == len(data) and all(b > a for (a, _), (b, _) in zip(stand, stand[1:]))
+    path.unlink()
