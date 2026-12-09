@@ -3,9 +3,7 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
-## Unveröffentlicht
-
-(Vor dem Release in `## <Version>` umbenennen.)
+## 0.4.1
 
 - Beim Start mit einer gesperrten Projektdatei galt das leere Fenster hinter dem Sperr-Dialog als geändert (`*` im Titel); nach „Abbrechen“ fragte das Schließen dann nach dem Speichern eines leeren Projekts.
 - Menü „Zuletzt“ zeigte zwei Pfeile.
