@@ -503,6 +503,122 @@ TEXTE: dict[str, str] = {
         "Kornverteilung schließt sich jetzt und startet nach der Installation neu.",
     "ui.update.update_cancelled":
         "Update abgebrochen.",
+    # --- check
+    "check.sieve_size_invalid":
+        "Sieb ohne gültige Größe.",
+    "check.sieve_size_implausible":
+        "Siebgröße {d} mm ist unplausibel.",
+    "check.sieve_twice":
+        "Sieb {d} mm kommt doppelt vor.",
+    "check.value_unreadable":
+        "Wert bei {d} mm ist keine Zahl.",
+    "check.value_negative":
+        "Negativer Wert bei {d} mm.",
+    "check.percent_over_100":
+        "{wert} % bei {d} mm liegt über 100 %.",
+    "check.gap":
+        "Kein Wert bei {d} mm zwischen ausgefüllten Sieben.",
+    "check.written_sum_differs":
+        "Notierte Summe {notiert} g, die Werte ergeben {berechnet} g (Differenz {differenz} g).",
+    "check.written_sum_without_pan_differs":
+        "Notierte Summe ohne Schale {notiert} g, die Werte ergeben {berechnet} g (Differenz {differenz} g).",
+    "check.written_loss_differs":
+        "Notierter Verlust {notiert} g, berechnet {berechnet} g.",
+    "check.written_loss_pct_differs":
+        "Notierter Verlust {notiert} %, berechnet {berechnet} %.",
+    "check.total_mass_missing":
+        "Trockenmasse vor dem Sieben fehlt; der Siebverlust lässt sich nicht prüfen.",
+    "check.temperature_implausible":
+        "Temperatur {temp} °C bei {t} min ist unplausibel.",
+    "check.times_not_increasing":
+        "Ablesezeit {t} min ist nicht größer als die vorige.",
+    "check.reading_increases":
+        "Ablesung bei {t} min ist größer als die vorige.",
+    "check.percent_out_of_range":
+        "{wert} % bei {d} mm liegt außerhalb 0–100 %.",
+    "check.envelope_min_above_max":
+        "Bei {d} mm liegt die Untergrenze über der Obergrenze.",
+    # --- source
+    "source.file_too_large":
+        "„{datei}“ ist zu groß zum Einbetten (höchstens {mb} MB).",
+    "source.unknown_ai":
+        "unbekannter KI",
+    "source.read_by_from_file_on":
+        "gelesen von {leser} aus „{datei}“ am {datum}",
+    "source.not_embedded":
+        "Quelle nicht eingebettet",
+    "source.read_by_from_description_on":
+        "gelesen von {leser} aus {quelle} am {datum}",
+    # --- ui.ai
+    "ui.ai.status_prefix":
+        "KI: {aktion} ({zeit})",
+    "ui.ai.curve_added_name":
+        "Kurve „{name}“ angelegt",
+    "ui.ai.curve_changed_name":
+        "Kurve „{name}“ geändert",
+    "ui.ai.curve_deleted_name":
+        "Kurve „{name}“ gelöscht",
+    "ui.ai.curve_imported_name":
+        "Kurve „{name}“ importiert",
+    "ui.ai.default_logo_changed":
+        "Standardlogo geändert",
+    "ui.ai.envelope_changed_name":
+        "Körnungsband „{name}“ geändert",
+    "ui.ai.envelope_imported_name":
+        "Körnungsband „{name}“ importiert",
+    "ui.ai.exported_datei":
+        "„{datei}“ exportiert",
+    "ui.ai.header_changed":
+        "Kopfdaten geändert",
+    "ui.ai.hydrometer_imported_name":
+        "Aräometer-Ablesungen für „{name}“ importiert",
+    "ui.ai.library_changed_name":
+        "Gespeicherte Liste „{name}“ geändert",
+    "ui.ai.mixture_fitted_name":
+        "Anteile der Mischung „{name}“ angepasst",
+    "ui.ai.new_project":
+        "neues Projekt",
+    "ui.ai.opened_datei":
+        "„{datei}“ geöffnet",
+    "ui.ai.project_changed":
+        "Projekt geändert",
+    "ui.ai.saved_datei":
+        "„{datei}“ gespeichert",
+    "ui.ai.source_attached_name":
+        "Quelle an „{name}“ angehängt",
+    # --- ui.ai_import
+    "source.unchecked_ai_import":
+        "ungeprüfter KI-Import",
+    "source.checked_by_on":
+        "geprüft von {von} am {datum}",
+    "source.report_ai_import":
+        "KI-Import: {notiz}; {status}",
+    "source.report_flagged":
+        "  Auffällig: {text}",
+    "source.sheet_unchecked_kurven":
+        "* Ungeprüfter KI-Import: {kurven}",
+    "ui.ai_import.title":
+        "KI-Import",
+    "ui.ai_import.unchecked_compare":
+        "Ungeprüft: Werte mit der Quelle vergleichen, dann „Geprüft“ klicken. Bis dahin ist die Kurve auf dem Formblatt markiert.",
+    "ui.ai_import.flagged":
+        "Auffälligkeiten",
+    "ui.ai_import.mark_checked":
+        "Geprüft",
+    "ui.ai_import.mark_unchecked":
+        "Prüfung zurücknehmen",
+    "ui.ai_import.open_source":
+        "Quelle öffnen",
+    "ui.ai_import.attach_source":
+        "Quelle anhängen…",
+    "ui.ai_import.replace_source":
+        "Andere Quelle anhängen…",
+    "ui.ai_import.choose_source":
+        "Quelldokument wählen",
+    "ui.ai_import.scans_and_pdf":
+        "Scans und PDF",
+    "ui.ai_import.all_files":
+        "Alle Dateien",
     # --- ui.window
     "ui.window.test_sheet": "Formblatt",
     "ui.window.calculation_report": "Berechnungsprotokoll",

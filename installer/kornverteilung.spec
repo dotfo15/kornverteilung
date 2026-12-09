@@ -1,4 +1,5 @@
-# PyInstaller: bündelt app.py mit Python und allen Bibliotheken nach dist/Kornverteilung/
+# PyInstaller: bündelt app.py mit Python und allen Bibliotheken nach dist/Kornverteilung/,
+# dazu den MCP-Server als Konsolenprogramm Kornverteilung-MCP.exe (stdio; die App-exe hat keine Konsole).
 # Wird von installer/build.py aufgerufen (Arbeitsordner = Projektordner).
 from pathlib import Path
 
@@ -42,4 +43,24 @@ exe = EXE(
     version=VERSION_INFO,
     upx=False,
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="Kornverteilung", upx=False)
+
+# MCP-Server: eigene Analyse (mcp, pydantic, anyio …), gleiche Bibliotheken im selben Ordner
+m = Analysis(
+    [str(ROOT / "korn_mcp" / "__main__.py")],
+    pathex=[str(ROOT)],
+    hiddenimports=["korn_mcp.server"],
+    excludes=["tkinter", "matplotlib", "PyQt5", "PyQt6", "PySide2", "PySide6", "IPython", "pytest"],
+    noarchive=False,
+)
+mcp_exe = EXE(
+    PYZ(m.pure),
+    m.scripts,
+    [],
+    exclude_binaries=True,
+    name="Kornverteilung-MCP",
+    console=True,
+    icon=str(ROOT / "assets" / "icon.ico"),
+    version=VERSION_INFO,
+    upx=False,
+)
+coll = COLLECT(exe, a.binaries, a.datas, mcp_exe, m.binaries, m.datas, name="Kornverteilung", upx=False)

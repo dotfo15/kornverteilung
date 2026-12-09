@@ -4,6 +4,7 @@ version = "0.4.2"
 requires-python = ">=3.13"
 dependencies = [
     "matplotlib>=3.8",
+    "mcp>=2.3.0",
     "numpy>=1.26",
     "pillow>=13.0.0",
     "pymupdf>=2.2",

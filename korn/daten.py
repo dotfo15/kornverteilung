@@ -16,6 +16,7 @@ from .ergebnis import CurveResult
 from .mischung import anteile
 from .zahlen import num
 from .projekt import blatt_sprache, project_bytes
+from .quellen import fuer_export
 
 DATEN_FORMAT = "kornverteilung-results"
 DATEN_VERSION = 1
@@ -106,10 +107,16 @@ def messpunkte_csv(daten: dict) -> bytes:
     return ("﻿" + buf.getvalue()).encode("utf-8")
 
 
-def anhaenge(project: dict, results: list, info: dict, projekt_name: str = PROJEKT_NAME) -> list[dict]:
-    """Dateien zum Einbetten: Name, Inhalt, MIME-Typ, Beschreibung, Beziehung zum Dokument (PDF/A-3)."""
+def anhaenge(project: dict, results: list, info: dict, projekt_name: str = PROJEKT_NAME,
+             quellen_getrennt: bool = True) -> list[dict]:
+    """Dateien zum Einbetten: Name, Inhalt, MIME-Typ, Beschreibung, Beziehung zum Dokument (PDF/A-3).
+    quellen_getrennt: Quelldokumente (Scans) als eigene Anhänge, das Projekt verweist nur darauf (PDF);
+    sonst stecken sie im Projekt (PNG kennt nur Textfelder)."""
     daten = ergebnis_daten(project, results, info)
-    return [
+    quell_anh = []
+    if quellen_getrennt:
+        project, quell_anh = fuer_export(project)
+    return quell_anh + [
         {"name": projekt_name, "data": project_bytes(project), "mime": "application/json",
          "desc": "Kornverteilung project (open with Kornverteilung)", "rel": "Source"},
         {"name": DATEN_NAME, "data": ergebnis_json(daten), "mime": "application/json",

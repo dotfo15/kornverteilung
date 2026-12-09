@@ -7,6 +7,7 @@ from .blatt.layout import H, W, _fx, _fy
 from .i18n import N_, tr
 from .klassifikation import kf_verfahren
 from .kurvenform import KURVENFORMEN
+from .quellen import import_zeilen
 from .zahlen import dez, fmt, fmt_d, fmt_sci_plain
 
 # Anteile im Protokoll: Schlüssel in CurveResult.char -> Bezeichnung
@@ -25,6 +26,8 @@ def report_lines(project: dict, results: list) -> list[str]:
                       arbeitsweise=r.arbeitsweise, form=tr(form) if form else r.kurvenform))
         if getattr(r, "curve_note", ""):
             out.append("  " + r.curve_note)
+        kurven = project.get("kurven") or []
+        out += ["  " + z for z in import_zeilen(project, kurven[i] if i < len(kurven) else {})]
         out.append("=" * 100)
         if r.sieve_rows:
             out.append(tr("common.sieving"))

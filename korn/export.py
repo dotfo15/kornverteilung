@@ -63,10 +63,11 @@ def als_pdfa(project: dict) -> str:
     return pdfa_stufe((project.get("meta") or {}).get("pdfa"))
 
 
-def _anhaenge(path, project, results, info, einbetten):
+def _anhaenge(path, project, results, info, einbetten, quellen_getrennt=True):
     if not einbetten:
         return []
-    return anhaenge(project, results, info, projekt_name=(Path(path).stem or "projekt") + ".korn")
+    return anhaenge(project, results, info, projekt_name=(Path(path).stem or "projekt") + ".korn",
+                    quellen_getrennt=quellen_getrennt)
 
 
 def _png_meta(info: dict) -> dict:
@@ -102,5 +103,5 @@ def export_png(path, project: dict, dpi=200, einbetten: bool | None = None) -> N
         results = calc_all(project)
         draw_sheet(fig, project, results)
         info = dokument_info(project, results)
-    meta = _png_meta(info) | png_textfelder(_anhaenge(path, project, results, info, einbetten))
+    meta = _png_meta(info) | png_textfelder(_anhaenge(path, project, results, info, einbetten, quellen_getrennt=False))
     fig.savefig(path, dpi=dpi, metadata=meta)

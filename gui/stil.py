@@ -35,6 +35,7 @@ def apply_theme(root: tk.Misc) -> None:
     style.configure("Toolbar.TButton", padding=(8, 3))
     style.configure("Toolbar.TMenubutton", padding=(8, 3))
     style.configure("Status.TLabel", padding=(8, 3))
+    style.configure("Ki.TLabel", padding=(8, 3), foreground=AKZENT)
 
 
 def hint(parent, text: str, wrap: int = 0, **kw) -> ttk.Label:

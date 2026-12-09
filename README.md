@@ -18,7 +18,8 @@ Projektdateien haben die Endung **`.korn`** (lesbares JSON). Ältere `.json`-Pro
 |---|---|
 | `korn/` | Berechnung und Zeichnen (ohne GUI); Übersicht in `korn/__init__.py` |
 | `korn/blatt/` | Formblatt: Layout, Kopf, Diagramm, Tabelle |
-| `gui/` | Tkinter-Oberfläche, ein Modul je Reiter |
+| `gui/` | Tkinter-Oberfläche, ein Modul je Reiter; Steuerkanal für die KI (`steuerung.py`, `befehle.py`) |
+| `korn_mcp/` | MCP-Server für KI-Clients (siehe „KI-Steuerung“) |
 | `tests/` | pytest-Tests der Formeln mit Quellen (Übersicht in `docs/VERIFIKATION.md`) |
 | `installer/` | PyInstaller-Spec, Inno-Setup-Skript, `build.py` |
 | `assets/` | Programmsymbol (`make_icon.py` erzeugt es neu) |
@@ -60,6 +61,55 @@ Die Sperre hält das Betriebssystem, nicht das Programm: Unter Windows wird die 
 - **Rückgängig/Wiederholen** (Strg+Z, Strg+Y bzw. Strg+Umschalt+Z, Knöpfe in der Werkzeugleiste): Das Fenster merkt sich nach jeder Änderungspause von 0,4 s den ganzen Projektstand (`gui/verlauf.py`, bis 100 Schritte). Zügiges Tippen ist ein Schritt; auch neue, kopierte und gelöschte Kurven lassen sich zurücknehmen. Der Verlauf beginnt beim Öffnen neu und bleibt beim Sprachwechsel erhalten.
 - **Wiederherstellung nach Absturz** (`gui/wiederherstellung.py`): Bei ungespeicherten Änderungen schreibt das Fenster jede Minute eine Kopie nach `%APPDATA%\Kornverteilung\Wiederherstellung\`. Sie ist wie ein geöffnetes Projekt gesperrt; die Sperre verschwindet beim Absturz. Speichern und normales Beenden löschen die Kopie. Findet der nächste Start Kopien ohne laufendes Fenster, bietet er sie zum Wiederherstellen an (oder Verwerfen, oder „Später“). Ein wiederhergestelltes Projekt gilt als ungespeichert, bis es gespeichert wird.
 - **Zuletzt geöffnet** (Menü „Zuletzt“ neben „Öffnen“): die letzten zehn geöffneten oder gespeicherten Projekte, in der Einstellungsdatei unter `zuletzt`. Nicht mehr vorhandene Dateien fallen beim Anklicken aus der Liste.
+
+## KI-Steuerung (MCP)
+
+Eine KI (Claude Desktop, Claude Code oder GitHub Copilot in VS Code) kann das laufende Programm über das Model Context Protocol bedienen: Projekte lesen und bearbeiten, öffnen, speichern, exportieren, Einstellungen pflegen und Werte aus Laborblättern, Datenblättern oder Prüfberichten importieren. Die KI liest Scans und PDFs selbst; das Programm hat keine Texterkennung.
+
+- **Live am Fenster**: Jede Änderung erscheint sofort, ist ein Rückgängig-Schritt (Strg+Z) und steht rechts in der Statuszeile („KI: Kurve „BB X01-1“ importiert (14:10)“). Gespeichert wird nur, wenn die KI ausdrücklich speichert oder man selbst speichert. Läuft kein Fenster, startet der Server eins; bei mehreren Fenstern nimmt die KI das genannte Projekt oder fragt.
+- **Import mit Prüfung** (`korn/pruefung.py`): notierte Summen und Verluste gegen die Werte, Lücken, negative oder unlesbare Werte, doppelte Siebe, Temperaturen und Ablesungen der Sedimentation, Körnungsbänder mit min > max. Auffälligkeiten gehen an die KI zurück und stehen im Reiter der Kurve.
+- **Ungeprüft bis zur Bestätigung**: Importierte Kurven sind auf dem Formblatt rot mit `*` und Fußnote markiert, bis jemand im Reiter der Kurve (Abschnitt „KI-Import“) auf „Geprüft“ klickt. Die KI kann das nicht.
+- **Herkunft** (`korn/quellen.py`): Der Scan wird in die `.korn`-Datei eingebettet und an exportierte PDFs angehängt, mit „gelesen von <Modell> (<Programm>) aus <Datei> am <Datum>“. Ohne Datei (Bild im Chat) steht „Quelle nicht eingebettet“; die Datei lässt sich später mit „Quelle anhängen…“ ergänzen. Dateien mit eingebetteten Quellen haben Format 2; Version 0.4.x öffnet sie nicht und bittet um ein Update. Dateien ohne bleiben Format 1.
+- **Gleiche Kurve schon da**: Gibt es eine Kurve mit dem Namen, meldet der Import einen Konflikt und die KI fragt, ob sie überschrieben wird.
+
+Aufbau: Jedes Fenster lauscht auf einer lokalen benannten Pipe `\.\pipe\kornverteilung-<Benutzer>-<pid>` (`gui/steuerung.py`, Befehle in `gui/befehle.py`, JSON statt pickle). Der MCP-Server `korn_mcp/` (offizielles `mcp`-SDK, stdio) findet die Fenster darüber. Installiert liegt er als `Kornverteilung-MCP.exe` neben `Kornverteilung.exe`.
+
+### Einrichten
+
+Pfad nach der Installation (für den eigenen Benutzer): `%LOCALAPPDATA%\Programs\Kornverteilung\Kornverteilung-MCP.exe`. In der Entwicklung statt der exe: `uv --directory <Projektordner> run python -m korn_mcp`.
+
+**Claude Desktop** – Einstellungen → Entwickler → Konfiguration bearbeiten (`%APPDATA%\Claude\claude_desktop_config.json`), danach Claude Desktop neu starten:
+
+```json
+{
+  "mcpServers": {
+    "kornverteilung": {
+      "command": "C:\Users\<Benutzer>\AppData\Local\Programs\Kornverteilung\Kornverteilung-MCP.exe"
+    }
+  }
+}
+```
+
+**Claude Code** – einmal für alle Projekte:
+
+```powershell
+claude mcp add --scope user kornverteilung -- "$env:LOCALAPPDATA\Programs\Kornverteilung\Kornverteilung-MCP.exe"
+```
+
+**VS Code (GitHub Copilot, Agent-Modus)** – Befehl „MCP: Open User Configuration“ und eintragen:
+
+```json
+{
+  "servers": {
+    "kornverteilung": {
+      "type": "stdio",
+      "command": "C:\Users\<Benutzer>\AppData\Local\Programs\Kornverteilung\Kornverteilung-MCP.exe"
+    }
+  }
+}
+```
+
+Danach etwa: „Lies den Siebbogen C:\Scans\BB-X01.pdf und lege die Kurve in Kornverteilung an.“ Der Prompt `import_document` und die Ressourcen `kornverteilung://reading-guide` (Lesehilfe für das Institutsformblatt, Datenblätter, Prüfberichte) und `kornverteilung://data-model` helfen der KI dabei.
 
 ## Tests
 

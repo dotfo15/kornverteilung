@@ -35,7 +35,8 @@ def test_speichern_laden(tmp_path):
     p = tmp_path / "x.korn"
     save_project(p, {"meta": {"bauvorhaben": "Prüfstraße"}, "kurven": []})
     data = json.loads(p.read_text(encoding="utf-8"))
-    assert data["format"] == PROJEKT_FORMAT and data["programmversion"] == __version__
+    # ohne KI-Import Format 1, damit ältere Versionen die Datei öffnen (Format 2: tests/test_quellen.py)
+    assert data["format"] == 1 <= PROJEKT_FORMAT and data["programmversion"] == __version__
     assert load_project(p)["meta"]["bauvorhaben"] == "Prüfstraße"
 
 

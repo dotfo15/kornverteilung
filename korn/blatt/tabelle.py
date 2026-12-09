@@ -8,8 +8,11 @@ from matplotlib.lines import Line2D
 from ..darstellung import style
 from ..i18n import tr
 from ..klassifikation import kf_verfahren
+from ..quellen import ungeprueft
 from ..zahlen import fmt, fmt_d
 from .layout import ROW, X0, YP, YV, _fx, _fy, _line, _text
+
+WARNROT = "#c00000"   # ungeprüfter KI-Import
 
 
 def draw_table(fig, project: dict, results: list) -> None:
@@ -42,7 +45,12 @@ def draw_table(fig, project: dict, results: list) -> None:
         _line(fig, x0 + 1.5, y0, x0 + 1.5 + ll, y0, lw=1.4, color=st["color"], ls=st["ls"])
         fig.add_artist(Line2D([_fx(x0 + 1.5 + ll / 2)], [_fy(y0)], transform=fig.transFigure,
                               marker=st["marker"], ms=4, color=st["color"]))
-        _text(fig, x0 + 3 + ll, y0, r.name or tr("common.curve_n", n=i + 1), fs)
+        kurve = kurven[i] if i < len(kurven) else None
+        if ungeprueft(kurve):                    # ungeprüfter KI-Import: rot mit Stern, Fußnote bei den Bemerkungen
+            _text(fig, x0 + 3 + ll, y0, (r.name or tr("common.curve_n", n=i + 1)) + " *", fs, color=WARNROT,
+                  fontweight="bold")
+        else:
+            _text(fig, x0 + 3 + ll, y0, r.name or tr("common.curve_n", n=i + 1), fs)
         c = r.char
         geol = kurven[i].get("geol_bezeichnung", "") if i < len(kurven) else ""
         cells = [r.arbeitsweise,
@@ -56,6 +64,11 @@ def draw_table(fig, project: dict, results: list) -> None:
     lines = []
     for para in g("bemerkungen").splitlines():
         lines += textwrap.wrap(para, 46) or [""]
+    ki = [r.name or tr("common.curve_n", n=i + 1) for i, r in shown if i < len(kurven) and ungeprueft(kurven[i])]
+    fuss = textwrap.wrap(tr("source.sheet_unchecked_kurven", kurven=", ".join(ki)), 46) if ki else []
+    lines = lines[:8 - len(fuss)] if fuss else lines
     for j, ln in enumerate(lines[:8]):
         _text(fig, TX1 + 2.2, YP + 0.5 * ROW + 3.4 * (j + 1), ln, 7)
+    for j, ln in enumerate(fuss[:8], start=min(len(lines), 8)):
+        _text(fig, TX1 + 2.2, YP + 0.5 * ROW + 3.4 * (j + 1), ln, 7, color=WARNROT, fontweight="bold")
     _text(fig, X0 + 2.2, YV + 2.3, tr("sheet.visual_description_of_sample_according_to") + "   " + g("visuelle_beschreibung"), 7.5)

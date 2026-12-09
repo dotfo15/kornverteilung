@@ -498,6 +498,122 @@ TEXTE: dict[str, str] = {
         "Kornverteilung closes now and restarts after the installation.",
     "ui.update.update_cancelled":
         "Update cancelled.",
+    # --- check
+    "check.sieve_size_invalid":
+        "Sieve without a valid size.",
+    "check.sieve_size_implausible":
+        "Sieve size {d} mm is implausible.",
+    "check.sieve_twice":
+        "Sieve {d} mm appears twice.",
+    "check.value_unreadable":
+        "Value at {d} mm is not a number.",
+    "check.value_negative":
+        "Negative value at {d} mm.",
+    "check.percent_over_100":
+        "{wert} % at {d} mm is above 100 %.",
+    "check.gap":
+        "No value at {d} mm between filled sieves.",
+    "check.written_sum_differs":
+        "Written sum {notiert} g, the values add up to {berechnet} g (difference {differenz} g).",
+    "check.written_sum_without_pan_differs":
+        "Written sum without pan {notiert} g, the values add up to {berechnet} g (difference {differenz} g).",
+    "check.written_loss_differs":
+        "Written loss {notiert} g, calculated {berechnet} g.",
+    "check.written_loss_pct_differs":
+        "Written loss {notiert} %, calculated {berechnet} %.",
+    "check.total_mass_missing":
+        "Dry mass before sieving is missing; the sieving loss can't be checked.",
+    "check.temperature_implausible":
+        "Temperature {temp} °C at {t} min is implausible.",
+    "check.times_not_increasing":
+        "Reading time {t} min is not later than the previous one.",
+    "check.reading_increases":
+        "Reading at {t} min is higher than the previous one.",
+    "check.percent_out_of_range":
+        "{wert} % at {d} mm is outside 0–100 %.",
+    "check.envelope_min_above_max":
+        "At {d} mm the lower limit is above the upper limit.",
+    # --- source
+    "source.file_too_large":
+        "“{datei}” is too large to embed (at most {mb} MB).",
+    "source.unknown_ai":
+        "unknown AI",
+    "source.read_by_from_file_on":
+        "read by {leser} from “{datei}” on {datum}",
+    "source.not_embedded":
+        "source not embedded",
+    "source.read_by_from_description_on":
+        "read by {leser} from {quelle} on {datum}",
+    # --- ui.ai
+    "ui.ai.status_prefix":
+        "AI: {aktion} ({zeit})",
+    "ui.ai.curve_added_name":
+        "curve “{name}” added",
+    "ui.ai.curve_changed_name":
+        "curve “{name}” changed",
+    "ui.ai.curve_deleted_name":
+        "curve “{name}” deleted",
+    "ui.ai.curve_imported_name":
+        "curve “{name}” imported",
+    "ui.ai.default_logo_changed":
+        "default logo changed",
+    "ui.ai.envelope_changed_name":
+        "grading envelope “{name}” changed",
+    "ui.ai.envelope_imported_name":
+        "grading envelope “{name}” imported",
+    "ui.ai.exported_datei":
+        "“{datei}” exported",
+    "ui.ai.header_changed":
+        "header data changed",
+    "ui.ai.hydrometer_imported_name":
+        "hydrometer readings for “{name}” imported",
+    "ui.ai.library_changed_name":
+        "saved list “{name}” changed",
+    "ui.ai.mixture_fitted_name":
+        "shares of mixture “{name}” fitted",
+    "ui.ai.new_project":
+        "new project",
+    "ui.ai.opened_datei":
+        "“{datei}” opened",
+    "ui.ai.project_changed":
+        "project changed",
+    "ui.ai.saved_datei":
+        "“{datei}” saved",
+    "ui.ai.source_attached_name":
+        "source attached to “{name}”",
+    # --- ui.ai_import
+    "source.unchecked_ai_import":
+        "unchecked AI import",
+    "source.checked_by_on":
+        "checked by {von} on {datum}",
+    "source.report_ai_import":
+        "AI import: {notiz}; {status}",
+    "source.report_flagged":
+        "  Flagged: {text}",
+    "source.sheet_unchecked_kurven":
+        "* Unchecked AI import: {kurven}",
+    "ui.ai_import.title":
+        "AI import",
+    "ui.ai_import.unchecked_compare":
+        "Unchecked: compare the values with the source, then click “Checked”. Until then the curve is marked on the sheet.",
+    "ui.ai_import.flagged":
+        "Flagged",
+    "ui.ai_import.mark_checked":
+        "Checked",
+    "ui.ai_import.mark_unchecked":
+        "Withdraw check",
+    "ui.ai_import.open_source":
+        "Open source",
+    "ui.ai_import.attach_source":
+        "Attach source…",
+    "ui.ai_import.replace_source":
+        "Attach another source…",
+    "ui.ai_import.choose_source":
+        "Choose source document",
+    "ui.ai_import.scans_and_pdf":
+        "Scans and PDF",
+    "ui.ai_import.all_files":
+        "All files",
     # --- ui.window
     "ui.window.test_sheet": "Test sheet",
     "ui.window.calculation_report": "Calculation report",

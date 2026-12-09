@@ -8,7 +8,9 @@ from .i18n import N_, sprache_ok, tr
 from .version import __version__
 
 PROJEKT_EXT = ".korn"
-PROJEKT_FORMAT = 1      # erhöhen, wenn sich der Aufbau der Datei ändert (ältere Dateien dann umwandeln)
+PROJEKT_FORMAT = 2      # höchstes lesbares Format; erhöhen, wenn sich der Aufbau der Datei ändert
+# Format 1: ohne KI-Import; 2: mit Quellen/KI-Import-Angaben (korn/quellen.py). Gespeichert wird das kleinste
+# passende Format, damit Dateien ohne Import auch ältere Versionen öffnen.
 # Bezeichnungen als Slugs (N_): bei der Anzeige mit tr() übersetzen
 PROJEKT_FILETYPES = [(N_("project.kornverteilung_project"), "*" + PROJEKT_EXT),
                      (N_("project.export_with_embedded_project_pdf_png"), "*.pdf *.png"),
@@ -39,7 +41,8 @@ def load_project(path) -> dict:
 
 def project_bytes(project: dict) -> bytes:
     """Inhalt einer .korn-Datei (auch zum Einbetten in PDF und PNG)."""
-    data = {"format": PROJEKT_FORMAT, "programmversion": __version__,
+    from .quellen import hat_ki_angaben
+    data = {"format": 2 if hat_ki_angaben(project) else 1, "programmversion": __version__,
             **{k: v for k, v in project.items() if k not in ("format", "programmversion")}}
     return json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
 

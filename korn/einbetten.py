@@ -201,4 +201,7 @@ def projekt_aus_export(path) -> dict | None:
     """Das eingebettete Projekt eines exportierten PDF oder PNG, sonst None."""
     files = eingebettete_dateien(path)
     data = next((v for k, v in files.items() if k.lower().endswith(".korn")), None)
-    return None if data is None else json.loads(data.decode("utf-8"))
+    if data is None:
+        return None
+    from .quellen import aus_export
+    return aus_export(json.loads(data.decode("utf-8")), files)

@@ -48,6 +48,8 @@ class App(tk.Tk):
         self.restart_state = None
         self.sperre: Sperre | None = None
         self.nur_lesen = False
+        self.quellen: list[dict] = []         # Quelldokumente ohne Daten (korn/quellen.py)
+        self._quelldaten: dict[str, str] = {} # sha256 -> Base64; nicht in den Rückgängig-Schnappschüssen
         self.verlauf = Verlauf()              # Rückgängig/Wiederholen
         self._basis: str | None = None        # Stand der Datei (zuletzt geöffnet/gespeichert); None: nie gespeichert
         self._geaendert = False
@@ -69,8 +71,12 @@ class App(tk.Tk):
 
         self._build_toolbar()
         self.status = tk.StringVar()
-        self._status = ttk.Label(self, textvariable=self.status, anchor="w", style="Status.TLabel")
-        self._status.pack(side="bottom", fill="x")
+        leiste = ttk.Frame(self)
+        leiste.pack(side="bottom", fill="x")
+        self.ki_status = tk.StringVar()            # letzte Aktion einer KI über den Steuerkanal (gui/befehle.py)
+        ttk.Label(leiste, textvariable=self.ki_status, anchor="e", style="Ki.TLabel").pack(side="right")
+        self._status = ttk.Label(leiste, textvariable=self.status, anchor="w", style="Status.TLabel")
+        self._status.pack(side="left", fill="x", expand=True)
         ttk.Separator(self, orient="horizontal").pack(side="bottom", fill="x")
         self.status.trace_add("write", lambda *a: self._status.configure(
             style="Warn.TLabel" if self.status.get().startswith("⚠") else "Status.TLabel"))
@@ -179,6 +185,11 @@ class App(tk.Tk):
         self.sperre = self._sicherung = None          # gehen an das neue Fenster über
         self.destroy()
 
+    def ki_meldung(self, text: str):
+        """Aktion einer KI in der Statuszeile nennen (bleibt stehen, bis die nächste kommt)."""
+        import datetime as _dt
+        self.ki_status.set(T("ui.ai.status_prefix", aktion=text, zeit=_dt.datetime.now().strftime("%H:%M")))
+
     def _set_title(self):
         doc = self.path.name if getattr(self, "path", None) else "DIN EN ISO 17892-4"
         if getattr(self, "_geaendert", False):
@@ -200,15 +211,25 @@ class App(tk.Tk):
             pass  # ohne Symbol weiterlaufen
 
     # ------------------------------------------------------------ model
-    def collect(self) -> dict:
+    def collect(self, daten: bool = True) -> dict:
+        """Projekt aus den Eingaben. daten=False: Quelldokumente ohne eingebettete Datei (für Schnappschüsse)."""
         meta, logo = self.kopf.get()
         meta["band_legende"] = self.baender.legende.get()
-        return {"meta": meta, "logo": logo, "araeometer": self.araeometer.get(),
-                "baender": self.baender.get(), "kurven": [c.get() for c in self.curves]}
+        p = {"meta": meta, "logo": logo, "araeometer": self.araeometer.get(),
+             "baender": self.baender.get(), "kurven": [c.get() for c in self.curves]}
+        if self.quellen:
+            p["quellen"] = [{**q, "daten": self._quelldaten[q["sha256"]]}
+                            if daten and q.get("sha256") in self._quelldaten else dict(q) for q in self.quellen]
+        return p
 
     def apply(self, p: dict):
         self._loading = True
         try:
+            self.quellen = []
+            for q in p.get("quellen") or []:
+                if q.get("daten") and q.get("sha256"):
+                    self._quelldaten[q["sha256"]] = q["daten"]
+                self.quellen.append({k: v for k, v in q.items() if k != "daten"})
             m = p.get("meta", {})
             self.kopf.set(m, p.get("logo"))
             self.araeometer.set(p.get("araeometer", {}))
@@ -236,6 +257,7 @@ class App(tk.Tk):
     def add_curve(self, data: dict | None = None, select=True):
         ct = CurveTab(self.nb, len(self.curves), self.schedule)
         ct.request_fit = lambda: self.open_fit(ct)
+        ct.app = self
         self.nb.add(ct, text="")
         self.curves.append(ct)
         if data:
@@ -368,7 +390,7 @@ class App(tk.Tk):
             self._hist_job = None
         if self._loading:
             return
-        snap = schnappschuss(self.collect())
+        snap = schnappschuss(self.collect(daten=False))
         self.verlauf.merken(snap)
         self._zustand(snap)
         self._knoepfe()
@@ -393,7 +415,7 @@ class App(tk.Tk):
 
     def _ausgangszustand(self, gespeichert: bool = True):
         """Nach Öffnen/Neu: Verlauf leeren; gespeichert=False: Stand gilt als ungespeichert."""
-        snap = schnappschuss(self.collect())
+        snap = schnappschuss(self.collect(daten=False))
         self.verlauf.neu(snap)
         self._basis = snap if gespeichert else None
         self._geaendert = not gespeichert
@@ -424,7 +446,7 @@ class App(tk.Tk):
         tabs = self.nb.tabs()
         idx = tabs.index(sel) if sel in tabs else 0
         self.apply(aus_schnappschuss(snap))
-        neu = schnappschuss(self.collect())
+        neu = schnappschuss(self.collect(daten=False))
         self.verlauf.ersetzen(neu)
         self._zustand(neu)
         self._knoepfe()
@@ -457,7 +479,7 @@ class App(tk.Tk):
         if not self.geaendert():
             return
         try:
-            self._sicherung.schreiben(aus_schnappschuss(self.verlauf.aktuell), self.path, self.verlauf.aktuell)
+            self._sicherung.schreiben(self.collect(), self.path, self.verlauf.aktuell)
         except OSError:
             pass                                        # nächster Versuch beim nächsten Durchlauf
 
@@ -587,7 +609,7 @@ class App(tk.Tk):
             messagebox.showerror(T("ui.lock.save_title"), T("ui.unsaved.save_failed", datei=str(self.path),
                                                             fehler=e.strerror or e))
             return False
-        snap = schnappschuss(project)
+        snap = schnappschuss(self.collect(daten=False))
         self.verlauf.merken(snap)
         self._knoepfe()
         self._basis = snap

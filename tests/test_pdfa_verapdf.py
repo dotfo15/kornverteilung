@@ -100,3 +100,21 @@ def test_ohne_pdfa_nicht_konform(tmp_path, stufe):
     korn.export_pdf(tmp_path / "a.pdf", p)
     ok, fehler = _pruefen(tmp_path / "a.pdf", stufe)
     assert not ok and fehler
+
+
+@pytest.mark.parametrize("stufe", ["3b", "4f"])
+def test_pdfa_mit_quelldokument(tmp_path, stufe):
+    """Ein eingebetteter Scan (KI-Import) als zusätzlicher Anhang bleibt PDF/A-konform."""
+    from korn import quellen
+    scan = tmp_path / "scan.pdf"
+    korn.export_pdf(scan, korn.load_project(ROOT / "beispiel.korn"), einbetten=False)
+    p = korn.load_project(ROOT / "beispiel.korn")
+    q = quellen.neue_quelle(scan, modell="Test-KI", client="pytest")
+    p["quellen"] = [q]
+    p["kurven"][0]["import"] = {"quelle": q["id"], "modell": "Test-KI", "datum": q["datum"], "probleme": [],
+                                "geprueft": None}
+    p["meta"]["pdfa"] = stufe
+    f = tmp_path / "mit-scan.pdf"
+    korn.export_pdf(f, p)
+    ok, fehler = _pruefen(f, stufe)
+    assert ok, f"veraPDF meldet Verstöße gegen PDF/A-{stufe}:\n" + "\n".join(fehler)

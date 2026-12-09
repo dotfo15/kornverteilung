@@ -62,7 +62,8 @@ class BandFrame(Section):
         self._show_color()
 
     def get(self):
-        return {**{k: v.get() for k, v in self.v.items()}, "punkte": self.table.get()}
+        # weitere Angaben (z. B. „import“ aus einem Datenblatt) unverändert weitergeben
+        return {**getattr(self, "extra", {}), **{k: v.get() for k, v in self.v.items()}, "punkte": self.table.get()}
 
     def _apply_saved(self, data):
         aktiv = self.v["aktiv"].get()
@@ -70,6 +71,7 @@ class BandFrame(Section):
         self.v["aktiv"].set(aktiv)
 
     def set(self, b):
+        self.extra = {k: v for k, v in b.items() if k not in self.v and k != "punkte"}
         for k, v in self.v.items():
             default = True if k in ("aktiv", "pruefen", "fuellung") else ""
             val = b.get(k, default)

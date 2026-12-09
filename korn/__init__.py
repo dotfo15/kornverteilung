@@ -26,6 +26,9 @@ Module:
     blatt/          Formblatt (layout, kopf, diagramm, tabelle)
     protokoll       Berechnungsprotokoll
     export          PDF / PNG
+    pruefung        Plausibilität importierter Werte (Summen, Lücken, Ablesungen, Bänder)
+    quellen         Quelldokumente von KI-Importen (eingebettet, als PDF-Anhang), Herkunft und Prüfstatus
+    sperre          Sperrdatei eines geöffneten Projekts
 """
 from .version import __version__
 from .baender import BAND_FARBEN, BAND_LEGENDE, BAND_LEGENDE_TEXT, band_check, band_points, band_style

@@ -3,6 +3,13 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
+## Unveröffentlicht
+
+- KI-Steuerung über MCP: Claude Desktop, Claude Code und GitHub Copilot (VS Code) bedienen das laufende Programm – Projekte lesen und bearbeiten, öffnen, speichern, exportieren, Einstellungen pflegen. Jede Änderung ist ein Rückgängig-Schritt und steht in der Statuszeile. Einrichtung siehe README („KI-Steuerung“); dafür liegt `Kornverteilung-MCP.exe` neben dem Programm.
+- Import aus Scans und PDFs: Die KI liest Siebbögen, Datenblätter und Prüfberichte und legt Kurven, Sedimentationsablesungen oder Körnungsbänder an. Das Programm prüft die Werte (z. B. notierte Summe gegen die Einzelwerte) und meldet Auffälligkeiten.
+- Importierte Kurven sind auf dem Formblatt rot markiert, bis im Reiter der Kurve „Geprüft“ geklickt wird. Das Protokoll nennt Herkunft, Prüfstatus und Auffälligkeiten.
+- Der Scan wird im Projekt gespeichert und an exportierte PDFs angehängt („gelesen von … aus … am …“); „Quelle öffnen“ zeigt ihn. Solche Projektdateien lassen sich mit Version 0.4.x nicht öffnen.
+
 ## 0.4.2
 
 - Update mit Fortschrittsfenster: Nach „Jetzt aktualisieren“ zeigt ein Fenster den Download mit Balken, MB und Prozent und lässt sich abbrechen. Danach meldet es, dass sich die App für die Installation schließt und neu startet. Bisher stand der Fortschritt nur klein in der Statuszeile.
