@@ -6,6 +6,7 @@
 Die Version steht in korn/version.py (und muss in pyproject.toml gleich sein).
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -40,7 +41,10 @@ def main() -> None:
                     "--distpath", str(ROOT / "dist"), "--workpath", str(ROOT / "build"),
                     str(HERE / "kornverteilung.spec")], cwd=ROOT, check=True)
     print("== Inno Setup")
-    subprocess.run([str(iscc), f"/DAppVersion={version}", "/Q", str(HERE / "kornverteilung.iss")],
+    # Windows-Dateiversion nur aus Zahlen (Vorabversion 0.5.0b1 -> 0.5.0)
+    file_version = re.match(r"\d+(?:\.\d+)*", version).group(0)
+    subprocess.run([str(iscc), f"/DAppVersion={version}", f"/DAppFileVersion={file_version}", "/Q",
+                    str(HERE / "kornverteilung.iss")],
                    cwd=HERE, check=True)
     print(f"\n-> {ROOT / 'dist' / f'Kornverteilung-Setup-{version}.exe'}")
 

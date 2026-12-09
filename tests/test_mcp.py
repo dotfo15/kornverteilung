@@ -37,6 +37,8 @@ def test_stdio_werkzeuge_und_ressourcen():
     anyio.run(lauf)
 
 
+@pytest.mark.skipif(sys.platform != "win32" and not os.environ.get("DISPLAY"),
+                    reason="ohne Anzeige startet kein Fenster")
 def test_mcp_steuert_fenster(tmp_path):
     from gui import steuerung
     from korn_mcp.server import mcp

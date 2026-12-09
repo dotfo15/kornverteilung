@@ -614,6 +614,24 @@ TEXTE: dict[str, str] = {
         "Scans and PDF",
     "ui.ai_import.all_files":
         "All files",
+    # --- ui.update (pre-release)
+    "ui.update.pre_release":
+        "Pre-release",
+    "ui.update.pre_release_available":
+        "Pre-release available",
+    "ui.update.pre_release_version_is_available_installed":
+        "Pre-release {version} is available (installed: {installiert}).",
+    "ui.update.pre_release_warning":
+        "A pre-release is meant for testing and may contain errors. Projects saved with it may not open in older versions. Pre-releases are only offered by “Check for updates…”, never at startup.",
+    "ui.update.really_install_pre_release":
+        "Really install pre-release {version}?\n\nIt replaces the installed version {installiert}. To go back to a stable version, run its setup from the release page.",
+    # --- ui.update (choice)
+    "ui.update.choose_version_installed":
+        "Which version should be installed? (installed: {installiert})",
+    "ui.update.choice_stable":
+        "Version {version} (stable)",
+    "ui.update.choice_pre_release":
+        "Pre-release {version} (for testing)",
     # --- ui.window
     "ui.window.test_sheet": "Test sheet",
     "ui.window.calculation_report": "Calculation report",

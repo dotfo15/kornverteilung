@@ -133,3 +133,119 @@ def test_download_meldet_fortschritt(monkeypatch):
     path = update.download_setup(rel, lambda d, t: stand.append((d, t)))
     assert stand[-1][0] == len(data) and all(b > a for (a, _), (b, _) in zip(stand, stand[1:]))
     path.unlink()
+
+
+# ------------------------------------------------------------ Vorabversionen
+@pytest.mark.parametrize("remote, local, neuer", [
+    ("0.5.0b1", "0.4.2", True), ("0.5.0", "0.5.0b1", True), ("0.5.0b1", "0.5.0", False),
+    ("0.5.0b2", "0.5.0b1", True), ("0.5.0rc1", "0.5.0b3", True), ("0.5.0a1", "0.5.0b1", False),
+    ("v0.5.0-b1", "0.5.0b1", False), ("0.5.1a1", "0.5.0", True),
+])
+def test_is_newer_vorab(remote, local, neuer):
+    assert update.is_newer(remote, local) is neuer
+
+
+def test_version_text_und_vorab():
+    assert update.version_text("v0.5.0-b1") == "0.5.0b1" and update.version_text("v0.4.2") == "0.4.2"
+    assert update.is_vorab("0.5.0rc2") and not update.is_vorab("0.5.0")
+    assert update.parse_version("0.5.0b1") == (0, 5, 0)
+
+
+def _releases(monkeypatch, *eintraege):
+    import json
+    body = [{"tag_name": t, "prerelease": vorab, "draft": entwurf, "assets": []}
+            for t, vorab, entwurf in eintraege]
+    urls = []
+
+    def get(url, accept=""):
+        urls.append(url)
+        return json.dumps(body).encode()
+    monkeypatch.setattr(update, "_get", get)
+    return urls
+
+
+def test_manuell_nur_vorab_wenn_kein_neueres_stabiles(monkeypatch):
+    urls = _releases(monkeypatch, ("v0.5.0b2", True, False), ("v0.5.0b1", True, False), ("v0.4.2", False, False),
+                     ("v0.6.0b1", True, True))                       # Entwurf zählt nicht
+    rels = update.updates_fuer_manuelle_pruefung("0.4.2")
+    assert [r["version"] for r in rels] == ["0.5.0b2"] and rels[0]["vorab"] and urls == [update.RELEASES_URL]
+
+
+def test_manuell_stabil_und_vorab_zur_auswahl(monkeypatch):
+    _releases(monkeypatch, ("v0.6.0b1", True, False), ("v0.5.0", False, False), ("v0.4.2", False, False))
+    rels = update.updates_fuer_manuelle_pruefung("0.4.2")
+    assert [(r["version"], r["vorab"]) for r in rels] == [("0.5.0", False), ("0.6.0b1", True)]
+
+
+def test_manuell_alte_vorab_nicht_angeboten(monkeypatch):
+    _releases(monkeypatch, ("v0.5.0b1", True, False), ("v0.5.0", False, False))
+    assert update.updates_fuer_manuelle_pruefung("0.5.0") == []
+    assert [r["version"] for r in update.updates_fuer_manuelle_pruefung("0.5.0b1")] == ["0.5.0"]
+
+
+def test_vorab_ohne_github_markierung_am_namen_erkannt(monkeypatch):
+    _releases(monkeypatch, ("v0.5.0rc1", False, False), ("v0.4.2", False, False))
+    rels = update.updates_fuer_manuelle_pruefung("0.4.2")
+    assert [r["version"] for r in rels] == ["0.5.0rc1"] and rels[0]["vorab"]
+
+
+class _App:
+    def __init__(self):
+        self.dialoge = []
+
+    def after(self, ms, fn):
+        fn()
+
+    def geaendert(self):
+        return False
+
+
+def test_start_pruefung_zeigt_keine_vorab(monkeypatch):
+    app = _App()
+    monkeypatch.setattr(update, "UpdateDialog", lambda a, rels, u: app.dialoge.append(rels))
+    u = update.Updater(app)
+    vorab, stabil = {"version": "9.0.0b1", "vorab": True}, {"version": "8.0.0", "vorab": False}
+    u._checked({"rels": [vorab]}, manual=False)
+    assert app.dialoge == []
+    u._checked({"rels": [stabil, vorab]}, manual=True)
+    assert app.dialoge == [[stabil, vorab]]
+
+
+def test_vorab_installieren_braucht_bestaetigung(monkeypatch):
+    fragen = []
+    monkeypatch.setattr(update.messagebox, "askyesno", lambda *a, **k: fragen.append(a) or False)
+    monkeypatch.setattr(update, "can_self_update", lambda: (_ for _ in ()).throw(AssertionError("weiter ohne Ja")))
+    update.Updater(_App()).install({"version": "9.0.0b1", "vorab": True})
+    assert len(fragen) == 1 and "9.0.0b1" in fragen[0][1]
+
+
+def test_dialog_wahl_zwischen_stabil_und_vorab(monkeypatch):
+    import tkinter as tk
+    from gui import fenster, sprache
+    monkeypatch.setattr(update.Updater, "check_on_startup", lambda self: None)
+    sprache.init("de")
+    try:
+        app = fenster.App(None)
+    except tk.TclError as e:
+        pytest.skip(f"keine Anzeige: {e}")
+    installiert = []
+    try:
+        stabil = {"version": "8.0.0", "vorab": False, "notes": "stabil", "page": "", "setup_url": "u", "sha_url": "s"}
+        vorab = {"version": "9.0.0b1", "vorab": True, "notes": "vorab", "page": "", "setup_url": None, "sha_url": None}
+        d = update.UpdateDialog(app, [stabil, vorab], type("U", (), {"install": lambda self, r: installiert.append(r)})())
+        app.update()
+        notizen = lambda: d.notizen.get("1.0", "end").strip()  # noqa: E731
+        assert d.rel is stabil and notizen() == "stabil" and not d.warnung.winfo_ismapped()
+        assert d.b_ueberspringen.winfo_ismapped() and not d.b_jetzt.instate(["disabled"])
+        d.wahl.set(1)
+        d._zeigen()
+        app.update()
+        assert notizen() == "vorab" and d.warnung.winfo_ismapped() and not d.b_ueberspringen.winfo_ismapped()
+        assert d.b_jetzt.instate(["disabled"])                     # Vorabversion ohne Setup-Datei
+        d.wahl.set(0)
+        d._zeigen()
+        d._installieren()
+        assert installiert == [stabil]
+    finally:
+        app.destroy()
+        app.freigeben()

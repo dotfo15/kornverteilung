@@ -4,6 +4,9 @@
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
+#ifndef AppFileVersion
+  #define AppFileVersion AppVersion
+#endif
 #define AppName "Kornverteilung"
 #define AppExe "Kornverteilung.exe"
 #define ProgId "Kornverteilung.Projekt"
@@ -13,7 +16,7 @@ AppId={{6C1B7E52-3F0A-4B8E-9D5C-2A7F41E0C9B3}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#AppFileVersion}
 VersionInfoProductName={#AppName}
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}

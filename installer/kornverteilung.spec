@@ -10,7 +10,10 @@ ROOT = Path(SPECPATH).parent
 VERSION = {}
 exec((ROOT / "korn" / "version.py").read_text(encoding="utf-8"), VERSION)
 VERSION = VERSION["__version__"]
-_v = tuple(int(x) for x in VERSION.split(".")) + (0,) * (4 - len(VERSION.split(".")))
+# Dateiversion nur aus Zahlen: 0.5.0b1 (Vorabversion) -> 0.5.0.0
+import re as _re
+_zahlen = _re.match(r"\d+(?:\.\d+)*", VERSION).group(0).split(".")
+_v = tuple(int(x) for x in _zahlen) + (0,) * (4 - len(_zahlen))
 VERSION_INFO = VSVersionInfo(
     ffi=FixedFileInfo(filevers=_v, prodvers=_v),
     kids=[StringFileInfo([StringTable("040704B0", [

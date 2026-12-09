@@ -9,6 +9,7 @@ und in der App beim Update angezeigt.
 - Import aus Scans und PDFs: Die KI liest Siebbögen, Datenblätter und Prüfberichte und legt Kurven, Sedimentationsablesungen oder Körnungsbänder an. Das Programm prüft die Werte (z. B. notierte Summe gegen die Einzelwerte) und meldet Auffälligkeiten.
 - Importierte Kurven sind auf dem Formblatt rot markiert, bis im Reiter der Kurve „Geprüft“ geklickt wird. Das Protokoll nennt Herkunft, Prüfstatus und Auffälligkeiten.
 - Der Scan wird im Projekt gespeichert und an exportierte PDFs angehängt („gelesen von … aus … am …“); „Quelle öffnen“ zeigt ihn. Solche Projektdateien lassen sich mit Version 0.4.x nicht öffnen.
+- Vorabversionen: Releases wie `0.5.0b1` bietet die App nur bei „Nach Updates suchen…“ an, mit Warnhinweis und eigener Bestätigung; die Prüfung beim Start sieht sie nicht. Gibt es auch eine neuere stabile Version, wählt man im Update-Fenster zwischen beiden.
 
 ## 0.4.2
 

@@ -39,7 +39,8 @@ from .sprache import T
 
 REPO = "dotfo15/kornverteilung"
 API_PREFIX = "https://api.github.com/"
-LATEST_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
+LATEST_URL = f"https://api.github.com/repos/{REPO}/releases/latest"        # nur stabile Releases
+RELEASES_URL = f"https://api.github.com/repos/{REPO}/releases?per_page=30"  # auch Vorabversionen
 DOWNLOAD_PREFIX = f"https://github.com/{REPO}/releases/download/"          # öffentlich: Browser-Links
 ASSET_API_PREFIX = f"https://api.github.com/repos/{REPO}/releases/assets/"  # mit Token: API-Links
 SETUP_NAME = "Kornverteilung-Setup-{version}.exe"
@@ -113,36 +114,87 @@ def _get(url: str, accept: str = "application/vnd.github+json") -> bytes:
 
 
 # ------------------------------------------------------------ ohne GUI
+# Versionen wie in PEP 440: 0.5.0 stabil, 0.5.0a1 / 0.5.0b1 / 0.5.0rc1 Vorabversionen (älter als 0.5.0)
+_VERSION = re.compile(r"v?(\d+(?:\.\d+)*)(?:[-.]?(a|b|rc)\.?(\d+))?", re.I)
+_STUFE = {"a": 0, "b": 1, "rc": 2}
+STABIL = 9
+
+
+def _match(text: str):
+    return _VERSION.fullmatch((text or "").strip())
+
+
 def parse_version(text: str) -> tuple[int, ...] | None:
-    """'v0.2.0' oder '0.2.0' -> (0, 2, 0); None, wenn es keine Versionsnummer ist."""
-    m = re.fullmatch(r"v?(\d+(?:\.\d+)*)", (text or "").strip())
+    """'v0.2.0' oder '0.2.0' -> (0, 2, 0) (bei '0.5.0b1' die Zahlen ohne Vorabteil); None ohne Versionsnummer."""
+    m = _match(text)
     return tuple(int(x) for x in m.group(1).split(".")) if m else None
 
 
+def version_text(text: str) -> str:
+    """'v0.5.0-b1' -> '0.5.0b1' (so heißen Version und Setup-Datei)."""
+    m = _match(text)
+    if not m:
+        return text
+    return m.group(1) + (f"{m.group(2).lower()}{m.group(3)}" if m.group(2) else "")
+
+
+def is_vorab(text: str) -> bool:
+    m = _match(text)
+    return bool(m and m.group(2))
+
+
+def _schluessel(text: str) -> tuple | None:
+    m = _match(text)
+    if not m:
+        return None
+    zahlen = tuple(int(x) for x in m.group(1).split("."))
+    zahlen += (0,) * (6 - len(zahlen))
+    return zahlen + ((_STUFE[m.group(2).lower()], int(m.group(3))) if m.group(2) else (STABIL, 0))
+
+
 def is_newer(remote: str, local: str = korn.__version__) -> bool:
-    r, l_ = parse_version(remote), parse_version(local)
-    if r is None or l_ is None:
-        return False
-    n = max(len(r), len(l_))
-    return r + (0,) * (n - len(r)) > l_ + (0,) * (n - len(l_))
+    r, l_ = _schluessel(remote), _schluessel(local)
+    return r is not None and l_ is not None and r > l_
 
 
 class NoRelease(Exception):
     """Kein Release gefunden oder kein Zugriff (privates Repository ohne gültigen Token)."""
 
 
-def latest_release() -> dict:
-    """Neuestes Release: version, tag, notes, page, setup_url, sha_url (setup_url/sha_url ggf. None).
-    Wirft NoRelease (401/403/404) oder OSError (kein Netz, Zeitüberschreitung)."""
+def _laden(url: str):
     try:
-        data = json.loads(_get(LATEST_URL))
+        return json.loads(_get(url))
     except urllib.error.HTTPError as e:
         if e.code in (401, 403, 404):
             hint = "" if github_token() else " " + T("ui.update.without_token_only_public_releases_are")
             raise NoRelease(T("ui.update.no_release_found_or_no_access", code=e.code) + hint) from e
         raise
+
+
+def latest_release() -> dict:
+    """Neuestes stabile Release: version, tag, vorab, notes, page, setup_url, sha_url (URLs ggf. None).
+    Wirft NoRelease (401/403/404) oder OSError (kein Netz, Zeitüberschreitung)."""
+    return _release(_laden(LATEST_URL))
+
+
+def updates_fuer_manuelle_pruefung(local: str = korn.__version__) -> list[dict]:
+    """Für „Nach Updates suchen…“: das neueste stabile Release, falls neuer als local, und die neueste
+    Vorabversion, falls neuer als local und als das neueste stabile Release; zur Auswahl im Update-Fenster.
+    Die Prüfung beim Start (latest_release) sieht Vorabversionen nie."""
+    alle = [_release(d) for d in _laden(RELEASES_URL) if not d.get("draft")]
+    alle = [r for r in alle if _schluessel(r["version"]) is not None]
+    neuestes = lambda rs: max(rs, key=lambda r: _schluessel(r["version"]), default=None)  # noqa: E731
+    stabil = neuestes([r for r in alle if not r["vorab"]])
+    vorab = neuestes([r for r in alle if r["vorab"]])
+    out = [stabil] if stabil and is_newer(stabil["version"], local) else []
+    if vorab and is_newer(vorab["version"], local) and (stabil is None or is_newer(vorab["version"], stabil["version"])):
+        out.append(vorab)
+    return out
+
+
+def _release(data: dict) -> dict:
     tag = data.get("tag_name", "")
-    version = ".".join(map(str, parse_version(tag) or ())) or tag
+    version = version_text(tag)
     # mit Token über die API laden (geht auch bei privatem Repository), sonst über die öffentlichen Links;
     # in beiden Fällen nur Dateien aus den Releases des eigenen Repositorys
     use_api = bool(github_token())
@@ -153,7 +205,8 @@ def latest_release() -> dict:
     def own(url):
         return url if isinstance(url, str) and url.startswith(prefix) else None
 
-    return {"version": version, "tag": tag, "notes": data.get("body") or "",
+    return {"version": version, "tag": tag, "vorab": bool(data.get("prerelease")) or is_vorab(version),
+            "notes": data.get("body") or "",
             "page": data.get("html_url") or f"https://github.com/{REPO}/releases/latest",
             "setup_url": own(assets.get(setup)), "sha_url": own(assets.get(setup + ".sha256"))}
 
@@ -257,7 +310,7 @@ class Updater:
 
         def work():
             try:
-                result["rel"] = latest_release()
+                result["rels"] = updates_fuer_manuelle_pruefung() if manual else [latest_release()]
             except Exception as e:  # noqa: BLE001 – Netzfehler dürfen die App nie stören
                 result["err"] = e
 
@@ -281,17 +334,21 @@ class Updater:
                 messagebox.showinfo(T("ui.update.updates"), msg, parent=self.app)
             return
         _store(zuletzt_geprueft=dt.datetime.now().isoformat(timespec="seconds"))
-        rel = result["rel"]
-        if not is_newer(rel["version"]):
+        rels = [r for r in result["rels"] if is_newer(r["version"])]
+        if not manual:                               # Vorabversionen nur bei der Suche von Hand
+            rels = [r for r in rels if not r["vorab"] and _state().get("ueberspringen") != r["version"]]
+        if not rels:
             if manual:
                 messagebox.showinfo(T("ui.update.updates"), T("ui.update.kornverteilung_version_is_up_to_date", version=korn.__version__),
                                     parent=self.app)
             return
-        if not manual and _state().get("ueberspringen") == rel["version"]:
-            return
-        UpdateDialog(self.app, rel, self)
+        UpdateDialog(self.app, rels, self)
 
     def install(self, rel):
+        if rel.get("vorab") and not messagebox.askyesno(
+                T("ui.update.pre_release"), T("ui.update.really_install_pre_release", version=rel["version"],
+                                              installiert=korn.__version__), icon="warning", parent=self.app):
+            return
         if not can_self_update():
             messagebox.showinfo(T("ui.update.updates"), T("ui.update.this_kornverteilung_runs_from_source_code"), parent=self.app)
             webbrowser.open(rel["page"])
@@ -427,36 +484,85 @@ class UpdateFortschritt(tk.Toplevel):
 
 
 class UpdateDialog(tk.Toplevel):
-    def __init__(self, app, rel, updater: Updater):
+    """Update anbieten. rels: ein Release, oder ein stabiles und eine Vorabversion zur Auswahl (stabil vorgewählt)."""
+
+    def __init__(self, app, rels, updater: Updater):
         super().__init__(app)
-        self.title(T("ui.update.update_available"))
+        self.rels = [rels] if isinstance(rels, dict) else list(rels)
+        self.updater = updater
         self.transient(app)
         self.resizable(False, False)
         f = ttk.Frame(self, padding=12)
         f.pack(fill="both", expand=True)
-        ttk.Label(f, text=T("ui.update.kornverteilung_version_is_available_installed_installiert",
-                            version=rel["version"], installiert=korn.__version__),
-                  font=("Segoe UI", 10, "bold")).pack(anchor="w")
-        if rel["notes"].strip():
-            ttk.Label(f, text=T("ui.update.changes")).pack(anchor="w", pady=(8, 2))
-            t = tk.Text(f, width=72, height=12, wrap="word", font=("Segoe UI", 9), relief="solid", borderwidth=1)
-            t.insert("1.0", rel["notes"].strip())
-            t.configure(state="disabled")
-            t.pack(fill="both")
-        auto = tk.BooleanVar(value=auto_check_enabled())
-        ttk.Checkbutton(f, text=T("ui.update.check_for_updates_automatically_at_startup"), variable=auto,
-                        command=lambda: set_auto_check(auto.get())).pack(anchor="w", pady=(8, 0))
+        self.wahl = tk.IntVar(value=0)
+        if len(self.rels) > 1:
+            ttk.Label(f, text=T("ui.update.choose_version_installed", installiert=korn.__version__),
+                      font=("Segoe UI", 10, "bold")).pack(anchor="w")
+            for j, r in enumerate(self.rels):
+                text = T("ui.update.choice_pre_release", version=r["version"]) if r["vorab"] else \
+                    T("ui.update.choice_stable", version=r["version"])
+                ttk.Radiobutton(f, text=text, variable=self.wahl, value=j,
+                                command=self._zeigen).pack(anchor="w", pady=(4 if j == 0 else 0, 0))
+        else:
+            self.kopf = ttk.Label(f, font=("Segoe UI", 10, "bold"))
+            self.kopf.pack(anchor="w")
+        self.warnung = ttk.Label(f, text=T("ui.update.pre_release_warning"), style="Warn.TLabel", wraplength=520,
+                                 justify="left")
+        self.notizen_titel = ttk.Label(f, text=T("ui.update.changes"))
+        self.notizen = tk.Text(f, width=72, height=12, wrap="word", font=("Segoe UI", 9), relief="solid",
+                               borderwidth=1)
+        self.auto = tk.BooleanVar(value=auto_check_enabled())
+        self.auto_box = ttk.Checkbutton(f, text=T("ui.update.check_for_updates_automatically_at_startup"),
+                                        variable=self.auto, command=lambda: set_auto_check(self.auto.get()))
+        self.auto_box.pack(anchor="w", pady=(8, 0))
         bb = ttk.Frame(f)
         bb.pack(fill="x", pady=(10, 0))
-        can_auto = bool(rel.get("setup_url") and rel.get("sha_url"))
-        b_now = ttk.Button(bb, text=T("ui.update.update_now"), command=lambda: (self.destroy(), updater.install(rel)))
-        b_now.pack(side="left")
-        if not can_auto:
-            b_now.state(["disabled"])
-        ttk.Button(bb, text=T("ui.update.open_release_page"), command=lambda: webbrowser.open(rel["page"])).pack(
-            side="left", padx=6)
-        ttk.Button(bb, text=T("ui.update.skip_this_version"),
-                   command=lambda: (_store(ueberspringen=rel["version"]), self.destroy())).pack(side="right")
-        ttk.Button(bb, text=T("ui.update.later"), command=self.destroy).pack(side="right", padx=6)
+        self.b_jetzt = ttk.Button(bb, text=T("ui.update.update_now"), command=self._installieren)
+        self.b_jetzt.pack(side="left")
+        ttk.Button(bb, text=T("ui.update.open_release_page"),
+                   command=lambda: webbrowser.open(self.rel["page"])).pack(side="left", padx=6)
+        self.b_ueberspringen = ttk.Button(bb, text=T("ui.update.skip_this_version"),
+                                          command=lambda: (_store(ueberspringen=self.rel["version"]), self.destroy()))
+        self.b_spaeter = ttk.Button(bb, text=T("ui.update.later"), command=self.destroy)
+        self.b_spaeter.pack(side="right", padx=6)
+        self._zeigen()
         self.bind("<Escape>", lambda e: self.destroy())
         self.grab_set()
+
+    @property
+    def rel(self) -> dict:
+        return self.rels[self.wahl.get()]
+
+    def _zeigen(self):
+        """Titel, Warnung, Änderungen und Knöpfe zur gewählten Version."""
+        rel = self.rel
+        vorab = bool(rel.get("vorab"))
+        self.title(T("ui.update.pre_release_available") if vorab and len(self.rels) == 1
+                   else T("ui.update.update_available"))
+        if len(self.rels) == 1:
+            self.kopf.configure(text=T("ui.update.pre_release_version_is_available_installed", version=rel["version"],
+                                       installiert=korn.__version__) if vorab else
+                                T("ui.update.kornverteilung_version_is_available_installed_installiert",
+                                  version=rel["version"], installiert=korn.__version__))
+        for w in (self.warnung, self.notizen_titel, self.notizen):
+            w.pack_forget()
+        if vorab:
+            self.warnung.pack(anchor="w", pady=(6, 0), before=self.auto_box)
+        if rel["notes"].strip():
+            self.notizen_titel.pack(anchor="w", pady=(8, 2), before=self.auto_box)
+            self.notizen.configure(state="normal")
+            self.notizen.delete("1.0", "end")
+            self.notizen.insert("1.0", rel["notes"].strip())
+            self.notizen.configure(state="disabled")
+            self.notizen.pack(fill="both", before=self.auto_box)
+        self.b_jetzt.state(["!disabled" if rel.get("setup_url") and rel.get("sha_url") else "disabled"])
+        # Überspringen nur für stabile Versionen (Vorabversionen kommen ohnehin nur bei der Suche von Hand)
+        if vorab:
+            self.b_ueberspringen.pack_forget()
+        else:
+            self.b_ueberspringen.pack(side="right", before=self.b_spaeter)
+
+    def _installieren(self):
+        rel = self.rel
+        self.destroy()
+        self.updater.install(rel)

@@ -619,6 +619,24 @@ TEXTE: dict[str, str] = {
         "Scans und PDF",
     "ui.ai_import.all_files":
         "Alle Dateien",
+    # --- ui.update (pre-release)
+    "ui.update.pre_release":
+        "Vorabversion",
+    "ui.update.pre_release_available":
+        "Vorabversion verfügbar",
+    "ui.update.pre_release_version_is_available_installed":
+        "Vorabversion {version} ist verfügbar (installiert: {installiert}).",
+    "ui.update.pre_release_warning":
+        "Eine Vorabversion ist zum Testen gedacht und kann Fehler enthalten. Projekte, die damit gespeichert werden, lassen sich mit älteren Versionen eventuell nicht mehr öffnen. Vorabversionen werden nur bei „Nach Updates suchen…“ angeboten, nie beim Start.",
+    "ui.update.really_install_pre_release":
+        "Vorabversion {version} wirklich installieren?\n\nSie ersetzt die installierte Version {installiert}. Zurück zu einer stabilen Version geht über deren Setup von der Release-Seite.",
+    # --- ui.update (choice)
+    "ui.update.choose_version_installed":
+        "Welche Version soll installiert werden? (installiert: {installiert})",
+    "ui.update.choice_stable":
+        "Version {version} (stabil)",
+    "ui.update.choice_pre_release":
+        "Vorabversion {version} (zum Testen)",
     # --- ui.window
     "ui.window.test_sheet": "Formblatt",
     "ui.window.calculation_report": "Berechnungsprotokoll",

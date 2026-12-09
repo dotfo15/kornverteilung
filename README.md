@@ -166,12 +166,20 @@ Repository: <https://github.com/dotfo15/kornverteilung> (privat). Releases baut 
 
 Der Tag muss genau `v` + Version sein, sonst bricht der Bau ab.
 
+### Vorabversion (zum Testen)
+
+Gleicher Ablauf mit einer Version nach PEP 440 mit `a`, `b` oder `rc`, z. B. `0.5.0b1` (in `korn/version.py`, `pyproject.toml` und als Abschnitt `## 0.5.0b1` im CHANGELOG), Tag `v0.5.0b1`. Der Workflow markiert das Release auf GitHub als *Pre-release*. Die App bietet es nur bei **Nach Updates suchen…** an (neben einer neueren stabilen Version zur Auswahl), nie beim Start, und fragt vor der Installation noch einmal nach. Die Windows-Dateiversion der exe und des Setups ist der Zahlenteil (`0.5.0`).
+
+Reihenfolge: `0.5.0a1` < `0.5.0b1` < `0.5.0rc1` < `0.5.0`. Wer eine Vorabversion installiert hat, bekommt die fertige `0.5.0` wieder automatisch angeboten.
+
 ## Updates in der App
 
 Die App fragt beim Start (höchstens einmal am Tag) und über **Nach Updates suchen…** das neueste Release ab (`gui/update.py`). Ist es neuer, zeigt sie die Änderungen und bietet an:
 
 - **Jetzt aktualisieren:** lädt das Setup, prüft die SHA-256-Prüfsumme, installiert still über die vorhandene Version und startet die App neu (nur in der installierten App). Ein Fortschrittsfenster zeigt den Download (Balken, MB und Prozent) und lässt sich bis zum Ende des Downloads abbrechen; danach meldet es, dass sich die App für die Installation schließt. Währenddessen ist das Hauptfenster gesperrt, damit keine Eingaben verloren gehen.
 - **Release-Seite öffnen**, **Später**, **Diese Version überspringen**.
+
+Vorabversionen (Releases mit *Pre-release*-Markierung oder `a`/`b`/`rc` in der Version) sieht die Prüfung beim Start nicht; sie nutzt `releases/latest`, das GitHub nur mit stabilen Releases füllt. **Nach Updates suchen…** liest die Release-Liste und bietet das neueste stabile Release und die neueste Vorabversion an, soweit sie neuer als die installierte Version sind (die Vorabversion nur, wenn sie auch neuer als das stabile Release ist). Gibt es beides, wählt man im Update-Fenster zwischen „Version … (stabil)“ (vorgewählt) und „Vorabversion … (zum Testen)“; Änderungen und Knöpfe folgen der Wahl. Eine Vorabversion zeigt einen Warnhinweis und verlangt vor der Installation eine zusätzliche Bestätigung; „Diese Version überspringen“ gibt es für sie nicht.
 
 „Beim Start automatisch nach Updates suchen“ lässt sich im Update-Fenster abschalten. Ohne Netz passiert nichts.
 

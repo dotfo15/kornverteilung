@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -158,6 +159,8 @@ def test_unbekannter_befehl(app):
         befehl(app, "rm_rf")
 
 
+@pytest.mark.skipif(sys.platform != "win32" and not os.environ.get("DISPLAY"),
+                    reason="ohne Anzeige startet kein Fenster")
 def test_kanal_mit_fenster_im_unterprozess(tmp_path):
     """Ein echtes Fenster in einem eigenen Prozess über die benannte Pipe bzw. den Unix-Socket bedienen."""
     from gui import steuerung
