@@ -22,7 +22,7 @@ def fenster() -> list[dict]:
     out = []
     for pid in steuerung.fenster_pids():
         try:
-            out.append(steuerung.senden(pid, "info", timeout=10))
+            out.append(steuerung.senden(pid, "info", timeout=30))
         except (OSError, TimeoutError, RuntimeError, EOFError):
             continue
     return out
@@ -73,6 +73,13 @@ def _passt(info: dict, wahl: str) -> bool:
 
 def waehlen(window: str | int | None, starten_wenn_keins: bool = True) -> int:
     """pid des gemeinten Fensters: pid, Projektpfad oder Dateiname; ohne Angabe das einzige Fenster."""
+    # pid oder einziges Fenster: direkt über die offene Pipe, ohne jedes Fenster erst nach info zu fragen
+    # (ein beschäftigtes Fenster, z. B. beim Neuzeichnen, darf die Auswahl nicht verfehlen)
+    pids = steuerung.fenster_pids()
+    if window not in (None, "") and str(window).strip().isdigit() and int(str(window).strip()) in pids:
+        return int(str(window).strip())
+    if window in (None, "") and len(pids) == 1:
+        return pids[0]
     alle = fenster()
     if window not in (None, ""):
         treffer = [f for f in alle if _passt(f, str(window))]
