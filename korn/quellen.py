@@ -144,3 +144,40 @@ def import_zeilen(project: dict, kurve: dict) -> list[str]:
     out = [tr("source.report_ai_import", notiz=notiz(quelle_von(project, imp), imp), status=pruef_status(imp))]
     out += [tr("source.report_flagged", text=t) for t in probleme(imp)]
     return out
+
+
+# ------------------------------------------------------------ Quellen im Projekt: wiederverwenden, aufräumen
+def anlegen(liste: list, path=None, beschreibung: str = "", modell: str = "", client: str = "",
+            vorlage: dict | None = None) -> dict:
+    """Quelle in liste eintragen und zurückgeben. Dieselbe Datei (SHA-256) wird nicht ein zweites Mal eingebettet,
+    sondern die vorhandene Quelle zurückgegeben. vorlage: bisherige Quelle ohne Datei (nur beschrieben), deren
+    Beschreibung und Leser die neue Quelle übernimmt."""
+    q = neue_quelle(path, beschreibung=beschreibung or (vorlage or {}).get("beschreibung", ""),
+                    modell=modell or ((vorlage or {}).get("gelesen_von") or {}).get("modell", ""),
+                    client=client or ((vorlage or {}).get("gelesen_von") or {}).get("client", ""))
+    if q.get("sha256"):
+        gleich = next((x for x in liste if x.get("sha256") == q["sha256"]), None)
+        if gleich is not None:
+            return gleich
+    liste.append(q)
+    return q
+
+
+def benutzte_ids(project: dict) -> set[str]:
+    """Quellen, auf die eine Kurve oder ein Körnungsband (Schlüssel „import“) verweist."""
+    out = set()
+    for x in (project.get("kurven") or []) + (project.get("baender") or []):
+        qid = (x.get("import") or {}).get("quelle")
+        if qid:
+            out.add(qid)
+    return out
+
+
+def aufraeumen(project: dict) -> dict:
+    """Quellen ohne Verweis entfernen (nach Überschreiben, Löschen, Ersetzen); ändert project und gibt es zurück."""
+    if "quellen" in project:
+        ids = benutzte_ids(project)
+        project["quellen"] = [q for q in project["quellen"] if q.get("id") in ids]
+        if not project["quellen"]:
+            del project["quellen"]
+    return project

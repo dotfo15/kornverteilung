@@ -68,3 +68,12 @@ def test_band():
 def test_als_dict():
     d = pruefung.Problem("check.sieve_twice", {"d": 0.5}).als_dict()
     assert d["slug"] == "check.sieve_twice" and d["werte"] == {"d": 0.5} and "0" in d["text"]
+
+
+def test_durchgang_groebstes_sieb_unter_100():
+    """S1 aus dem Testbericht: K103 endet bei 86,4 % am 1,25-mm-Sieb."""
+    from korn.pruefung import pruefe_siebung
+    s = {"eingabe": "durchgang", "siebe": [["1,25", "86,4"], ["0,5", "40"], ["0,063", "1"]]}
+    assert [x.slug for x in pruefe_siebung(s)] == ["check.coarsest_below_100"]
+    s["siebe"].insert(0, ["2", "100"])
+    assert pruefe_siebung(s) == []

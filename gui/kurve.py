@@ -1,19 +1,14 @@
 """Reiter einer Kurve: Angaben, Siebung und Sedimentation oder Mischung, Darstellung."""
 from __future__ import annotations
 
-import getpass
-import os
-import sys
-import tempfile
 import tkinter as tk
 import uuid
-from pathlib import Path
-from tkinter import colorchooser, filedialog, messagebox, ttk
+from tkinter import colorchooser, ttk
 
 import korn
-from korn import quellen
 
 from . import sprache
+from .ki_import import KiImport
 from .sprache import T
 from .stil import Choice, Section, hint, label, unicode_sub
 from .widgets import LibraryBar, Scrollable, Table, field
@@ -32,7 +27,6 @@ class CurveTab(ttk.Frame):
         super().__init__(master)
         self.on_change = on_change
         self.cid = uuid.uuid4().hex[:8]        # feste Kennung, auf die Mischkurven verweisen
-        self.import_info: dict | None = None   # KI-Import: Quelle, Modell, Probleme, geprüft (korn/quellen.py)
         self.mix_vars: dict[str, tk.StringVar] = {}
         self._mix_sources = None
         self.request_fit = None                # vom Hauptfenster gesetzt: öffnet den Anpassungsdialog
@@ -72,9 +66,8 @@ class CurveTab(ttk.Frame):
         field(top, 3, T("ui.curve.method_override"), sv("arbeitsweise"), 30, note=T("ui.curve.empty_automatic"))
 
         # ---------------------------------------------------------------- KI-Import (nur bei importierten Kurven)
-        self.fr_ki = ttk.LabelFrame(f, text=T("ui.ai_import.title"), padding=8)
-        # Texte umbrechen auf die Breite des Rahmens (feste Breiten würden abgeschnitten)
-        self.fr_ki.bind("<Configure>", lambda e: self._ki_umbruch(e.width))
+        self.ki = KiImport(f, on_change, lambda: self.app,
+                           lambda: self.ki.pack(fill="x", padx=8, pady=4, after=self._top))
 
         # ---------------------------------------------------------------- Bodenklassifikation
         sec = Section(f, T("ui.curve.soil_classification"), "kurve.klassifikation")
@@ -276,13 +269,12 @@ class CurveTab(ttk.Frame):
             "sedimentation": {"aktiv": g("sed_aktiv"), "m_d": g("m_d"), "rho_s": g("rho_s"),
                               "volumen": g("volumen"), "bezug_mm": g("bezug_mm"), "r0": g("r0"),
                               "ablesungen": self.abl.get()},
-            **({"import": self.import_info} if self.import_info else {}),
+            **({"import": self.ki.info} if self.ki.info else {}),
         }
 
     def set(self, k):
         s, d = k.get("siebung", {}), k.get("sedimentation", {})
         self.cid = str(k.get("id") or uuid.uuid4().hex[:8])
-        self.import_info = k.get("import") or None
         self._mix_sources = None
         for v in self.mix_vars.values():
             v.set("")
@@ -309,91 +301,4 @@ class CurveTab(ttk.Frame):
             self.v[key].set(val if isinstance(val, bool) else str(val))
         self.siebe.set(s.get("siebe") or [[zahl(x), ""] for x in korn.STANDARD_SIEBE])
         self.abl.set(d.get("ablesungen") or [[zahl(x), "", ""] for x in korn.STANDARD_ZEITEN])
-        self._show_import()
-
-    # KI-Import: Herkunft, Auffälligkeiten, „Geprüft“, Quelle öffnen oder anhängen
-    def _quelle(self) -> dict | None:
-        if not self.import_info or self.app is None:
-            return None
-        return quellen.quelle_von({"quellen": self.app.quellen}, self.import_info)
-
-    def _show_import(self):
-        for w in self.fr_ki.winfo_children():
-            w.destroy()
-        imp = self.import_info
-        if not imp:
-            self.fr_ki.pack_forget()
-            return
-        self.fr_ki.pack(fill="x", padx=8, pady=4, after=self._top)
-        q = self._quelle()
-        ttk.Label(self.fr_ki, text=quellen.notiz(q, imp), justify="left").pack(anchor="w")
-        geprueft = bool(imp.get("geprueft"))
-        ttk.Label(self.fr_ki, text=quellen.pruef_status(imp) if geprueft else T("ui.ai_import.unchecked_compare"),
-                  style="Status.TLabel" if geprueft else "Warn.TLabel", wraplength=640,
-                  justify="left").pack(anchor="w", pady=(4, 0))
-        probleme = quellen.probleme(imp)
-        if probleme:
-            ttk.Label(self.fr_ki, text=T("ui.ai_import.flagged"), style="Head.TLabel").pack(anchor="w", pady=(6, 0))
-            for t in probleme:
-                ttk.Label(self.fr_ki, text="• " + t, justify="left",
-                          style="Warn.TLabel").pack(anchor="w")
-        bf = ttk.Frame(self.fr_ki)
-        bf.pack(anchor="w", pady=(8, 0))
-        if self.fr_ki.winfo_width() > 1:
-            self._ki_umbruch(self.fr_ki.winfo_width())
-        if geprueft:
-            ttk.Button(bf, text=T("ui.ai_import.mark_unchecked"), command=lambda: self._pruefen(False)).pack(side="left")
-        else:
-            ttk.Button(bf, text=T("ui.ai_import.mark_checked"), command=lambda: self._pruefen(True)).pack(side="left")
-        if q and q.get("sha256") and self.app and q["sha256"] in self.app._quelldaten:
-            ttk.Button(bf, text=T("ui.ai_import.open_source"), command=self._quelle_oeffnen).pack(side="left", padx=(6, 0))
-        ttk.Button(bf, text=T("ui.ai_import.attach_source") if not q or not q.get("sha256")
-                   else T("ui.ai_import.replace_source"), command=self._quelle_anhaengen).pack(side="left", padx=(6, 0))
-
-    def _ki_umbruch(self, breite: int):
-        for w in self.fr_ki.winfo_children():
-            if isinstance(w, ttk.Label):
-                w.configure(wraplength=max(200, breite - 24))
-
-    def _pruefen(self, ja: bool):
-        try:
-            von = getpass.getuser()
-        except Exception:  # noqa: BLE001
-            von = ""
-        self.import_info = {**self.import_info, "geprueft": {"von": von, "am": quellen.jetzt()} if ja else None}
-        self._show_import()
-        self.on_change()
-
-    def _quelle_oeffnen(self):
-        q = self._quelle()
-        ordner = Path(tempfile.gettempdir()) / "Kornverteilung-Quellen"
-        ordner.mkdir(exist_ok=True)
-        ziel = ordner / quellen.anhang_name(q)
-        ziel.write_bytes(quellen.daten({**q, "daten": self.app._quelldaten[q["sha256"]]}))
-        try:
-            if sys.platform == "win32":
-                os.startfile(ziel)  # noqa: S606
-            else:
-                import subprocess
-                subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(ziel)])
-        except OSError as e:
-            messagebox.showerror(T("ui.ai_import.title"), str(e), parent=self)
-
-    def _quelle_anhaengen(self):
-        pfad = filedialog.askopenfilename(parent=self, title=T("ui.ai_import.choose_source"),
-                                          filetypes=[(T("ui.ai_import.scans_and_pdf"),
-                                                      "*.pdf *.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp"),
-                                                     (T("ui.ai_import.all_files"), "*.*")])
-        if not pfad:
-            return
-        imp = self.import_info
-        try:
-            q = quellen.neue_quelle(Path(pfad), modell=imp.get("modell", ""), client=imp.get("client", ""))
-        except (OSError, ValueError) as e:
-            messagebox.showerror(T("ui.ai_import.title"), str(e), parent=self)
-            return
-        self.app._quelldaten[q["sha256"]] = q["daten"]
-        self.app.quellen.append({k: v for k, v in q.items() if k != "daten"})
-        self.import_info = {**imp, "quelle": q["id"]}
-        self._show_import()
-        self.on_change()
+        self.ki.setzen(k.get("import"))

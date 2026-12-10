@@ -7,6 +7,8 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
 from matplotlib.textpath import TextPath
 
+WARNROT = "#c00000"   # ungeprüfter KI-Import (Kurvenname, Bandlegende, Fußnote)
+
 rcParams["font.family"] = ["Arial", "Liberation Sans", "DejaVu Sans"]
 rcParams["mathtext.default"] = "regular"
 rcParams["pdf.fonttype"] = 42

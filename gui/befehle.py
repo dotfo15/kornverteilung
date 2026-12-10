@@ -17,7 +17,7 @@ import korn
 from korn import pruefung, quellen
 from korn.daten import ergebnis_daten
 from korn.export import dokument_info
-from korn.sperre import Gesperrt, Sperre
+from korn.sperre import Gesperrt
 
 from . import einstellungen, sprache
 from .kurve import zahl
@@ -137,13 +137,20 @@ def _kurvenreiter(cid):
     return waehlen
 
 
-def _quelle_anlegen(project: dict, pfad, beschreibung, modell, client) -> dict | None:
+def _quelle_anlegen(project: dict, pfad, beschreibung, modell, client, vorlage: dict | None = None) -> dict | None:
+    """Quelle ins Projekt: dieselbe Datei (SHA-256) wird wiederverwendet statt erneut eingebettet. Quellen, auf
+    die danach nichts mehr verweist, entfernt App.collect (quellen.aufraeumen)."""
     if not pfad and not beschreibung:
         return None
-    q = quellen.neue_quelle(Path(pfad) if pfad else None, beschreibung=beschreibung or "", modell=modell or "",
-                            client=client or "")
-    project.setdefault("quellen", []).append(q)
-    return q
+    return quellen.anlegen(project.setdefault("quellen", []), Path(pfad) if pfad else None, beschreibung or "",
+                           modell or "", client or "", vorlage)
+
+
+def _quelle_kurz(q: dict | None) -> dict | None:
+    if not q:
+        return None
+    return {"id": q["id"], "name": q.get("name") or None, "embedded": bool(q.get("sha256")),
+            "description": q.get("beschreibung") or None}
 
 
 def _pruefung_text(probleme) -> list[str]:
@@ -387,8 +394,21 @@ def _import_info(q, modell, client, probleme, alt: dict | None = None) -> dict:
             "geprueft": None}
 
 
+def _ueberschreiben(project, name, overwrite) -> dict | None:
+    """Zu überschreibende Kurve: overwrite=true -> die mit demselben Namen, sonst id, Name oder Nummer."""
+    if overwrite is None or overwrite is False or str(overwrite).strip().lower() in ("", "false", "no"):
+        return None
+    if overwrite is True or str(overwrite).strip().lower() in ("true", "yes"):
+        treffer = [k for k in project.get("kurven") or [] if name and _norm(k.get("name")) == _norm(name)]
+        if len(treffer) != 1:
+            raise Befehlsfehler(T("cmd.curve_not_found_ref", ref=name,
+                                  namen=", ".join(str(k.get("name")) for k in project.get("kurven") or [])))
+        return treffer[0]
+    return _kurve(project, overwrite)
+
+
 def _konflikt(project, name, overwrite):
-    if overwrite:
+    if _ueberschreiben(project, name, overwrite) is not None:
         return None
     treffer = [k for k in project.get("kurven") or [] if name and _norm(k.get("name")) == _norm(name)]
     if not treffer:
@@ -409,7 +429,7 @@ def import_sieve_curve(app, name: str, rows: list, input_mode: str = "masses", t
     k = _konflikt(project, name, overwrite)
     if k:
         return k
-    alt = _kurve(project, overwrite) if overwrite else None
+    alt = _ueberschreiben(project, name, overwrite)
     siebung = {"eingabe": mode, "nass": bool(wet_sieving), "m_gesamt": _wert(total_dry_mass), "schale": _wert(pan),
                "siebe": _zeilen(rows, 2)}
     probleme = pruefung.pruefe_siebung(siebung, written_totals or {})
@@ -486,9 +506,13 @@ def import_hydrometer(app, curve, readings: list, dry_mass=None, particle_densit
 
 
 def import_envelope(app, name: str, points: list, source_path: str | None = None, source_description: str = "",
-                    model: str = "", client: str = "", overwrite: bool = False) -> dict:
+                    model: str = "", client: str = "", overwrite=False) -> dict:
     project = app.collect(daten=False)
-    if not overwrite and any(_norm(b.get("name")) == _norm(name) for b in project.get("baender") or []):
+    ziel = name
+    if isinstance(overwrite, str) and overwrite.strip().lower() not in ("", "true", "yes", "false", "no"):
+        ziel = overwrite                       # Name des zu ersetzenden Bandes
+    ersetzen = overwrite is True or (isinstance(overwrite, str) and overwrite.strip().lower() not in ("", "false", "no"))
+    if not ersetzen and any(_norm(b.get("name")) == _norm(name) for b in project.get("baender") or []):
         return {"conflict": True, "existing_envelope": name,
                 "next_step": "Ask the user; call again with overwrite=true to replace it."}
     pts = _zeilen(points, 3)
@@ -499,27 +523,47 @@ def import_envelope(app, name: str, points: list, source_path: str | None = None
     def fn(p):
         q = _quelle_anlegen(p, source_path, source_description, model, client)
         bs = p.setdefault("baender", [])
-        bs[:] = [b for b in bs if _norm(b.get("name")) != _norm(name)]
+        bs[:] = [b for b in bs if _norm(b.get("name")) not in (_norm(name), _norm(ziel))]
         bs.append({"name": name, "aktiv": True, "pruefen": True, "fuellung": True, "farbe": "", "punkte": pts,
                    "import": _import_info(q, model, client, probleme)})
+        erg["quelle"] = q
+    erg = {}
     _aendern(app, T("ui.ai.envelope_imported_name", name=name), fn, lambda a, p: a.nb.select(a.baender))
-    return {"envelope": name, "problems": _pruefung_text(probleme)}
+    return {"envelope": name, "problems": _pruefung_text(probleme), "source": _quelle_kurz(erg.get("quelle")),
+            "note": "The envelope is marked as an unchecked AI import until the user clicks 'Geprüft' ('Checked') "
+                    "in the envelopes tab."}
 
 
-def attach_source(app, curve, path: str, model: str = "", client: str = "") -> dict:
-    if not Path(path).is_file():
+def attach_source(app, curve=None, path: str = "", model: str = "", client: str = "",
+                  envelope: str | None = None) -> dict:
+    """Quelldatei an eine importierte Kurve (curve) oder ein Körnungsband (envelope) hängen."""
+    if not path or not Path(path).is_file():
         raise Befehlsfehler(T("cmd.file_not_found_path", path=path))
-    cid = {}
+    erg = {}
 
     def fn(p):
-        k = _kurve(p, curve)
-        q = _quelle_anlegen(p, path, "", model, client)
-        imp = k.get("import") or _import_info(None, model, client, [])
-        imp["quelle"] = q["id"]
-        k["import"] = imp
-        cid["id"] = k["id"]
-    _aendern(app, T("ui.ai.source_attached_name", name=str(curve)), fn, lambda a, p: _kurvenreiter(cid["id"])(a, p))
-    return _kurz(_kurve(app.collect(daten=False), cid["id"]))
+        if envelope is not None:
+            ziel = next((b for b in p.get("baender") or [] if _norm(b.get("name")) == _norm(envelope)), None)
+            if ziel is None:
+                raise Befehlsfehler(T("cmd.no_envelope_name", name=envelope))
+        else:
+            ziel = _kurve(p, curve)
+        imp = ziel.get("import") or _import_info(None, model, client, [])
+        alt = quellen.quelle_von(p, imp)
+        q = _quelle_anlegen(p, path, "", model or imp.get("modell", ""), client or imp.get("client", ""),
+                            vorlage=alt if alt and not alt.get("sha256") else None)
+        ziel["import"] = {**imp, "quelle": q["id"]}
+        erg.update(quelle=q, id=ziel.get("id"))
+    name = envelope if envelope is not None else str(curve)
+    auswahl = (lambda a, p: a.nb.select(a.baender)) if envelope is not None else \
+        (lambda a, p: _kurvenreiter(erg["id"])(a, p))
+    _aendern(app, T("ui.ai.source_attached_name", name=name), fn, auswahl)
+    out = {"source": _quelle_kurz(erg["quelle"])}
+    if envelope is None:
+        out["curve"] = _kurz(_kurve(app.collect(daten=False), erg["id"]))
+    else:
+        out["envelope"] = envelope
+    return out
 
 
 BEFEHLE = {f.__name__: f for f in (

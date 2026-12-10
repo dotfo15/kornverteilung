@@ -10,8 +10,9 @@ from matplotlib.patches import Patch
 from ..baender import BAND_LEGENDE, band_points, band_style
 from ..darstellung import XMIN, axis_config, style
 from ..i18n import tr
+from ..quellen import ungeprueft
 from ..zahlen import dez, fmt_d
-from .layout import YP, _rect, _text, _text_mm
+from .layout import WARNROT, YP, _rect, _text, _text_mm
 
 
 def draw_diagram(fig, project: dict, results: list) -> None:
@@ -83,18 +84,21 @@ def draw_bands(axg, project: dict) -> None:
             axg.fill_between(xs, ylo, yhi, color=col, alpha=0.13, lw=0, zorder=1.2)
         axg.plot(xs, ylo, color=col, lw=1.0, ls=(0, (6, 2, 1.5, 2)), zorder=2.5)
         axg.plot(xs, yhi, color=col, lw=1.0, ls=(0, (6, 2, 1.5, 2)), zorder=2.5)
+        label = (b.get("name") or tr("common.envelope_n", n=j + 1)) + (" *" if ungeprueft(b) else "")
         if b.get("fuellung", True):
-            handles.append(Patch(facecolor=col, alpha=0.3, edgecolor=col, lw=0.8,
-                                 label=b.get("name") or tr("common.envelope_n", n=j + 1)))
+            handles.append(Patch(facecolor=col, alpha=0.3, edgecolor=col, lw=0.8, label=label))
         else:
-            handles.append(Line2D([], [], color=col, lw=1.0, ls=(0, (6, 2, 1.5, 2)),
-                                  label=b.get("name") or tr("common.envelope_n", n=j + 1)))
+            handles.append(Line2D([], [], color=col, lw=1.0, ls=(0, (6, 2, 1.5, 2)), label=label))
     loc = BAND_LEGENDE.get(meta.get("band_legende") or "rechts unten", "lower right")
     if handles and loc:
         leg = axg.legend(handles=handles, loc=loc, fontsize=7,
                          frameon=True, framealpha=0.9, edgecolor="0.5", fancybox=False,
                          title=tr("common.grading_envelopes"), title_fontsize=7)
         leg.set_zorder(6)
+        for text in leg.get_texts():
+            if text.get_text().endswith(" *"):
+                text.set_color(WARNROT)
+                text.set_fontweight("bold")
 
 
 def draw_curves(axg, project: dict, results: list) -> None:

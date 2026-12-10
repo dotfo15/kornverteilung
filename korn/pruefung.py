@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass, field
 from .i18n import N_, tr
 from .zahlen import fmt, fmt_d, num
 
+GROEBSTES_MIN = 99.0          # % Durchgang am gröbsten Sieb, darunter ein Hinweis
 SUMME_TOLERANZ = 0.01        # g: Rundung beim Abschreiben
 VERLUST_TOLERANZ = 0.05      # Prozentpunkte
 
@@ -68,6 +69,11 @@ def pruefe_siebung(siebung: dict, angaben: dict | None = None) -> list[Problem]:
     for d, w, leer in sortiert[gefuellt[0]:gefuellt[-1]] if gefuellt else []:
         if leer and d:
             p.append(Problem(N_("check.gap"), {"d": d}))
+    # Durchgang: das gröbste gefüllte Sieb sollte 100 % haben, sonst fehlt oben ein Sieb
+    if mode == "durchgang" and gefuellt:
+        d, w, _ = sortiert[gefuellt[0]]
+        if d and w is not None and w < GROEBSTES_MIN:
+            p.append(Problem(N_("check.coarsest_below_100"), {"d": d, "wert": w}))
     if mode != "masse":
         return p
     rueck = sum(w for _, w, _ in zeilen if w is not None and w > 0)

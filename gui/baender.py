@@ -6,6 +6,7 @@ from tkinter import colorchooser, messagebox, ttk
 
 import korn
 
+from .ki_import import KiImport
 from .sprache import T
 from .stil import Choice, Section, hint
 from .widgets import LibraryBar, Scrollable, Table, field
@@ -14,7 +15,7 @@ from .widgets import LibraryBar, Scrollable, Table, field
 class BandFrame(Section):
     """Ein Körnungsband: Name, Darstellung, Stützstellen d / unten / oben."""
 
-    def __init__(self, master, idx, on_change, on_remove):
+    def __init__(self, master, idx, on_change, on_remove, app_von=lambda: None):
         super().__init__(master, T("common.envelope_n", n=idx + 1))
         body = self.body
         self.idx, self.on_change = idx, on_change
@@ -39,12 +40,15 @@ class BandFrame(Section):
         ttk.Button(ds, text="auto", width=5, command=lambda: self.v["farbe"].set("")).pack(side="left")
         ttk.Button(ds, text=T("ui.envelopes.remove_envelope"), command=lambda: on_remove(self)).pack(side="left", padx=(20, 0))
         self.v["farbe"].trace_add("write", lambda *a: self._show_color())
-        LibraryBar(body, "baender", T("ui.saved"), self.get, self._apply_saved).grid(
+        LibraryBar(body, "baender", T("ui.saved"), self._fuer_liste, self._apply_saved).grid(
             row=3, column=0, columnspan=3, sticky="w", pady=(6, 0))
         self.table = Table(body, T("ui.envelopes.points_empty_lower_0_pct_upper"),
                            ["d [mm]", T("ui.envelopes.lower_pct"), T("ui.envelopes.upper_pct")], on_change, [10, 10, 10])
         self.table.grid(row=4, column=0, columnspan=3, sticky="ew", pady=4)
         self.table.set([["", "", ""] for _ in range(6)])
+        # KI-Import (Band aus einem Datenblatt), nur sichtbar bei importierten Bändern
+        self.ki = KiImport(body, on_change, app_von,
+                           lambda: self.ki.grid(row=5, column=0, columnspan=3, sticky="ew", pady=(6, 0)), band=True)
         self._show_color()
 
     def pick_color(self):
@@ -62,16 +66,25 @@ class BandFrame(Section):
         self._show_color()
 
     def get(self):
-        # weitere Angaben (z. B. „import“ aus einem Datenblatt) unverändert weitergeben
-        return {**getattr(self, "extra", {}), **{k: v.get() for k, v in self.v.items()}, "punkte": self.table.get()}
+        # weitere Angaben unverändert weitergeben; „import“ hält der Abschnitt KI-Import
+        out = {**getattr(self, "extra", {}), **{k: v.get() for k, v in self.v.items()}, "punkte": self.table.get()}
+        if self.ki.info:
+            out["import"] = self.ki.info
+        return out
+
+    def _fuer_liste(self):
+        """Für die gespeicherten Bänder: ohne Herkunft aus einem KI-Import."""
+        return {k: v for k, v in self.get().items() if k != "import"}
 
     def _apply_saved(self, data):
+        # gespeichertes Band ersetzt die Stützstellen: die Angaben eines KI-Imports gelten dann nicht mehr
         aktiv = self.v["aktiv"].get()
-        self.set(data)
+        self.set({k: v for k, v in data.items() if k != "import"})
         self.v["aktiv"].set(aktiv)
 
     def set(self, b):
-        self.extra = {k: v for k, v in b.items() if k not in self.v and k != "punkte"}
+        self.extra = {k: v for k, v in b.items() if k not in self.v and k not in ("punkte", "import")}
+        self.ki.setzen(b.get("import"))
         for k, v in self.v.items():
             default = True if k in ("aktiv", "pruefen", "fuellung") else ""
             val = b.get(k, default)
@@ -85,6 +98,7 @@ class BaenderTab(Scrollable):
     def __init__(self, master, on_change):
         super().__init__(master)
         self.on_change = on_change
+        self.app = None                        # vom Hauptfenster gesetzt (Quelldokumente der KI-Importe)
         top = ttk.Frame(self.inner, padding=8)
         top.pack(fill="x")
         hint(top, T("ui.envelopes.limit_lines_from_specification_or_contract"),
@@ -101,7 +115,7 @@ class BaenderTab(Scrollable):
         self.bands: list[BandFrame] = []
 
     def add_band(self, data: dict | None = None) -> BandFrame:
-        b = BandFrame(self.box, len(self.bands), self.on_change, self.remove_band)
+        b = BandFrame(self.box, len(self.bands), self.on_change, self.remove_band, lambda: self.app)
         b.pack(fill="x", pady=4)
         self.bands.append(b)
         if data:

@@ -87,6 +87,14 @@ def report_lines(project: dict, results: list) -> list[str]:
         if r.warnings:
             out.append(tr("report.notes_hinweise", hinweise="; ".join(r.warnings)))
         out.append("")
+    baender = [(j, b) for j, b in enumerate(project.get("baender") or []) if b.get("import")]
+    if baender:
+        out.append(tr("common.grading_envelopes"))
+        out.append("=" * 100)
+        for j, b in baender:
+            out.append(b.get("name") or tr("common.envelope_n", n=j + 1))
+            out += ["  " + z for z in import_zeilen(project, b)]
+        out.append("")
     out.append(tr("report.calculation_stokes_law_d_18_h"))
     out.append(tr("report.t_w_t_of_water_depend"))
     out.append(tr("report.kf_beyer_c_cu_d102_hazen"))

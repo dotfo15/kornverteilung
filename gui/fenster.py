@@ -12,6 +12,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 import korn
+from korn import quellen
 import korn.sperre
 from korn.sperre import Gesperrt, Sperre
 
@@ -99,6 +100,7 @@ class App(tk.Tk):
         self.araeometer = AraeometerTab(self.nb, self.schedule)
         self.nb.add(self.araeometer, text=T("ui.window.hydrometer"))
         self.baender = BaenderTab(self.nb, self.schedule)
+        self.baender.app = self
         self.nb.add(self.baender, text=T("common.grading_envelopes"))
         self.curves: list[CurveTab] = []
         self.add_curve(select=False)
@@ -254,7 +256,15 @@ class App(tk.Tk):
         if self.quellen:
             p["quellen"] = [{**q, "daten": self._quelldaten[q["sha256"]]}
                             if daten and q.get("sha256") in self._quelldaten else dict(q) for q in self.quellen]
+            quellen.aufraeumen(p)             # nur Quellen, auf die noch eine Kurve oder ein Band verweist
         return p
+
+    def quelle_anlegen(self, path, beschreibung="", modell="", client="", vorlage=None) -> dict:
+        """Quelldokument ins Projekt aufnehmen (dieselbe Datei nur einmal); die Datei liegt in _quelldaten."""
+        q = quellen.anlegen(self.quellen, path, beschreibung, modell, client, vorlage)
+        if "daten" in q:
+            self._quelldaten[q["sha256"]] = q.pop("daten")
+        return q
 
     def apply(self, p: dict):
         self._loading = True

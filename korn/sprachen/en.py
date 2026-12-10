@@ -509,6 +509,8 @@ TEXTE: dict[str, str] = {
         "Value at {d} mm is not a number.",
     "check.value_negative":
         "Negative value at {d} mm.",
+    "check.coarsest_below_100":
+        "Only {wert} % pass the coarsest sieve ({d} mm). Is a coarser sieve with 100 % missing?",
     "check.percent_over_100":
         "{wert} % at {d} mm is above 100 %.",
     "check.gap":
@@ -600,6 +602,8 @@ TEXTE: dict[str, str] = {
         "AI import",
     "ui.ai_import.unchecked_compare":
         "Unchecked: compare the values with the source, then click “Checked”. Until then the curve is marked on the sheet.",
+    "ui.ai_import.unchecked_compare_envelope":
+        "Unchecked: compare the limits with the source, then click “Checked”. Until then the envelope is marked on the sheet.",
     "ui.ai_import.flagged":
         "Flagged",
     "ui.ai_import.mark_checked":

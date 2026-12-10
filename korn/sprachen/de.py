@@ -514,6 +514,8 @@ TEXTE: dict[str, str] = {
         "Wert bei {d} mm ist keine Zahl.",
     "check.value_negative":
         "Negativer Wert bei {d} mm.",
+    "check.coarsest_below_100":
+        "Am gröbsten Sieb ({d} mm) gehen nur {wert} % durch. Fehlt ein gröberes Sieb mit 100 %?",
     "check.percent_over_100":
         "{wert} % bei {d} mm liegt über 100 %.",
     "check.gap":
@@ -605,6 +607,8 @@ TEXTE: dict[str, str] = {
         "KI-Import",
     "ui.ai_import.unchecked_compare":
         "Ungeprüft: Werte mit der Quelle vergleichen, dann „Geprüft“ klicken. Bis dahin ist die Kurve auf dem Formblatt markiert.",
+    "ui.ai_import.unchecked_compare_envelope":
+        "Ungeprüft: Grenzen mit der Quelle vergleichen, dann „Geprüft“ klicken. Bis dahin ist das Band auf dem Formblatt markiert.",
     "ui.ai_import.flagged":
         "Auffälligkeiten",
     "ui.ai_import.mark_checked":

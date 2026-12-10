@@ -10,9 +10,7 @@ from ..i18n import tr
 from ..klassifikation import kf_verfahren
 from ..quellen import ungeprueft
 from ..zahlen import fmt, fmt_d
-from .layout import ROW, X0, YP, YV, _fx, _fy, _line, _text
-
-WARNROT = "#c00000"   # ungeprüfter KI-Import
+from .layout import ROW, WARNROT, X0, YP, YV, _fx, _fy, _line, _text
 
 
 def draw_table(fig, project: dict, results: list) -> None:
@@ -65,6 +63,8 @@ def draw_table(fig, project: dict, results: list) -> None:
     for para in g("bemerkungen").splitlines():
         lines += textwrap.wrap(para, 46) or [""]
     ki = [r.name or tr("common.curve_n", n=i + 1) for i, r in shown if i < len(kurven) and ungeprueft(kurven[i])]
+    ki += [b.get("name") or tr("common.envelope_n", n=j + 1) for j, b in enumerate(project.get("baender") or [])
+           if b.get("aktiv", True) and ungeprueft(b)]
     fuss = textwrap.wrap(tr("source.sheet_unchecked_kurven", kurven=", ".join(ki)), 46) if ki else []
     lines = lines[:8 - len(fuss)] if fuss else lines
     for j, ln in enumerate(lines[:8]):

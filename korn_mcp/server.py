@@ -27,9 +27,9 @@ a file on disk so the scan is embedded in the project and attached to exported P
 source_description. Always pass model = your exact model name.
 - Transcribe exactly what is written. Do not correct values; empty fields ("—", "-", blank) are null. Put written \
 sums and losses into written_totals: the app checks them and reports mismatches.
-- Report every returned problem to the user. Imported curves stay flagged "unchecked AI import" until the user \
+- Report every returned problem to the user. Imported curves and envelopes stay flagged "unchecked AI import" until the user \
 clicks "Geprüft" (English UI: "Checked") in the window; you cannot confirm them.
-- On conflict (a curve with that name exists) ask the user, then call again with overwrite=<curve id> or a new name.
+- On conflict (a curve or envelope with that name exists) ask the user, then call again with overwrite=true, overwrite=<curve id> or a new name.
 - Numbers may be sent as JSON numbers; the app stores them like typed input (German decimal comma in the UI).
 See resource kornverteilung://data-model for the project format and kornverteilung://reading-guide for lab sheets.
 """
@@ -266,7 +266,7 @@ async def import_sieve_curve(
         total_dry_mass: float | None = None, pan: float | None = None, wet_sieving: bool = False,
         written_totals: dict[str, float] | None = None, curve_fields: dict[str, Any] | None = None,
         header: dict[str, Any] | None = None, source_path: str | None = None, source_description: str = "",
-        overwrite: str | None = None, window: str | None = None, ctx: Context | None = None) -> dict:
+        overwrite: str | bool | None = None, window: str | None = None, ctx: Context | None = None) -> dict:
     """Import a sieve analysis read from a document as a new curve (one curve per sheet/sample).
 
     rows: [[sieve_mm, value], …] exactly as written; null for empty fields. input_mode says what value is.
@@ -275,7 +275,8 @@ async def import_sieve_curve(
     are filled. curve_fields: other curve fields (e.g. geol_bezeichnung). source_path: the scan/PDF on disk (embedded
     in the project); else source_description. model: your exact model name.
     Returns problems to tell the user, or conflict=true when a curve with this name exists (ask the user, then
-    overwrite=<curve id>)."""
+    call again with overwrite=true, or overwrite=<curve id> to replace another curve). The same file is embedded
+    only once per project."""
     return await _senden(window, "import_sieve_curve", name=name, rows=rows, input_mode=input_mode,
                          total_dry_mass=total_dry_mass, pan=pan, wet_sieving=wet_sieving,
                          written_totals=written_totals, curve_fields=curve_fields, header=header,
@@ -298,21 +299,26 @@ async def import_hydrometer(curve: str, readings: list[list[float | str | None]]
 
 @mcp.tool()
 async def import_envelope(name: str, points: list[list[float | None]], model: str, source_path: str | None = None,
-                          source_description: str = "", overwrite: bool = False, window: str | None = None,
+                          source_description: str = "", overwrite: str | bool = False, window: str | None = None,
                           ctx: Context | None = None) -> dict:
     """Import a grading envelope (e.g. supplier tolerance limits) read from a document.
-    points: [[d_mm, min_passing_pct, max_passing_pct], …]."""
+    points: [[d_mm, min_passing_pct, max_passing_pct], …]. Returns problems and the source. On conflict (an
+    envelope with this name exists) ask the user, then call again with overwrite=true (or the name of the envelope
+    to replace). The envelope stays flagged as an unchecked AI import until the user confirms it."""
     return await _senden(window, "import_envelope", name=name, points=points, source_path=source_path,
                          source_description=source_description, model=model, client=_client(ctx),
                          overwrite=overwrite)
 
 
 @mcp.tool()
-async def attach_source(curve: str, path: str, model: str = "", window: str | None = None,
+async def attach_source(path: str, curve: str | None = None, envelope: str | None = None, model: str = "",
+                        window: str | None = None,
                         ctx: Context | None = None) -> dict:
-    """Embed the source document (scan/PDF on disk) of an already imported curve, e.g. after an import from a
-    pasted image."""
-    return await _senden(window, "attach_source", curve=curve, path=path, model=model, client=_client(ctx))
+    """Embed the source document (scan/PDF on disk) of an already imported curve or envelope (give one of
+    curve / envelope), e.g. after an import from a pasted image. Replaces a source that had no file. Returns the
+    source (id, name, embedded) and the curve or envelope."""
+    return await _senden(window, "attach_source", curve=curve, envelope=envelope, path=path, model=model,
+                         client=_client(ctx))
 
 
 # ------------------------------------------------------------ Ressourcen und Prompts

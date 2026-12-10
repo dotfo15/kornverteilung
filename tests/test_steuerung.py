@@ -250,19 +250,19 @@ def test_ki_bereich_geprueft_rueckgaengig(app, scan):
     importieren(app, scan)
     ct = app.curves[0]
     app.update()
-    assert ct.fr_ki.winfo_manager() == "pack"
-    texte = [w.cget("text") for w in ct.fr_ki.winfo_children() if isinstance(w, __import__("tkinter").ttk.Label)]
+    assert ct.ki.winfo_manager() == "pack"
+    texte = [w.cget("text") for w in ct.ki.winfo_children() if isinstance(w, __import__("tkinter").ttk.Label)]
     assert any("Claude Opus 5.5" in t and "Siebblatt.pdf" in t for t in texte)
     assert any("504,11" in t for t in texte)
-    ct._pruefen(True)
+    ct.ki._pruefen(True)
     app._merken()
     g = app.collect()["kurven"][0]["import"]["geprueft"]
     assert g and g["von"] and g["am"]
     app.rueckgaengig()
     assert app.collect()["kurven"][0]["import"]["geprueft"] is None
-    assert ct.import_info["geprueft"] is None and ct.fr_ki.winfo_manager() == "pack"
+    assert ct.ki.info["geprueft"] is None and ct.ki.winfo_manager() == "pack"
     app.apply({"kurven": [{"name": "ohne"}]})
-    assert app.curves[0].fr_ki.winfo_manager() == ""
+    assert app.curves[0].ki.winfo_manager() == ""
 
 
 def test_formblatt_und_protokoll_markieren(app, scan):
@@ -284,3 +284,86 @@ def test_formblatt_und_protokoll_markieren(app, scan):
     p["kurven"][0]["import"]["geprueft"] = {"von": "fj", "am": "2026-12-09T10:00:00+01:00"}
     with korn.use("de"):
         assert "geprüft von fj am 09.12.2026 10:00" in "\n".join(report_lines(p, korn.calc_all(p)))
+
+
+# ------------------------------------------------------------ Testbericht Phase 1: D1–D4, S2, S3
+BAND = [[0.063, 0, 2], [0.25, 0, 10], [1.25, 95, 100]]
+
+
+def test_dieselbe_datei_nur_einmal_eingebettet(app, scan):
+    """D1: zweiter Import aus demselben Scan verweist auf dieselbe Quelle."""
+    importieren(app, scan)
+    befehl(app, "import_sieve_curve", name="Zweite", rows=SCAN_ZEILEN, source_path=str(scan), model="m")
+    befehl(app, "import_envelope", name="Band", points=BAND, source_path=str(scan), model="m")
+    p = app.collect()
+    assert len(p["quellen"]) == 1
+    qid = p["quellen"][0]["id"]
+    assert [k["import"]["quelle"] for k in p["kurven"]] == [qid, qid]
+    assert p["baender"][0]["import"]["quelle"] == qid
+
+
+def test_ueberschreiben_entfernt_unbenutzte_quelle(app, scan, tmp_path):
+    """D2: nach dem Überschreiben mit einem anderen Scan bleibt nur der benutzte."""
+    importieren(app, scan)
+    neu = tmp_path / "neu.pdf"
+    neu.write_bytes(b"%PDF-1.4\n" + b"y" * 3000)
+    cid = app.collect()["kurven"][0]["id"]
+    befehl(app, "import_sieve_curve", name="BB X01-1", rows=SCAN_ZEILEN, source_path=str(neu), model="m",
+           overwrite=cid)
+    p = app.collect()
+    assert [q["name"] for q in p["quellen"]] == ["neu.pdf"]
+    assert p["kurven"][0]["import"]["quelle"] == p["quellen"][0]["id"]
+
+
+def test_quelle_anhaengen_ersetzt_platzhalter(app, scan):
+    """D4 und S3: die beschriebene Quelle wird ersetzt, die Antwort nennt die neue Quelle."""
+    befehl(app, "import_sieve_curve", name="Bild", rows=SCAN_ZEILEN, source_description="Foto im Chat", model="m")
+    assert len(app.collect()["quellen"]) == 1
+    r = befehl(app, "attach_source", curve="Bild", path=str(scan))
+    p = app.collect()
+    assert len(p["quellen"]) == 1
+    q = p["quellen"][0]
+    assert q["name"] == "Siebblatt.pdf" and q["beschreibung"] == "Foto im Chat" and q["daten"]
+    assert r["source"] == {"id": q["id"], "name": "Siebblatt.pdf", "embedded": True, "description": "Foto im Chat"}
+    assert r["curve"]["name"] == "Bild"
+
+
+def test_band_import_markiert_und_pruefbar(app, scan):
+    """D3: importiertes Band zeigt den Abschnitt KI-Import, „Geprüft“ hebt die Markierung auf."""
+    from korn import quellen
+    from korn.protokoll import report_lines
+    r = befehl(app, "import_envelope", name="Datenblatt", points=[[0.063, 5, 2], [1.25, 95, 100]],
+               source_path=str(scan), model="m")
+    assert r["problems"] and r["source"]["embedded"]
+    app.update()
+    bf = app.baender.bands[0]
+    assert bf.ki.winfo_manager() == "grid"
+    p = app.collect()
+    assert quellen.ungeprueft(p["baender"][0])
+    assert any("Siebblatt.pdf" in z for z in report_lines(p, __import__("korn").calc_all(p)))
+    bf.ki._pruefen(True)
+    assert not quellen.ungeprueft(app.collect()["baender"][0])
+    # gespeichertes Band übernehmen: Herkunft gilt nicht mehr
+    bf._apply_saved({"name": "Hand", "punkte": BAND})
+    assert "import" not in app.collect()["baender"][0] and bf.ki.winfo_manager() == ""
+
+
+def test_band_attach_source(app, scan):
+    befehl(app, "import_envelope", name="Band", points=BAND, source_description="diktiert", model="m")
+    r = befehl(app, "attach_source", envelope="Band", path=str(scan))
+    p = app.collect()
+    assert len(p["quellen"]) == 1 and r["source"]["embedded"] and r["envelope"] == "Band"
+    assert p["baender"][0]["import"]["quelle"] == p["quellen"][0]["id"]
+
+
+def test_overwrite_true_einheitlich(app, scan):
+    """S2: overwrite=true ersetzt bei Kurven und Bändern den Eintrag mit demselben Namen."""
+    importieren(app, scan)
+    cid = app.collect()["kurven"][0]["id"]
+    r = befehl(app, "import_sieve_curve", name="BB X01-1", rows=SCAN_ZEILEN, model="m", overwrite=True)
+    assert "conflict" not in r
+    assert [k["id"] for k in app.collect()["kurven"]] == [cid]
+    befehl(app, "import_envelope", name="Band", points=BAND, model="m")
+    assert befehl(app, "import_envelope", name="Band", points=BAND, model="m")["conflict"]
+    befehl(app, "import_envelope", name="Band", points=BAND, model="m", overwrite=True)
+    assert len(app.collect()["baender"]) == 1
