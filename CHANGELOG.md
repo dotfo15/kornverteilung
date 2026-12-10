@@ -3,6 +3,13 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
+## 0.5.0b2
+
+- MCP: Der installierte Server meldet sich als „Kornverteilung MCP“, der aus dem Quellcode als „Kornverteilung MCP Develop“, jeweils mit Programmversion. Beide lassen sich nebeneinander einrichten (README, „KI-Steuerung“).
+- MCP: Ein Fenster wird über seine Kennung (pid) oder als einziges offenes Fenster direkt gewählt; ein gerade beschäftigtes Fenster fiel bisher manchmal aus der Auswahl.
+- README: Pfad der MCP-exe bei Installation für alle Benutzer (`C:\Program Files\Kornverteilung`), gültige JSON-Beispiele.
+- Enthält alle Änderungen aus 0.5.0b1.
+
 ## 0.5.0b1
 
 - KI-Steuerung über MCP: Claude Desktop, Claude Code und GitHub Copilot (VS Code) bedienen das laufende Programm – Projekte lesen und bearbeiten, öffnen, speichern, exportieren, Einstellungen pflegen. Jede Änderung ist ein Rückgängig-Schritt und steht in der Statuszeile. Einrichtung siehe README („KI-Steuerung“); dafür liegt `Kornverteilung-MCP.exe` neben dem Programm.

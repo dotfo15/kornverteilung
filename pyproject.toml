@@ -1,6 +1,6 @@
 [project]
 name = "kornverteilung"
-version = "0.5.0b1"
+version = "0.5.0b2"
 requires-python = ">=3.13"
 dependencies = [
     "matplotlib>=3.8",
