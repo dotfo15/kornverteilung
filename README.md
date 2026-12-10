@@ -109,6 +109,15 @@ claude mcp add --scope user kornverteilung -- "C:\Program Files\Kornverteilung\K
 }
 ```
 
+**Entwicklung neben der installierten Version:** Beide Server lassen sich gleichzeitig registrieren. Die installierte exe meldet sich als `kornverteilung` mit dem Titel „Kornverteilung MCP“, der Quellcode als `kornverteilung-develop` mit „Kornverteilung MCP Develop“ (und startet bei Bedarf das Programm aus dem Quellcode). In Claude Code etwa:
+
+```powershell
+claude mcp add --scope user kornverteilung -- "C:\Program Files\Kornverteilung\Kornverteilung-MCP.exe"
+claude mcp add --scope user kornverteilung-develop -- uv run --directory "<Projektordner>" python -m korn_mcp
+```
+
+Beide bedienen dieselben offenen Fenster.
+
 Danach etwa: „Lies den Siebbogen C:\Scans\BB-X01.pdf und lege die Kurve in Kornverteilung an.“ Der Prompt `import_document` und die Ressourcen `kornverteilung://reading-guide` (Lesehilfe für das Institutsformblatt, Datenblätter, Prüfberichte) und `kornverteilung://data-model` helfen der KI dabei.
 
 ## Tests

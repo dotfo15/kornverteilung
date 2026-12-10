@@ -28,6 +28,9 @@ def test_stdio_werkzeuge_und_ressourcen():
     async def lauf():
         params = StdioServerParameters(command=sys.executable, args=["-m", "korn_mcp"], cwd=str(ROOT))
         async with Client(params) as c:
+            # aus dem Quellcode: als Entwicklungsserver erkennbar (die installierte exe heißt „kornverteilung“)
+            assert c.server_info.name == "kornverteilung-develop"
+            assert c.server_info.title == "Kornverteilung MCP Develop" and c.server_info.version
             namen = {t.name for t in (await c.list_tools()).tools}
             assert {"list_windows", "import_sieve_curve", "get_results", "attach_source"} <= namen
             text = (await c.read_resource("kornverteilung://data-model")).contents[0].text

@@ -1,6 +1,8 @@
 """MCP-Werkzeuge für Kornverteilung (Texte für die KI auf Englisch, die Oberfläche bleibt in ihrer Sprache)."""
 from __future__ import annotations
 
+import sys
+from pathlib import Path
 from typing import Any, Literal
 
 import anyio
@@ -83,7 +85,29 @@ the user, or ask. Never silently fix.
 - Copy header fields (project, sample, depth, sampling date) into header; only empty fields are filled.
 """
 
-mcp = MCPServer("kornverteilung", instructions=ANLEITUNG)
+# Installiert (Kornverteilung-MCP.exe) oder aus dem Quellcode (uv run python -m korn_mcp): beide lassen sich
+# nebeneinander registrieren und sind an Name und Titel zu unterscheiden.
+ENTWICKLUNG = not getattr(sys, "frozen", False)
+
+
+def _version() -> str:
+    # korn/version.py direkt lesen: „import korn“ lüde matplotlib
+    ns: dict = {}
+    try:
+        exec((Path(__file__).resolve().parent.parent / "korn" / "version.py").read_text(encoding="utf-8"), ns)
+    except OSError:
+        pass
+    return ns.get("__version__", "")
+
+
+HINWEIS_ENTWICKLUNG = """
+This is the DEVELOPMENT server: it runs from the source repository, and open_app starts the app from source. \
+Prefer the installed server "Kornverteilung MCP" for normal work unless the user asks for the development version.
+"""
+
+mcp = MCPServer("kornverteilung-develop" if ENTWICKLUNG else "kornverteilung",
+                title="Kornverteilung MCP Develop" if ENTWICKLUNG else "Kornverteilung MCP",
+                version=_version(), instructions=ANLEITUNG + (HINWEIS_ENTWICKLUNG if ENTWICKLUNG else ""))
 
 
 def _client(ctx: Context | None) -> str:

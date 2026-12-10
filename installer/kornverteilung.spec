@@ -51,6 +51,7 @@ exe = EXE(
 m = Analysis(
     [str(ROOT / "korn_mcp" / "__main__.py")],
     pathex=[str(ROOT)],
+    datas=[(str(ROOT / "korn" / "version.py"), "korn")],   # Version für die Serverangaben (ohne „import korn“)
     hiddenimports=["korn_mcp.server"],
     excludes=["tkinter", "matplotlib", "PyQt5", "PyQt6", "PySide2", "PySide6", "IPython", "pytest"],
     noarchive=False,
