@@ -3,7 +3,7 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
-## Unveröffentlicht
+## 0.5.0b3
 
 - MCP: Fehlermeldungen an die KI folgen der Sprache der Oberfläche (bisher immer deutsch); Meldungen des MCP-Servers selbst (z. B. „kein eindeutiges Fenster“) sind englisch.
 - KI-Statuszeile: Ein Klick auf „KI: …“ rechts unten klappt die Liste aller KI-Aktionen in diesem Fenster auf, neueste zuerst, mit Uhrzeit.
@@ -11,6 +11,7 @@ und in der App beim Update angezeigt.
 - Körnungsbänder aus einem KI-Import haben wie Kurven den Abschnitt „KI-Import“ (Herkunft, Auffälligkeiten, „Geprüft“, Quelle öffnen/anhängen); ungeprüfte Bänder sind in der Legende des Formblatts rot mit „*“ markiert, in der Fußnote genannt und im Protokoll mit Herkunft aufgeführt. Ein gespeichertes Band übernehmen löscht die Herkunft.
 - Prüfung: Bei Eingabe als Durchgang gibt es einen Hinweis, wenn am gröbsten Sieb weniger als 99 % durchgehen (fehlt ein gröberes Sieb?).
 - MCP: `overwrite=true` ersetzt bei `import_sieve_curve` und `import_envelope` den Eintrag mit demselben Namen; `attach_source` gilt auch für Bänder (`envelope`) und gibt die neue Quelle zurück.
+- Enthält alle Änderungen aus 0.5.0b2.
 
 ## 0.5.0b2
 
