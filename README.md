@@ -76,7 +76,7 @@ Aufbau: Jedes Fenster lauscht auf einer lokalen benannten Pipe `\.\pipe\kornvert
 
 ### Einrichten
 
-Pfad nach der Installation (für den eigenen Benutzer): `%LOCALAPPDATA%\Programs\Kornverteilung\Kornverteilung-MCP.exe`. In der Entwicklung statt der exe: `uv --directory <Projektordner> run python -m korn_mcp`.
+Pfad nach der Installation: im Programmordner neben `Kornverteilung.exe`, also `C:\Program Files\Kornverteilung\Kornverteilung-MCP.exe` (Installation für alle Benutzer) oder `%LOCALAPPDATA%\Programs\Kornverteilung\Kornverteilung-MCP.exe` (nur für den eigenen Benutzer). Wo das Programm liegt, zeigt die Verknüpfung im Startmenü (Dateispeicherort öffnen). In der Entwicklung statt der exe: `uv --directory <Projektordner> run python -m korn_mcp`.
 
 **Claude Desktop** – Einstellungen → Entwickler → Konfiguration bearbeiten (`%APPDATA%\Claude\claude_desktop_config.json`), danach Claude Desktop neu starten:
 
@@ -84,7 +84,7 @@ Pfad nach der Installation (für den eigenen Benutzer): `%LOCALAPPDATA%\Programs
 {
   "mcpServers": {
     "kornverteilung": {
-      "command": "C:\Users\<Benutzer>\AppData\Local\Programs\Kornverteilung\Kornverteilung-MCP.exe"
+      "command": "C:\\Program Files\\Kornverteilung\\Kornverteilung-MCP.exe"
     }
   }
 }
@@ -93,7 +93,7 @@ Pfad nach der Installation (für den eigenen Benutzer): `%LOCALAPPDATA%\Programs
 **Claude Code** – einmal für alle Projekte:
 
 ```powershell
-claude mcp add --scope user kornverteilung -- "$env:LOCALAPPDATA\Programs\Kornverteilung\Kornverteilung-MCP.exe"
+claude mcp add --scope user kornverteilung -- "C:\Program Files\Kornverteilung\Kornverteilung-MCP.exe"
 ```
 
 **VS Code (GitHub Copilot, Agent-Modus)** – Befehl „MCP: Open User Configuration“ und eintragen:
@@ -103,7 +103,7 @@ claude mcp add --scope user kornverteilung -- "$env:LOCALAPPDATA\Programs\Kornve
   "servers": {
     "kornverteilung": {
       "type": "stdio",
-      "command": "C:\Users\<Benutzer>\AppData\Local\Programs\Kornverteilung\Kornverteilung-MCP.exe"
+      "command": "C:\\Program Files\\Kornverteilung\\Kornverteilung-MCP.exe"
     }
   }
 }
@@ -171,6 +171,8 @@ Der Tag muss genau `v` + Version sein, sonst bricht der Bau ab.
 Gleicher Ablauf mit einer Version nach PEP 440 mit `a`, `b` oder `rc`, z. B. `0.5.0b1` (in `korn/version.py`, `pyproject.toml` und als Abschnitt `## 0.5.0b1` im CHANGELOG), Tag `v0.5.0b1`. Der Workflow markiert das Release auf GitHub als *Pre-release*. Die App bietet es nur bei **Nach Updates suchen…** an (neben einer neueren stabilen Version zur Auswahl), nie beim Start, und fragt vor der Installation noch einmal nach. Die Windows-Dateiversion der exe und des Setups ist der Zahlenteil (`0.5.0`).
 
 Reihenfolge: `0.5.0a1` < `0.5.0b1` < `0.5.0rc1` < `0.5.0`. Wer eine Vorabversion installiert hat, bekommt die fertige `0.5.0` wieder automatisch angeboten.
+
+Versionen bis 0.4.2 kennen keine Vorabversionen und sehen sie auch bei der Suche von Hand nicht; dort wird die erste Vorabversion (0.5.0b1) einmal von Hand von der Release-Seite installiert.
 
 ## Updates in der App
 
