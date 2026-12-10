@@ -18,7 +18,7 @@ KATALOGE = {code: i18n.katalog(code) for code in i18n.SPRACHEN}
 
 def markierte_slugs():
     out = []
-    for f in sorted([*ROOT.glob("korn/**/*.py"), *ROOT.glob("gui/**/*.py")]):
+    for f in sorted([*ROOT.glob("korn/**/*.py"), *ROOT.glob("gui/**/*.py"), *ROOT.glob("korn_mcp/**/*.py")]):
         tree = ast.parse(f.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if (isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant)

@@ -92,7 +92,7 @@ def _kurve(project: dict, ref) -> dict:
         if 0 <= i < len(ks):
             return ks[i]
     namen = ", ".join(f"{i + 1}: {k.get('name') or '?'} (id {k.get('id')})" for i, k in enumerate(ks))
-    raise Befehlsfehler(f"Kurve {ref!r} nicht eindeutig gefunden. Vorhanden: {namen or 'keine'}")
+    raise Befehlsfehler(T("cmd.curve_not_found_ref", ref=ref, namen=namen or T("cmd.no_curves")))
 
 
 def _kurz(k: dict) -> dict:
@@ -165,11 +165,11 @@ def info(app) -> dict:
 
 def open_project(app, path: str) -> dict:
     if not Path(path).exists():
-        raise Befehlsfehler(f"Datei nicht gefunden: {path}")
+        raise Befehlsfehler(T("cmd.file_not_found_path", path=path))
     if not app.aenderungen_sichern():
-        return {"cancelled": True, "reason": "Der Benutzer hat das Verwerfen der ungespeicherten Änderungen abgebrochen."}
+        return {"cancelled": True, "reason": T("cmd.user_kept_unsaved_changes")}
     if not app.load(Path(path)):
-        return {"cancelled": True, "reason": "Nicht geöffnet (Fehler oder Abbruch im Sperr-Dialog)."}
+        return {"cancelled": True, "reason": T("cmd.not_opened")}
     app.ki_meldung(T("ui.ai.opened_datei", datei=Path(path).name))
     return info(app)
 
@@ -190,13 +190,14 @@ def save_project(app, path: str | None = None) -> dict:
         try:
             s, _ = app._sperren(p, fragen=False)
         except Gesperrt as e:
-            raise Befehlsfehler(f"{p.name} ist von {e.inhaber.benutzer} auf {e.inhaber.rechner} geöffnet") from None
+            raise Befehlsfehler(T("cmd.datei_locked_by", datei=p.name, benutzer=e.inhaber.benutzer,
+                                  rechner=e.inhaber.rechner)) from None
         app._sperre_setzen(s)
         app.path = p
     elif not app.path or app.nur_lesen:
-        raise Befehlsfehler("Das Projekt hat noch keine (beschreibbare) Datei: path angeben.")
+        raise Befehlsfehler(T("cmd.no_writable_file"))
     if not app.save():
-        raise Befehlsfehler("Nicht gespeichert (Fehler oder Abbruch).")
+        raise Befehlsfehler(T("cmd.not_saved"))
     app.ki_meldung(T("ui.ai.saved_datei", datei=app.path.name))
     return info(app)
 
@@ -212,7 +213,7 @@ def export(app, path: str, format: str = "pdf", pdfa: str | None = None) -> dict
         korn.export_png(p.with_suffix(".png"), project)
         p = p.with_suffix(".png")
     else:
-        raise Befehlsfehler("format muss pdf oder png sein")
+        raise Befehlsfehler(T("cmd.format_pdf_or_png"))
     app.ki_meldung(T("ui.ai.exported_datei", datei=p.name))
     return {"path": str(p), "bytes": p.stat().st_size}
 
@@ -246,7 +247,8 @@ def set_header(app, fields: dict) -> dict:
     erlaubt = set(app.collect(daten=False)["meta"])
     falsch = sorted(set(fields) - erlaubt)
     if falsch:
-        raise Befehlsfehler(f"Unbekannte Kopfdaten {falsch}; erlaubt: {sorted(erlaubt)}")
+        raise Befehlsfehler(T("cmd.unknown_header_fields", falsch=", ".join(falsch),
+                                erlaubt=", ".join(sorted(erlaubt))))
     _aendern(app, T("ui.ai.header_changed"), lambda p: _merge(p["meta"], fields),
              lambda a, p: a.nb.select(a.kopf))
     return {"header": app.collect(daten=False)["meta"]}
@@ -254,7 +256,7 @@ def set_header(app, fields: dict) -> dict:
 
 def update_curve(app, curve, patch: dict) -> dict:
     if "id" in patch or "import" in patch:
-        raise Befehlsfehler("id und import lassen sich nicht ändern")
+        raise Befehlsfehler(T("cmd.id_import_fixed"))
     cid = {}
 
     def fn(p):
@@ -278,7 +280,7 @@ def add_curve(app, data: dict) -> dict:
 
 def delete_curve(app, curve) -> dict:
     if len(app.curves) <= 1:
-        raise Befehlsfehler("Die letzte Kurve lässt sich nicht löschen.")
+        raise Befehlsfehler(T("cmd.last_curve_cannot_be_deleted"))
     name = {}
 
     def fn(p):
@@ -286,7 +288,7 @@ def delete_curve(app, curve) -> dict:
         name["n"] = k.get("name")
         p["kurven"].remove(k)
     _aendern(app, T("ui.ai.curve_deleted_name", name=str(curve)), fn)
-    return {"deleted": name["n"], "undo": "Strg+Z im Fenster"}
+    return {"deleted": name["n"], "undo": T("cmd.undo_in_window")}
 
 
 def set_envelope(app, name: str, points: list | None = None, fields: dict | None = None,
@@ -297,7 +299,7 @@ def set_envelope(app, name: str, points: list | None = None, fields: dict | None
         b = next((x for x in bs if _norm(x.get("name")) == _norm(name)), None)
         if delete:
             if b is None:
-                raise Befehlsfehler(f"Kein Körnungsband {name!r}")
+                raise Befehlsfehler(T("cmd.no_envelope_name", name=name))
             bs.remove(b)
             return
         if b is None:
@@ -316,8 +318,8 @@ def patch_project(app, patch: dict) -> dict:
     erlaubt = {"meta", "araeometer", "logo"}
     falsch = sorted(set(patch) - erlaubt)
     if falsch:
-        raise Befehlsfehler(f"{falsch} hier nicht änderbar (Kurven: update_curve/add_curve, Bänder: "
-                            f"set_envelope); erlaubt: {sorted(erlaubt)}")
+        raise Befehlsfehler(T("cmd.keys_not_changeable_here", falsch=", ".join(falsch),
+                                erlaubt=", ".join(sorted(erlaubt))))
     _aendern(app, T("ui.ai.project_changed"), lambda p: _merge(p, patch))
     return {"ok": True}
 
@@ -327,17 +329,17 @@ def fit_mixture(app, curve, envelope: str, components: list | None = None) -> di
     project = app.collect(daten=False)
     k = _kurve(project, curve)
     if k.get("art") != "mischung":
-        raise Befehlsfehler(f"{k.get('name')!r} ist keine Mischkurve (update_curve mit art=mischung)")
+        raise Befehlsfehler(T("cmd.not_a_mixture_name", name=k.get("name")))
     band = next((b for b in project.get("baender") or [] if _norm(b.get("name")) == _norm(envelope)), None)
     if band is None or korn.band_points(band) is None:
-        raise Befehlsfehler(f"Kein brauchbares Körnungsband {envelope!r}")
+        raise Befehlsfehler(T("cmd.no_usable_envelope_name", name=envelope))
     calc = korn.calc_quellen(project)
     ids = [(_kurve(project, c)["id"]) for c in components] if components else \
         [cid for cid, w in ((k.get("mischung") or {}).get("anteile") or {}).items() if (korn.num(w) or 0) > 0] or \
         [x["id"] for x in project["kurven"] if x is not k and x.get("art") != "mischung"][:korn.MAX_QUELLEN]
     res = [calc.get(cid, (None, None))[1] for cid in ids]
     if any(r is None for r in res):
-        raise Befehlsfehler("Mindestens eine Ausgangskurve hat keine Kornverteilung")
+        raise Befehlsfehler(T("cmd.source_curve_without_distribution"))
     fit = korn.fit_anteile(res, band, ergaenzen=(k.get("mischung") or {}).get("ergaenzen", True))
     shares = dict(zip(ids, fit.anteile))
 
@@ -352,13 +354,13 @@ def fit_mixture(app, curve, envelope: str, components: list | None = None) -> di
 # ------------------------------------------------------------ Einstellungen
 def library_list(app, kind: str) -> dict:
     if kind not in BIBLIOTHEKEN:
-        raise Befehlsfehler(f"kind: {BIBLIOTHEKEN}")
+        raise Befehlsfehler(T("cmd.kind_one_of", erlaubt=", ".join(BIBLIOTHEKEN)))
     return einstellungen.library(kind)
 
 
 def library_save(app, kind: str, name: str, value=None, delete: bool = False) -> dict:
     if kind not in BIBLIOTHEKEN:
-        raise Befehlsfehler(f"kind: {BIBLIOTHEKEN}")
+        raise Befehlsfehler(T("cmd.kind_one_of", erlaubt=", ".join(BIBLIOTHEKEN)))
     einstellungen.library_store(kind, name, None if delete else _normalisieren(value))
     app.ki_meldung(T("ui.ai.library_changed_name", name=name))
     return einstellungen.library(kind)
@@ -371,7 +373,7 @@ def set_default_logo(app, from_current_project: bool = True, remove: bool = Fals
     else:
         logo = app.collect(daten=False).get("logo")
         if not logo:
-            raise Befehlsfehler("Das Projekt hat kein Logo.")
+            raise Befehlsfehler(T("cmd.project_has_no_logo"))
         st["standard_logo"] = logo
     einstellungen.save_settings(st)
     app.ki_meldung(T("ui.ai.default_logo_changed"))
@@ -402,7 +404,7 @@ def import_sieve_curve(app, name: str, rows: list, input_mode: str = "masses", t
                        model: str = "", client: str = "", overwrite=None) -> dict:
     mode = EINGABEARTEN.get(input_mode)
     if mode is None:
-        raise Befehlsfehler(f"input_mode: {sorted(EINGABEARTEN)}")
+        raise Befehlsfehler(T("cmd.input_mode_one_of", erlaubt=", ".join(sorted(EINGABEARTEN))))
     project = app.collect(daten=False)
     k = _konflikt(project, name, overwrite)
     if k:
@@ -412,7 +414,7 @@ def import_sieve_curve(app, name: str, rows: list, input_mode: str = "masses", t
                "siebe": _zeilen(rows, 2)}
     probleme = pruefung.pruefe_siebung(siebung, written_totals or {})
     if source_path and not Path(source_path).is_file():
-        raise Befehlsfehler(f"Quelldatei nicht gefunden: {source_path}")
+        raise Befehlsfehler(T("cmd.source_file_not_found_path", path=source_path))
     meta_frei, meta_belegt = [], []
     erg = {}
 
@@ -464,7 +466,7 @@ def import_hydrometer(app, curve, readings: list, dry_mass=None, particle_densit
             sed[key] = _wert(val)
     probleme = pruefung.pruefe_ablesungen(sed)
     if source_path and not Path(source_path).is_file():
-        raise Befehlsfehler(f"Quelldatei nicht gefunden: {source_path}")
+        raise Befehlsfehler(T("cmd.source_file_not_found_path", path=source_path))
     cid = {}
 
     def fn(p):
@@ -492,7 +494,7 @@ def import_envelope(app, name: str, points: list, source_path: str | None = None
     pts = _zeilen(points, 3)
     probleme = pruefung.pruefe_band(pts)
     if source_path and not Path(source_path).is_file():
-        raise Befehlsfehler(f"Quelldatei nicht gefunden: {source_path}")
+        raise Befehlsfehler(T("cmd.source_file_not_found_path", path=source_path))
 
     def fn(p):
         q = _quelle_anlegen(p, source_path, source_description, model, client)
@@ -506,7 +508,7 @@ def import_envelope(app, name: str, points: list, source_path: str | None = None
 
 def attach_source(app, curve, path: str, model: str = "", client: str = "") -> dict:
     if not Path(path).is_file():
-        raise Befehlsfehler(f"Datei nicht gefunden: {path}")
+        raise Befehlsfehler(T("cmd.file_not_found_path", path=path))
     cid = {}
 
     def fn(p):
@@ -529,5 +531,5 @@ BEFEHLE = {f.__name__: f for f in (
 def ausfuehren(app, befehl: str, args: dict):
     f = BEFEHLE.get(befehl)
     if f is None:
-        raise Befehlsfehler(f"Unbekannter Befehl {befehl!r}; bekannt: {sorted(BEFEHLE)}")
+        raise Befehlsfehler(T("cmd.unknown_command", befehl=befehl, bekannt=", ".join(sorted(BEFEHLE))))
     return f(app, **copy.deepcopy(args))

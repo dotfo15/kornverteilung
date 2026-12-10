@@ -33,7 +33,7 @@ def _startbefehl(projekt: str | None) -> list[str]:
     if getattr(sys, "frozen", False):
         exe = Path(sys.executable).with_name("Kornverteilung.exe")
         if not exe.exists():
-            raise Fensterfehler(f"Kornverteilung.exe nicht gefunden neben {sys.executable}")
+            raise Fensterfehler(steuerung.tr("mcp.exe_not_found_next_to_pfad", pfad=sys.executable))
         return [str(exe), *extra]
     py = Path(sys.executable)
     pyw = py.with_name("pythonw.exe")
@@ -57,7 +57,7 @@ def starten(projekt: str | None = None) -> dict:
             except (OSError, TimeoutError, RuntimeError, EOFError):
                 pass
         time.sleep(0.25)
-    raise Fensterfehler("Kornverteilung wurde gestartet, meldet sich aber nicht (Dialog offen?).")
+    raise Fensterfehler(steuerung.tr("mcp.started_but_not_responding"))
 
 
 def _passt(info: dict, wahl: str) -> bool:
@@ -85,18 +85,19 @@ def waehlen(window: str | int | None, starten_wenn_keins: bool = True) -> int:
         treffer = [f for f in alle if _passt(f, str(window))]
         if len(treffer) == 1:
             return treffer[0]["pid"]
-        raise Fensterfehler(f"Kein eindeutiges Fenster für {window!r}. Offen: {kurzliste(alle)}")
+        raise Fensterfehler(steuerung.tr("mcp.no_unique_window_for", window=window, offen=kurzliste(alle)))
     if len(alle) == 1:
         return alle[0]["pid"]
     if not alle:
         if starten_wenn_keins:
             return starten()["pid"]
-        raise Fensterfehler("Kein Kornverteilung-Fenster offen.")
-    raise Fensterfehler("Mehrere Fenster offen; window angeben (pid oder Projektdatei) oder den Benutzer fragen. "
-                        f"Offen: {kurzliste(alle)}")
+        raise Fensterfehler(steuerung.tr("mcp.no_window_open"))
+    raise Fensterfehler(steuerung.tr("mcp.several_windows_open", offen=kurzliste(alle)))
 
 
 def kurzliste(alle: list[dict]) -> str:
-    return "; ".join(f"pid {f['pid']}: {f.get('path') or 'ungespeichertes Projekt'} "
-                     f"({len(f.get('curves') or [])} Kurven{', ungespeichert' if f.get('unsaved_changes') else ''})"
-                     for f in alle) or "keine"
+    return "; ".join(steuerung.tr("mcp.window_pid_projekt_n_curves", pid=f["pid"],
+                                  projekt=f.get("path") or steuerung.tr("mcp.unsaved_project"),
+                                  n=len(f.get("curves") or []),
+                                  ungespeichert=steuerung.tr("mcp.unsaved_suffix") if f.get("unsaved_changes") else "")
+                     for f in alle) or steuerung.tr("mcp.no_windows")

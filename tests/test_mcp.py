@@ -86,7 +86,7 @@ def test_mcp_steuert_fenster(tmp_path):
                 fehler = await c.call_tool("delete_curve", {"window": str(pid), "curve": "1"})
                 assert fehler.is_error and "letzte Kurve" in fehler.content[0].text
                 fehler = await c.call_tool("get_project", {"window": "gibtsnicht.korn"})
-                assert fehler.is_error and "Kein eindeutiges Fenster" in fehler.content[0].text
+                assert fehler.is_error and "No unique window" in fehler.content[0].text   # Server-Prozess: englisch
         anyio.run(lauf)
     finally:
         if pid:

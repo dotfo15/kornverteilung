@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import copy
+import datetime as _dt
 import io
 import os
 import sys
@@ -36,6 +37,7 @@ def _gleich(a: Path, b: Path) -> bool:
 
 
 SICHERN_MS = 60_000           # Abstand der Wiederherstellungskopien
+KI_VERLAUF_ZEIGEN = 50        # so viele KI-Aktionen zeigt die Liste unter der Statuszeile
 
 VIEWS = [("formblatt", korn.N_("ui.window.test_sheet")), ("protokoll", korn.N_("ui.window.calculation_report"))]
 
@@ -74,7 +76,10 @@ class App(tk.Tk):
         leiste = ttk.Frame(self)
         leiste.pack(side="bottom", fill="x")
         self.ki_status = tk.StringVar()            # letzte Aktion einer KI über den Steuerkanal (gui/befehle.py)
-        ttk.Label(leiste, textvariable=self.ki_status, anchor="e", style="Ki.TLabel").pack(side="right")
+        self.ki_verlauf: list[tuple[_dt.datetime, str]] = []   # alle KI-Aktionen dieses Fensters, älteste zuerst
+        self._ki_label = ttk.Label(leiste, textvariable=self.ki_status, anchor="e", style="Ki.TLabel")
+        self._ki_label.pack(side="right")
+        self._ki_label.bind("<Button-1>", lambda e: self.ki_verlauf_zeigen(e.x_root, e.y_root))
         self._status = ttk.Label(leiste, textvariable=self.status, anchor="w", style="Status.TLabel")
         self._status.pack(side="left", fill="x", expand=True)
         ttk.Separator(self, orient="horizontal").pack(side="bottom", fill="x")
@@ -104,6 +109,9 @@ class App(tk.Tk):
             self.sperre, self.nur_lesen = state.get("sperre"), state.get("nur_lesen", False)
             self.verlauf, self._basis = state["verlauf"], state["basis"]
             self._sicherung = state["sicherung"]
+            self.ki_verlauf = state.get("ki_verlauf", [])
+            if self.ki_verlauf:
+                self._ki_status_setzen()
             self._geaendert = self.verlauf.aktuell != self._basis
             self._set_title()
             self._knoepfe()
@@ -181,14 +189,40 @@ class App(tk.Tk):
         self.restart_state = {"project": self.collect(), "path": self.path, "view": self.view.get(),
                               "tab": tabs.index(self.nb.select()) if self.nb.select() in tabs else 0,
                               "lang": code, "sperre": self.sperre, "nur_lesen": self.nur_lesen,
-                              "verlauf": self.verlauf, "basis": self._basis, "sicherung": self._sicherung}
+                              "verlauf": self.verlauf, "basis": self._basis, "sicherung": self._sicherung,
+                              "ki_verlauf": self.ki_verlauf}
         self.sperre = self._sicherung = None          # gehen an das neue Fenster über
         self.destroy()
 
     def ki_meldung(self, text: str):
-        """Aktion einer KI in der Statuszeile nennen (bleibt stehen, bis die nächste kommt)."""
-        import datetime as _dt
-        self.ki_status.set(T("ui.ai.status_prefix", aktion=text, zeit=_dt.datetime.now().strftime("%H:%M")))
+        """Aktion einer KI in der Statuszeile nennen (bleibt stehen, bis die nächste kommt) und im Verlauf merken."""
+        self.ki_verlauf.append((_dt.datetime.now(), text))
+        self._ki_status_setzen()
+
+    def _ki_status_setzen(self):
+        zeit, text = self.ki_verlauf[-1]
+        self.ki_status.set(T("ui.ai.status_prefix", aktion=text, zeit=zeit.strftime("%H:%M")))
+        self._ki_label.configure(cursor="hand2")
+
+    def ki_verlauf_eintraege(self) -> list[str]:
+        """Bisherige KI-Aktionen, neueste zuerst, mit Uhrzeit (Datum, wenn nicht von heute)."""
+        heute = _dt.date.today()
+        return [T("ui.ai.history_entry", zeit=z.strftime("%H:%M:%S" if z.date() == heute else "%d.%m.%Y %H:%M:%S"),
+                  aktion=t) for z, t in reversed(self.ki_verlauf[-KI_VERLAUF_ZEIGEN:])]
+
+    def ki_verlauf_zeigen(self, x: int, y: int):
+        """Klick auf die KI-Statuszeile: Liste der bisherigen KI-Aktionen aufklappen."""
+        if not self.ki_verlauf:
+            return
+        m = tk.Menu(self, tearoff=False)
+        m.add_command(label=T("ui.ai.history_title", n=len(self.ki_verlauf)), state="disabled")
+        m.add_separator()
+        for zeile in self.ki_verlauf_eintraege():
+            m.add_command(label=zeile)
+        try:
+            m.tk_popup(x, y)
+        finally:
+            m.grab_release()
 
     def _set_title(self):
         doc = self.path.name if getattr(self, "path", None) else "DIN EN ISO 17892-4"

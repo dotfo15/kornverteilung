@@ -3,6 +3,11 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
+## Unveröffentlicht
+
+- MCP: Fehlermeldungen an die KI folgen der Sprache der Oberfläche (bisher immer deutsch); Meldungen des MCP-Servers selbst (z. B. „kein eindeutiges Fenster“) sind englisch.
+- KI-Statuszeile: Ein Klick auf „KI: …“ rechts unten klappt die Liste aller KI-Aktionen in diesem Fenster auf, neueste zuerst, mit Uhrzeit.
+
 ## 0.5.0b2
 
 - MCP: Der installierte Server meldet sich als „Kornverteilung MCP“, der aus dem Quellcode als „Kornverteilung MCP Develop“, jeweils mit Programmversion. Beide lassen sich nebeneinander einrichten (README, „KI-Steuerung“).

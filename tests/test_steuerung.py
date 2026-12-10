@@ -26,6 +26,7 @@ def app(hauptfenster, monkeypatch):
     a.apply({"kurven": [{"aktiv": True, "name": "Probe 1"}]})
     a._ausgangszustand()
     a.ki_status.set("")
+    a.ki_verlauf.clear()
     a.update()
     return a
 
@@ -140,6 +141,67 @@ def test_ergebnisse(app):
 def test_unbekannter_befehl(app):
     with pytest.raises(Exception, match="Unbekannter Befehl"):
         befehl(app, "rm_rf")
+
+
+def test_fehler_in_der_sprache_der_oberflaeche(app, monkeypatch):
+    """Meldungen an die KI folgen der Oberflächensprache des Fensters."""
+    from gui import sprache
+    from gui.befehle import Befehlsfehler
+    with pytest.raises(Befehlsfehler, match="^Die letzte Kurve lässt sich nicht löschen"):
+        befehl(app, "delete_curve", curve="1")
+    monkeypatch.setattr(sprache, "UI", "en")
+    with pytest.raises(Befehlsfehler, match="^The last curve cannot be deleted"):
+        befehl(app, "delete_curve", curve="1")
+    with pytest.raises(Befehlsfehler, match="^Unknown command “rm_rf”. Known: .*import_sieve_curve"):
+        befehl(app, "rm_rf")
+    with pytest.raises(Befehlsfehler, match="^Curve “gibtsnicht” not found or not unique. Available: 1: Probe 1"):
+        befehl(app, "update_curve", curve="gibtsnicht", patch={"name": "x"})
+    with pytest.raises(Befehlsfehler, match="^Unknown header fields: falsch. Allowed: .*bauvorhaben"):
+        befehl(app, "set_header", fields={"falsch": 1})
+    with pytest.raises(Befehlsfehler, match="^Source file not found: "):
+        befehl(app, "import_sieve_curve", name="X", rows=[[1, 1]], source_path=str(Path("gibt/es/nicht.pdf")),
+               model="M")
+
+
+def test_ki_verlauf_in_der_statuszeile(app, scan, monkeypatch):
+    """Jede KI-Aktion landet mit Uhrzeit im Verlauf; ein Klick auf die Statuszeile zeigt ihn, neueste zuerst."""
+    import datetime as dt
+    from gui import fenster
+    app.ki_verlauf_zeigen(0, 0)                                  # leer: kein Menü
+    importieren(app, scan)
+    befehl(app, "set_header", fields={"bemerkung": "x"})
+    assert [t for _, t in app.ki_verlauf] == ["Kurve „BB X01-1“ importiert", "Kopfdaten geändert"]
+    zeilen = app.ki_verlauf_eintraege()
+    assert zeilen[0].endswith("Kopfdaten geändert") and zeilen[1].endswith("Kurve „BB X01-1“ importiert")
+    assert zeilen[0][:8] == app.ki_verlauf[-1][0].strftime("%H:%M:%S")
+    app.ki_verlauf.insert(0, (dt.datetime(2026, 1, 2, 3, 4, 5), "alt"))
+    assert app.ki_verlauf_eintraege()[-1] == "02.01.2026 03:04:05  alt"   # nicht von heute: mit Datum
+    gezeigt = []
+    monkeypatch.setattr(fenster.tk.Menu, "tk_popup", lambda self, x, y, entry="": gezeigt.append(
+        [self.entrycget(i, "label") for i in range(self.index("end") + 1) if self.type(i) == "command"]))
+    app._ki_label.event_generate("<Button-1>", x=2, y=2)
+    assert gezeigt and gezeigt[0][0] == "KI-Aktionen in diesem Fenster (3)"
+    assert gezeigt[0][1:] == app.ki_verlauf_eintraege()
+
+
+def test_mcp_meldungen_englisch(monkeypatch):
+    """Der MCP-Server-Prozess hat keine Oberflächensprache: seine eigenen Meldungen sind englisch."""
+    from gui import steuerung
+    from korn_mcp import fenster
+    assert steuerung.tr("control.unknown_error") == "unknown error"
+    assert steuerung.tr("gibt.es_nicht") == "gibt.es_nicht"
+    monkeypatch.setattr(steuerung, "fenster_pids", lambda: [])
+    with pytest.raises(fenster.Fensterfehler, match="^No Kornverteilung window open"):
+        fenster.waehlen(None, starten_wenn_keins=False)
+    alle = [{"pid": 1, "path": None, "curves": [{}, {}], "unsaved_changes": True},
+            {"pid": 2, "path": "C:/a.korn", "curves": []}]
+    assert fenster.kurzliste(alle) == "pid 1: unsaved project (2 curves, unsaved); pid 2: C:/a.korn (0 curves)"
+    monkeypatch.setattr(fenster, "fenster", lambda: alle)
+    monkeypatch.setattr(steuerung, "fenster_pids", lambda: [1, 2])
+    with pytest.raises(fenster.Fensterfehler, match="^Several windows open; .*Open: pid 1"):
+        fenster.waehlen(None)
+    with pytest.raises(fenster.Fensterfehler, match="^No unique window for “x.korn”"):
+        fenster.waehlen("x.korn")
 
 
 @pytest.mark.skipif(sys.platform != "win32" and not os.environ.get("DISPLAY"),

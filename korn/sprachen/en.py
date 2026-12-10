@@ -581,6 +581,10 @@ TEXTE: dict[str, str] = {
         "“{datei}” saved",
     "ui.ai.source_attached_name":
         "source attached to “{name}”",
+    "ui.ai.history_entry":
+        "{zeit}  {aktion}",
+    "ui.ai.history_title":
+        "AI actions in this window ({n})",
     # --- ui.ai_import
     "source.unchecked_ai_import":
         "unchecked AI import",
@@ -662,4 +666,75 @@ TEXTE: dict[str, str] = {
     "ui.window.language": "Language",
     "ui.window.no_name": "(no name)",
     "ui.window.error_fehler": "Error: {fehler}",
+    # --- cmd, control, mcp (messages to the AI)
+    "cmd.curve_not_found_ref":
+        "Curve “{ref}” not found or not unique. Available: {namen}",
+    "cmd.no_curves":
+        "none",
+    "cmd.file_not_found_path":
+        "File not found: {path}",
+    "cmd.source_file_not_found_path":
+        "Source file not found: {path}",
+    "cmd.user_kept_unsaved_changes":
+        "The user cancelled discarding the unsaved changes.",
+    "cmd.not_opened":
+        "Not opened (error, or cancelled in the lock dialog).",
+    "cmd.datei_locked_by":
+        "“{datei}” is open by {benutzer} on {rechner}.",
+    "cmd.no_writable_file":
+        "The project has no (writable) file yet: give path.",
+    "cmd.not_saved":
+        "Not saved (error or cancelled).",
+    "cmd.format_pdf_or_png":
+        "format must be pdf or png.",
+    "cmd.unknown_header_fields":
+        "Unknown header fields: {falsch}. Allowed: {erlaubt}",
+    "cmd.id_import_fixed":
+        "id and import cannot be changed.",
+    "cmd.last_curve_cannot_be_deleted":
+        "The last curve cannot be deleted.",
+    "cmd.undo_in_window":
+        "Ctrl+Z in the window",
+    "cmd.no_envelope_name":
+        "No grading envelope “{name}”.",
+    "cmd.keys_not_changeable_here":
+        "{falsch} cannot be changed here (curves: update_curve/add_curve, envelopes: set_envelope). Allowed: {erlaubt}",
+    "cmd.not_a_mixture_name":
+        "“{name}” is not a mixture curve (update_curve with art=mischung).",
+    "cmd.no_usable_envelope_name":
+        "No usable grading envelope “{name}”.",
+    "cmd.source_curve_without_distribution":
+        "At least one source curve has no particle size distribution.",
+    "cmd.kind_one_of":
+        "kind must be one of {erlaubt}.",
+    "cmd.project_has_no_logo":
+        "The project has no logo.",
+    "cmd.input_mode_one_of":
+        "input_mode must be one of {erlaubt}.",
+    "cmd.unknown_command":
+        "Unknown command “{befehl}”. Known: {bekannt}",
+    "control.invalid_request_e":
+        "Invalid request: {e}",
+    "control.window_pid_not_responding":
+        "Window {pid} does not respond (is it waiting for input?).",
+    "control.unknown_error":
+        "unknown error",
+    "mcp.exe_not_found_next_to_pfad":
+        "Kornverteilung.exe not found next to {pfad}.",
+    "mcp.started_but_not_responding":
+        "Kornverteilung was started but does not respond (dialog open?).",
+    "mcp.no_unique_window_for":
+        "No unique window for “{window}”. Open: {offen}",
+    "mcp.no_window_open":
+        "No Kornverteilung window open.",
+    "mcp.several_windows_open":
+        "Several windows open; give window (pid or project file) or ask the user. Open: {offen}",
+    "mcp.window_pid_projekt_n_curves":
+        "pid {pid}: {projekt} ({n} curves{ungespeichert})",
+    "mcp.unsaved_project":
+        "unsaved project",
+    "mcp.unsaved_suffix":
+        ", unsaved",
+    "mcp.no_windows":
+        "none",
 }

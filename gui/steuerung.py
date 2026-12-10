@@ -20,9 +20,11 @@ import sys
 import tempfile
 import threading
 from multiprocessing.connection import Client, Listener
+from pathlib import Path
 
 WINDOWS = sys.platform == "win32"
 PIPE_ORDNER = "\\\\.\\pipe\\"
+EN_KATALOG = Path(__file__).resolve().parent.parent / "korn" / "sprachen" / "en.py"
 
 
 def _benutzer() -> str:
@@ -48,6 +50,24 @@ def familie() -> str:
     return "AF_PIPE" if WINDOWS else "AF_UNIX"
 
 
+def tr(slug: str, /, **kw) -> str:
+    """Englischer Text zu einem Slug: Meldungen an den MCP-Client (der Server-Prozess hat keine Oberflächensprache).
+    Der Katalog wird direkt gelesen, denn „import korn“ lüde matplotlib (fehlt in Kornverteilung-MCP.exe)."""
+    global _EN
+    if _EN is None:
+        ns: dict = {}
+        try:
+            exec(EN_KATALOG.read_text(encoding="utf-8"), ns)
+        except OSError:
+            pass
+        _EN = ns.get("TEXTE") or {}
+    text = _EN.get(slug, slug)
+    return text.format(**kw) if kw else text
+
+
+_EN: dict[str, str] | None = None
+
+
 def fenster_pids() -> list[int]:
     """Prozesse mit offenem Steuerkanal (laufende Kornverteilung-Fenster dieses Benutzers)."""
     pre = praefix()
@@ -70,12 +90,12 @@ def senden(pid: int, befehl: str, args: dict | None = None, timeout: float = 300
     try:
         conn.send_bytes(json.dumps({"befehl": befehl, "args": args or {}}, ensure_ascii=False).encode("utf-8"))
         if not conn.poll(timeout):
-            raise TimeoutError(f"Fenster {pid} antwortet nicht (wartet es auf eine Eingabe?)")
+            raise TimeoutError(tr("control.window_pid_not_responding", pid=pid))
         antwort = json.loads(conn.recv_bytes().decode("utf-8"))
     finally:
         conn.close()
     if not antwort.get("ok"):
-        raise RuntimeError(antwort.get("fehler") or "unbekannter Fehler")
+        raise RuntimeError(antwort.get("fehler") or tr("control.unknown_error"))
     return antwort.get("ergebnis")
 
 
@@ -142,7 +162,7 @@ class Steuerkanal:
                     anfrage = json.loads(roh.decode("utf-8"))
                     auftrag = _Auftrag(str(anfrage["befehl"]), dict(anfrage.get("args") or {}))
                 except (ValueError, KeyError, TypeError) as e:
-                    conn.send_bytes(json.dumps({"ok": False, "fehler": f"ungültige Anfrage: {e}"}).encode())
+                    conn.send_bytes(json.dumps({"ok": False, "fehler": tr("control.invalid_request_e", e=e)}).encode())
                     continue
                 self._auftraege.put(auftrag)
                 auftrag.fertig.wait()

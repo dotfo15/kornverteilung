@@ -586,6 +586,10 @@ TEXTE: dict[str, str] = {
         "„{datei}“ gespeichert",
     "ui.ai.source_attached_name":
         "Quelle an „{name}“ angehängt",
+    "ui.ai.history_entry":
+        "{zeit}  {aktion}",
+    "ui.ai.history_title":
+        "KI-Aktionen in diesem Fenster ({n})",
     # --- ui.ai_import
     "source.unchecked_ai_import":
         "ungeprüfter KI-Import",
@@ -669,4 +673,75 @@ TEXTE: dict[str, str] = {
     "ui.window.language": "Sprache",
     "ui.window.no_name": "(ohne Namen)",
     "ui.window.error_fehler": "Fehler: {fehler}",
+    # --- cmd, control, mcp (Meldungen an die KI)
+    "cmd.curve_not_found_ref":
+        "Kurve „{ref}“ nicht eindeutig gefunden. Vorhanden: {namen}",
+    "cmd.no_curves":
+        "keine",
+    "cmd.file_not_found_path":
+        "Datei nicht gefunden: {path}",
+    "cmd.source_file_not_found_path":
+        "Quelldatei nicht gefunden: {path}",
+    "cmd.user_kept_unsaved_changes":
+        "Der Benutzer hat das Verwerfen der ungespeicherten Änderungen abgebrochen.",
+    "cmd.not_opened":
+        "Nicht geöffnet (Fehler oder Abbruch im Sperr-Dialog).",
+    "cmd.datei_locked_by":
+        "„{datei}“ ist von {benutzer} auf {rechner} geöffnet.",
+    "cmd.no_writable_file":
+        "Das Projekt hat noch keine (beschreibbare) Datei: path angeben.",
+    "cmd.not_saved":
+        "Nicht gespeichert (Fehler oder Abbruch).",
+    "cmd.format_pdf_or_png":
+        "format muss pdf oder png sein.",
+    "cmd.unknown_header_fields":
+        "Unbekannte Kopfdaten: {falsch}. Erlaubt: {erlaubt}",
+    "cmd.id_import_fixed":
+        "id und import lassen sich nicht ändern.",
+    "cmd.last_curve_cannot_be_deleted":
+        "Die letzte Kurve lässt sich nicht löschen.",
+    "cmd.undo_in_window":
+        "Strg+Z im Fenster",
+    "cmd.no_envelope_name":
+        "Kein Körnungsband „{name}“.",
+    "cmd.keys_not_changeable_here":
+        "{falsch} hier nicht änderbar (Kurven: update_curve/add_curve, Bänder: set_envelope). Erlaubt: {erlaubt}",
+    "cmd.not_a_mixture_name":
+        "„{name}“ ist keine Mischkurve (update_curve mit art=mischung).",
+    "cmd.no_usable_envelope_name":
+        "Kein brauchbares Körnungsband „{name}“.",
+    "cmd.source_curve_without_distribution":
+        "Mindestens eine Ausgangskurve hat keine Kornverteilung.",
+    "cmd.kind_one_of":
+        "kind muss eines von {erlaubt} sein.",
+    "cmd.project_has_no_logo":
+        "Das Projekt hat kein Logo.",
+    "cmd.input_mode_one_of":
+        "input_mode muss eines von {erlaubt} sein.",
+    "cmd.unknown_command":
+        "Unbekannter Befehl „{befehl}“. Bekannt: {bekannt}",
+    "control.invalid_request_e":
+        "Ungültige Anfrage: {e}",
+    "control.window_pid_not_responding":
+        "Fenster {pid} antwortet nicht (wartet es auf eine Eingabe?).",
+    "control.unknown_error":
+        "unbekannter Fehler",
+    "mcp.exe_not_found_next_to_pfad":
+        "Kornverteilung.exe nicht gefunden neben {pfad}.",
+    "mcp.started_but_not_responding":
+        "Kornverteilung wurde gestartet, meldet sich aber nicht (Dialog offen?).",
+    "mcp.no_unique_window_for":
+        "Kein eindeutiges Fenster für „{window}“. Offen: {offen}",
+    "mcp.no_window_open":
+        "Kein Kornverteilung-Fenster offen.",
+    "mcp.several_windows_open":
+        "Mehrere Fenster offen; window angeben (pid oder Projektdatei) oder den Benutzer fragen. Offen: {offen}",
+    "mcp.window_pid_projekt_n_curves":
+        "pid {pid}: {projekt} ({n} Kurven{ungespeichert})",
+    "mcp.unsaved_project":
+        "ungespeichertes Projekt",
+    "mcp.unsaved_suffix":
+        ", ungespeichert",
+    "mcp.no_windows":
+        "keine",
 }
