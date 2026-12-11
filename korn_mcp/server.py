@@ -9,9 +9,9 @@ import anyio
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
-from gui import steuerung
+from laborkern.gui import steuerung
 
-from . import fenster
+from . import VERSION, fenster
 
 ANLEITUNG = """\
 Kornverteilung computes particle size distributions (sieving and hydrometer analysis, DIN EN ISO 17892-4) in a \
@@ -90,16 +90,6 @@ the user, or ask. Never silently fix.
 ENTWICKLUNG = not getattr(sys, "frozen", False)
 
 
-def _version() -> str:
-    # korn/version.py direkt lesen: „import korn“ lüde matplotlib
-    ns: dict = {}
-    try:
-        exec((Path(__file__).resolve().parent.parent / "korn" / "version.py").read_text(encoding="utf-8"), ns)
-    except OSError:
-        pass
-    return ns.get("__version__", "")
-
-
 HINWEIS_ENTWICKLUNG = """
 This is the DEVELOPMENT server: it runs from the source repository, and open_app starts the app from source. \
 Prefer the installed server "Kornverteilung MCP" for normal work unless the user asks for the development version.
@@ -107,7 +97,7 @@ Prefer the installed server "Kornverteilung MCP" for normal work unless the user
 
 mcp = MCPServer("kornverteilung-develop" if ENTWICKLUNG else "kornverteilung",
                 title="Kornverteilung MCP Develop" if ENTWICKLUNG else "Kornverteilung MCP",
-                version=_version(), instructions=ANLEITUNG + (HINWEIS_ENTWICKLUNG if ENTWICKLUNG else ""))
+                version=VERSION, instructions=ANLEITUNG + (HINWEIS_ENTWICKLUNG if ENTWICKLUNG else ""))
 
 
 def _client(ctx: Context | None) -> str:

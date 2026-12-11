@@ -10,26 +10,18 @@ Vorgabe an); das PDF kann als PDF/A-3b oder PDF/A-4f geschrieben werden (meta.pd
 from __future__ import annotations
 
 import datetime as dt
-import io
 from pathlib import Path
 
-from matplotlib.backends.backend_pdf import PdfPages
+from laborkern import export as _lk
+from laborkern.export import als_pdfa, daten_einbetten, pdf_schreiben, png_schreiben
+from laborkern.einbetten import pdfa_stufe
 
 from .berechnung import calc_all
 from .blatt import auto_title, draw_sheet, new_sheet_figure
 from .daten import anhaenge
-from .einbetten import PDFA_STUFEN, pdf_fertigstellen, pdfa_stufe, png_textfelder
-from .i18n import current, tr, use
+from .i18n import tr, use
 from .projekt import blatt_sprache
 from .protokoll import draw_report_pages
-from .version import __version__
-
-PROGRAMM = "Kornverteilung"
-NORM = "DIN EN ISO 17892-4"
-
-
-def programm() -> str:
-    return f"{PROGRAMM} {__version__}"
 
 
 def dokument_info(project: dict, results: list, jetzt: dt.datetime | None = None) -> dict:
@@ -40,27 +32,8 @@ def dokument_info(project: dict, results: list, jetzt: dt.datetime | None = None
     titel = " – ".join(x for x in (tr("common.determination_of_particle_size_distribution"), auto_title(project, results), nr) if x)
     thema = " – ".join(x for x in (tr("common.according_to_din_en_iso_17892"), bv) if x)
     kurven = [k.get("name") or "" for k, r in zip(project.get("kurven", []), results) if r is not None]
-    stich = [x for x in (NORM, nr, bv, g("entnahmestelle"), g("entnahmetiefe"), *kurven) if x]
-    return {
-        "Title": titel,
-        "Author": g("ausgefuehrt_durch"),
-        "Subject": thema,
-        "Keywords": "; ".join(stich),
-        "Creator": programm(),
-        "Producer": f"{programm()} (matplotlib, PyMuPDF)",
-        "Language": current(),
-        "Date": (jetzt or dt.datetime.now().astimezone()).replace(microsecond=0),
-    }
-
-
-def daten_einbetten(project: dict) -> bool:
-    """Projekt und Ergebnisse in PDF/PNG einbetten (Vorgabe: ja)."""
-    return bool((project.get("meta") or {}).get("daten_einbetten", True))
-
-
-def als_pdfa(project: dict) -> str:
-    """PDF/A-Stufe des Projekts: "" (Vorgabe), "3b" oder "4f"."""
-    return pdfa_stufe((project.get("meta") or {}).get("pdfa"))
+    return _lk.dokument_info(titel, thema, g("ausgefuehrt_durch"),
+                             [nr, bv, g("entnahmestelle"), g("entnahmetiefe"), *kurven], jetzt)
 
 
 def _anhaenge(path, project, results, info, einbetten, quellen_getrennt=True):
@@ -68,13 +41,6 @@ def _anhaenge(path, project, results, info, einbetten, quellen_getrennt=True):
         return []
     return anhaenge(project, results, info, projekt_name=(Path(path).stem or "projekt") + ".korn",
                     quellen_getrennt=quellen_getrennt)
-
-
-def _png_meta(info: dict) -> dict:
-    m = {"Title": info["Title"], "Author": info["Author"], "Description": info["Subject"],
-         "Keywords": info["Keywords"], "Software": info["Creator"],
-         "Creation Time": info["Date"].isoformat(), "Language": info["Language"]}
-    return {k: v for k, v in m.items() if v}
 
 
 def export_pdf(path, project: dict, einbetten: bool | None = None, pdfa: str | bool | None = None) -> None:
@@ -88,12 +54,7 @@ def export_pdf(path, project: dict, einbetten: bool | None = None, pdfa: str | b
         draw_sheet(fig, project, results)
         pages = draw_report_pages(project, results)
         info = dokument_info(project, results)
-    buf = io.BytesIO()
-    with PdfPages(buf) as pdf:
-        pdf.savefig(fig)
-        for f in pages:
-            pdf.savefig(f)
-    pdf_fertigstellen(buf.getvalue(), path, info, _anhaenge(path, project, results, info, einbetten), pdfa)
+    pdf_schreiben(path, [fig, *pages], info, _anhaenge(path, project, results, info, einbetten), pdfa)
 
 
 def export_png(path, project: dict, dpi=200, einbetten: bool | None = None) -> None:
@@ -103,5 +64,4 @@ def export_png(path, project: dict, dpi=200, einbetten: bool | None = None) -> N
         results = calc_all(project)
         draw_sheet(fig, project, results)
         info = dokument_info(project, results)
-    meta = _png_meta(info) | png_textfelder(_anhaenge(path, project, results, info, einbetten, quellen_getrennt=False))
-    fig.savefig(path, dpi=dpi, metadata=meta)
+    png_schreiben(path, fig, info, _anhaenge(path, project, results, info, einbetten, quellen_getrennt=False), dpi)

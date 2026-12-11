@@ -6,9 +6,9 @@ from tkinter import ttk
 
 import korn
 
-from .sprache import T
-from .stil import Section, hint
-from .widgets import LibraryBar, Scrollable, field
+from laborkern.gui.sprache import T
+from laborkern.gui.stil import Section, hint
+from laborkern.gui.widgets import LibraryBar, Scrollable, field
 
 DEFAULTS = {key: default for key, _, default in korn.ARAEOMETER_FIELDS}
 

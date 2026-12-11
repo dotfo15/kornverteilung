@@ -17,11 +17,11 @@ import korn
 from korn import pruefung, quellen
 from korn.daten import ergebnis_daten
 from korn.export import dokument_info
-from korn.sperre import Gesperrt
+from laborkern.sperre import Gesperrt
 
-from . import einstellungen, sprache
+from laborkern.gui import einstellungen, sprache
 from .kurve import zahl
-from .sprache import T
+from laborkern.gui.sprache import T
 
 BIBLIOTHEKEN = ("siebsaetze", "araeometer", "baender")
 EINGABEARTEN = {"masses": "masse", "cumulative_masses": "summe", "percent_retained": "prozent",

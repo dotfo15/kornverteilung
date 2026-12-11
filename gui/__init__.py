@@ -1,27 +1,22 @@
-"""Tkinter-Oberfläche mit Live-Vorschau.
+"""Tkinter-Oberfläche mit Live-Vorschau (Grundgerüst aus laborkern.gui).
 
 Module:
-    fenster        Hauptfenster (Werkzeugleiste, Reiter, Vorschau, Dateien)
+    fenster        Hauptfenster (Reiter, Kurven, Quelldokumente; Rest in laborkern.gui.fenster)
     kopfdaten      Reiter Kopfdaten mit Logo
     araeometer     Reiter Aräometer
     baender        Reiter Körnungsbänder
     kurve          Reiter je Kurve
-    widgets        Scrollrahmen, Eingabetabelle, gespeicherte Listen
     anpassung      Dialog: Mischungsanteile für ein Körnungsband
-    sperre         Dialog: Projekt ist schon von einem anderen Programm geöffnet
-    steuerung      Steuerkanal: andere Programme (MCP-Server korn_mcp) bedienen ein Fenster
     befehle        Befehle des Steuerkanals (Lesen, Bearbeiten, Import mit Prüfung und Quelle)
-    verlauf        Rückgängig/Wiederholen über Projekt-Schnappschüsse
-    wiederherstellung  Wiederherstellungskopien und Dialog nach einem Absturz
-    stil           Schriften, Farben, Tiefstellung, Auswahl mit übersetzten Texten
-    sprache        Sprache der Oberfläche (T)
-    einstellungen  Einstellungsdatei (Standardlogo, Siebsätze, Aräometer, Bänder)
+    ki_import      Hinweis zu KI-Importen im Kurvenreiter
+Allgemeine Bausteine (Einstellungen, Sprache, Stil, Widgets, Verlauf, Wiederherstellung, Sperre, Update,
+Steuerkanal) liegen in laborkern.gui.
 """
 from pathlib import Path
 
 
 def __getattr__(name):
-    # Fenster erst bei Bedarf laden: der MCP-Server braucht nur gui.steuerung, ohne Tk und matplotlib
+    # Fenster erst bei Bedarf laden: der MCP-Server braucht nur den Steuerkanal, ohne Tk und matplotlib
     if name == "App":
         from .fenster import App
         return App
@@ -29,31 +24,12 @@ def __getattr__(name):
 
 
 def run(path: Path | None = None) -> None:
-    """Programm starten. Beim Sprachwechsel wird das Fenster mit demselben Projekt neu aufgebaut.
-    Der Steuerkanal (gui/steuerung.py) gilt für den ganzen Prozess und wird an jedes neue Fenster gebunden."""
-    from . import sprache
+    """Programm starten (laborkern.gui.run mit dem Steuerkanal für den MCP-Server korn_mcp)."""
+    import laborkern.gui
+
     from .befehle import ausfuehren
     from .fenster import App
-    from .steuerung import Steuerkanal
-    try:
-        kanal = Steuerkanal(ausfuehren)
-    except OSError:
-        kanal = None                  # ohne Steuerkanal weiterlaufen (KI-Zugriff dann nicht möglich)
-    state = None
-    try:
-        while True:
-            sprache.init(state["lang"] if state else None)
-            app = App(None if state else path, state)
-            if kanal:
-                kanal.binden(app)
-            app.mainloop()
-            state = app.restart_state
-            if state is None:
-                app.freigeben()           # Sperrdatei des Projekts löschen
-                break
-    finally:
-        if kanal:
-            kanal.schliessen()
+    laborkern.gui.run(App, path, ausfuehren)
 
 
 __all__ = ["App", "run"]

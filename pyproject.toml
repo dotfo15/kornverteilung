@@ -1,8 +1,9 @@
 [project]
 name = "kornverteilung"
-version = "0.5.0b3"
+version = "0.6.0b1"
 requires-python = ">=3.13"
 dependencies = [
+    "laborkern",
     "matplotlib>=3.8",
     "mcp>=2.3.0",
     "numpy>=1.26",
@@ -15,6 +16,11 @@ dev = [
     "pyinstaller>=6.22.3",
     "pytest>=9.2.0",
 ]
+
+[tool.uv.sources]
+laborkern = { git = "https://github.com/dotfo15/laborkern", tag = "v0.1.0" }
+# Entwicklung mit laborkern als Nachbarordner stattdessen:
+# laborkern = { path = "../laborkern", editable = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

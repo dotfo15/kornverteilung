@@ -6,7 +6,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _settings_tmp(tmp_path, monkeypatch):
-    from gui import einstellungen
+    from laborkern.gui import einstellungen
     monkeypatch.setattr(einstellungen, "SETTINGS", tmp_path / "Kornverteilung" / "einstellungen.json")
     monkeypatch.delenv("KORNVERTEILUNG_GITHUB_TOKEN", raising=False)
 
@@ -16,7 +16,8 @@ def hauptfenster():
     """Ein Hauptfenster für alle GUI-Tests der Sitzung: Ein zweites Tk() nach destroy() findet unter Windows
     manchmal init.tcl nicht mehr. Ohne Anzeige werden die Tests übersprungen."""
     import tkinter as tk
-    from gui import fenster, sprache, update
+    from gui import fenster
+    from laborkern.gui import sprache, update
     update.Updater.check_on_startup = lambda self: None
     sprache.init("de")
     try:

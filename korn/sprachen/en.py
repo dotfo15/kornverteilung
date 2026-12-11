@@ -61,8 +61,6 @@ TEXTE: dict[str, str] = {
     "fit.source_curves_and_envelope_have_no": "Source curves and envelope have no common particle size range",
     "fit.smallest_distance_to_limit_abstand_pct": "; smallest distance to a limit {abstand} % (at d = {d} mm)",
     "fit.name_has_no_grading_curve": "“{name}” has no grading curve",
-    # --- logo
-    "logo.format_endung_is_not_supported_formate": "Format {endung} is not supported ({formate})",
     # --- mixture
     "mixture.c_n": "C{n}",
     "mixture.mixture_kurven_anteile": "Mixture {kurven} ({anteile})",
@@ -99,12 +97,6 @@ TEXTE: dict[str, str] = {
     "project.kornverteilung_project": "Kornverteilung project",
     "project.export_with_embedded_project_pdf_png": "Export with embedded project (PDF, PNG)",
     "project.older_projects_json": "Older projects (JSON)",
-    "project.file_was_saved_by_newer_program":
-        "The file was saved by a newer program version ({version}). Please update Kornverteilung (installed: "
-        "{installiert}).",
-    "project.file_contains_no_embedded_project_only":
-        "The file contains no embedded project. Only PDF and PNG files exported by Kornverteilung with "
-        "embedded data can be opened.",
     # --- report
     "report.calculation_stokes_law_d_18_h":
         "Calculation: Stokes' law, d = √(18·η·H_r / ((ρs−ρw)·g·t)); H_r = H + ½·(h − V_h/A_c); a = "
@@ -170,25 +162,8 @@ TEXTE: dict[str, str] = {
     # --- sheet
     "sheet.percentage_by_mass_of_particles_d": "Percentage by mass a of particles < d [%]",
     "sheet.particle_size_d_mm": "Particle size d [mm]",
-    "sheet.test_no": "Test no.",
-    "sheet.project": "Project",
-    "sheet.performed_by": "Performed by",
-    "sheet.on": "on",
-    "sheet.remark": "Remark",
-    "sheet.sampling_point": "Sampling point",
-    "sheet.station_m_right_of_axis": "Station [m right of axis]",
-    "sheet.sampling_depth_m_below_ground_level": "Sampling depth [m below ground level]",
-    "sheet.soil_type": "Soil type",
-    "sheet.sampling_method": "Sampling method",
-    "sheet.sampled_on": "Sampled on",
-    "sheet.sampled_by": "Sampled by",
     "sheet.sieve_sedimentation_analysis": "Sieve / sedimentation analysis",
     "sheet.wet_dry_sieving": "Wet / dry sieving",
-    "sheet.m_right_of_axis": "m right of axis",
-    "sheet.m_below_ground_level": "m below ground level",
-    "sheet.by": "by",
-    "sheet.station": "Station",
-    "sheet.sampling_depth": "Sampling depth",
     "sheet.curve_no": "Curve no.:",
     "sheet.method": "Method",
     "sheet.c_u_d_60_d_10": "$C_u = d_{60}/d_{10}$ / $C_c$ / Median",
@@ -217,7 +192,6 @@ TEXTE: dict[str, str] = {
     "ui.saved": "Saved",
     "ui.colour_dialog": "Colour…",
     "ui.sample_n": "Sample {n}",
-    "ui.save_as_dialog": "Save as…",
     "ui.evaluation_and_presentation": "Evaluation and presentation",
     "ui.vertical": "vertical",
     # --- ui.curve
@@ -360,144 +334,6 @@ TEXTE: dict[str, str] = {
     "ui.hydrometer.applies_to_all_curves_readings_as":
         "Applies to all curves. Readings as R = (ρ − 1)·1000, or directly as density (tick the box).",
     "ui.hydrometer.readings_are_densities_e_g_1": "Readings are densities (e.g. 1.0215)",
-    # --- ui.update
-    "ui.update.release_contains_no_setup_with_checksum": "The release contains no setup with a checksum.",
-    "ui.update.checksum_file_is_invalid": "The checksum file is invalid.",
-    "ui.update.checksum_of_downloaded_setup_does_not":
-        "The checksum of the downloaded setup does not match. The update was not installed.",
-    "ui.update.install_update": "Install update",
-    "ui.update.app_will_close_for_update_and":
-        "The app will close for the update and restart afterwards.\n\nSave the current project first?",
-    "ui.update.update_available": "Update available",
-    "ui.update.updates": "Updates",
-    "ui.update.this_kornverteilung_runs_from_source_code":
-        "This Kornverteilung runs from source code and cannot update itself. The release page will be opened.",
-    "ui.update.update_now": "Update now",
-    "ui.update.no_connection_to_github_fehler": "No connection to GitHub:\n{fehler}",
-    "ui.update.kornverteilung_version_is_up_to_date": "Kornverteilung {version} is up to date.",
-    "ui.update.update": "Update",
-    "ui.update.update_could_not_be_downloaded_fehler":
-        "The update could not be downloaded:\n{fehler}\n\nThe release page will be opened.",
-    "ui.update.without_token_only_public_releases_are": "Without a token only public releases are visible.",
-    "ui.update.no_release_found_or_no_access": "No release found or no access (HTTP {code}).",
-    "ui.update.while_repository_is_private_updates_only":
-        "While the repository is private, updates only become visible once it is published.",
-    "ui.update.downloading_update_version_dialog": "Downloading update {version} …",
-    "ui.update.kornverteilung_version_is_available_installed_installiert":
-        "Kornverteilung {version} is available (installed: {installiert}).",
-    "ui.update.check_for_updates_automatically_at_startup": "Check for updates automatically at startup",
-    "ui.update.open_release_page": "Open release page",
-    "ui.update.skip_this_version": "Skip this version",
-    "ui.update.later": "Later",
-    "ui.update.changes": "Changes:",
-    # --- ui.widgets
-    "ui.widgets.name": "Name:",
-    "ui.widgets.remove_name_from_list": "Remove “{name}” from the list?",
-    "ui.widgets.overwrite_name": "Overwrite “{name}”?",
-    "ui.widgets.could_not_be_saved_fehler": "Could not be saved:\n{fehler}",
-    "ui.widgets.add_row": "+ Row",
-    "ui.widgets.paste_from_excel": "Paste from Excel",
-    "ui.widgets.clear": "Clear",
-    "ui.widgets.load": "Load",
-    "ui.widgets.delete": "Delete",
-    # --- ui.lock
-    "ui.lock.title":
-        "Project already open",
-    "ui.lock.held_by":
-        "“{datei}” is open by {benutzer} on {rechner} since {seit} ({programm}).",
-    "ui.lock.explain":
-        "If both edit at the same time, whoever saves last overwrites the other's changes. Opened read-only, the project can only be saved under a new name. The lock disappears by itself as soon as the other program closes the file or exits.",
-    "ui.lock.open_read_only":
-        "Open read-only",
-    "ui.lock.edit_anyway":
-        "Edit anyway",
-    "ui.lock.cancel":
-        "Cancel",
-    "ui.lock.read_only":
-        "read-only",
-    "ui.lock.not_locked":
-        "not locked",
-    "ui.lock.read_only_status":
-        "Opened read-only. Use “Save as…” to save.",
-    "ui.lock.unlocked_status":
-        "⚠  Opened without lock: {benutzer} on {rechner} also has the file open.",
-    "ui.lock.no_lock_status":
-        "⚠  Project not locked (lock file could not be created: {fehler}).",
-    "ui.lock.save_title":
-        "Save",
-    "ui.lock.save_while_held":
-        "“{datei}” is open by {benutzer} on {rechner} since {seit} ({programm}).\n\nSave anyway? Their changes will be lost if they save afterwards.",
-    "ui.lock.target_held":
-        "“{datei}” is open by {benutzer} on {rechner} since {seit} ({programm}) and cannot be overwritten. Please choose another name.",
-    # --- ui.recent
-    "ui.recent.recent":
-        "Recent",
-    "ui.recent.empty":
-        "(no projects yet)",
-    "ui.recent.clear":
-        "Clear list",
-    "ui.recent.missing":
-        "“{datei}” no longer exists. It is removed from the list.",
-    # --- ui.recovery
-    "ui.recovery.title":
-        "Recover project",
-    "ui.recovery.intro":
-        "Kornverteilung was not closed properly. These unsaved changes were backed up:",
-    "ui.recovery.explain":
-        "A recovered project counts as unsaved; only “Save” writes it to the project file. “Later” keeps the copies until the next start.",
-    "ui.recovery.restore":
-        "Recover",
-    "ui.recovery.discard":
-        "Discard",
-    "ui.recovery.later":
-        "Later",
-    "ui.recovery.saved_at":
-        "backed up {zeit}",
-    "ui.recovery.discard_confirm":
-        "Permanently delete the backed-up changes to “{name}” from {zeit}?",
-    "ui.recovery.untitled":
-        "Untitled project",
-    "ui.recovery.restored_status":
-        "Changes from {zeit} recovered. Save to keep them.",
-    # --- ui.undo
-    "ui.undo.undo":
-        "↶ Undo",
-    "ui.undo.redo":
-        "↷ Redo",
-    "ui.undo.nothing_to_undo":
-        "Nothing to undo.",
-    "ui.undo.nothing_to_redo":
-        "Nothing to redo.",
-    # --- ui.unsaved
-    "ui.unsaved.title":
-        "Unsaved changes",
-    "ui.unsaved.save_changes":
-        "Save changes to “{name}”?",
-    "ui.unsaved.save_failed":
-        "“{datei}” could not be saved:\n{fehler}",
-    # --- ui.update (Fortschritt)
-    "ui.update.installing_update":
-        "Installing update",
-    "ui.update.connecting":
-        "Connecting …",
-    "ui.update.app_closes_after_download":
-        "After the download, Kornverteilung closes, installs the update and restarts.",
-    "ui.update.cancel_download":
-        "Cancel",
-    "ui.update.downloaded_of_total":
-        "{geladen} of {gesamt} MB ({prozent} %)",
-    "ui.update.downloaded_mb":
-        "{geladen} MB downloaded",
-    "ui.update.cancelling":
-        "Cancelling …",
-    "ui.update.starting_installation":
-        "Starting installation …",
-    "ui.update.download_verified":
-        "Download complete, checksum verified.",
-    "ui.update.app_closes_now":
-        "Kornverteilung closes now and restarts after the installation.",
-    "ui.update.update_cancelled":
-        "Update cancelled.",
     # --- check
     "check.sieve_size_invalid":
         "Sieve without a valid size.",
@@ -547,8 +383,6 @@ TEXTE: dict[str, str] = {
     "source.read_by_from_description_on":
         "read by {leser} from {quelle} on {datum}",
     # --- ui.ai
-    "ui.ai.status_prefix":
-        "AI: {aktion} ({zeit})",
     "ui.ai.curve_added_name":
         "curve “{name}” added",
     "ui.ai.curve_changed_name":
@@ -583,10 +417,6 @@ TEXTE: dict[str, str] = {
         "“{datei}” saved",
     "ui.ai.source_attached_name":
         "source attached to “{name}”",
-    "ui.ai.history_entry":
-        "{zeit}  {aktion}",
-    "ui.ai.history_title":
-        "AI actions in this window ({n})",
     # --- ui.ai_import
     "source.unchecked_ai_import":
         "unchecked AI import",
@@ -622,24 +452,6 @@ TEXTE: dict[str, str] = {
         "Scans and PDF",
     "ui.ai_import.all_files":
         "All files",
-    # --- ui.update (pre-release)
-    "ui.update.pre_release":
-        "Pre-release",
-    "ui.update.pre_release_available":
-        "Pre-release available",
-    "ui.update.pre_release_version_is_available_installed":
-        "Pre-release {version} is available (installed: {installiert}).",
-    "ui.update.pre_release_warning":
-        "A pre-release is meant for testing and may contain errors. Projects saved with it may not open in older versions. Pre-releases are only offered by “Check for updates…”, never at startup.",
-    "ui.update.really_install_pre_release":
-        "Really install pre-release {version}?\n\nIt replaces the installed version {installiert}. To go back to a stable version, run its setup from the release page.",
-    # --- ui.update (choice)
-    "ui.update.choose_version_installed":
-        "Which version should be installed? (installed: {installiert})",
-    "ui.update.choice_stable":
-        "Version {version} (stable)",
-    "ui.update.choice_pre_release":
-        "Pre-release {version} (for testing)",
     # --- ui.window
     "ui.window.test_sheet": "Test sheet",
     "ui.window.calculation_report": "Calculation report",
@@ -652,24 +464,10 @@ TEXTE: dict[str, str] = {
     "ui.window.please_select_tab_of_curve_to": "Please select the tab of the curve to delete first.",
     "ui.window.last_curve_cannot_be_deleted": "The last curve cannot be deleted.",
     "ui.window.it_is_component_of_kurven_its": "It is a component of {kurven}; its share there will be dropped.",
-    "ui.window.pdf_saved_datei": "PDF saved: {datei}",
-    "ui.window.png_saved_datei": "PNG saved: {datei}",
-    "ui.window.new": "New",
-    "ui.window.open_dialog": "Open…",
-    "ui.window.save": "Save",
-    "ui.window.export_pdf_dialog": "Export PDF…",
-    "ui.window.export_png_dialog": "Export PNG…",
     "ui.window.add_curve": "+ Curve",
     "ui.window.copy_curve": "Copy curve",
     "ui.window.delete_name_with_all_its_data": "Delete “{name}” with all its data?",
-    "ui.window.project_taken_from_datei_use_save": "Project taken from “{datei}”. Use “Save as…” to save it.",
-    "ui.window.open": "Open",
-    "ui.window.file_could_not_be_read_fehler": "The file could not be read:\n{fehler}",
-    "ui.window.view": "View",
-    "ui.window.check_for_updates_dialog": "Check for updates…",
-    "ui.window.language": "Language",
     "ui.window.no_name": "(no name)",
-    "ui.window.error_fehler": "Error: {fehler}",
     # --- cmd, control, mcp (messages to the AI)
     "cmd.curve_not_found_ref":
         "Curve “{ref}” not found or not unique. Available: {namen}",
@@ -717,28 +515,6 @@ TEXTE: dict[str, str] = {
         "input_mode must be one of {erlaubt}.",
     "cmd.unknown_command":
         "Unknown command “{befehl}”. Known: {bekannt}",
-    "control.invalid_request_e":
-        "Invalid request: {e}",
-    "control.window_pid_not_responding":
-        "Window {pid} does not respond (is it waiting for input?).",
-    "control.unknown_error":
-        "unknown error",
-    "mcp.exe_not_found_next_to_pfad":
-        "Kornverteilung.exe not found next to {pfad}.",
-    "mcp.started_but_not_responding":
-        "Kornverteilung was started but does not respond (dialog open?).",
-    "mcp.no_unique_window_for":
-        "No unique window for “{window}”. Open: {offen}",
-    "mcp.no_window_open":
-        "No Kornverteilung window open.",
-    "mcp.several_windows_open":
-        "Several windows open; give window (pid or project file) or ask the user. Open: {offen}",
     "mcp.window_pid_projekt_n_curves":
         "pid {pid}: {projekt} ({n} curves{ungespeichert})",
-    "mcp.unsaved_project":
-        "unsaved project",
-    "mcp.unsaved_suffix":
-        ", unsaved",
-    "mcp.no_windows":
-        "none",
 }

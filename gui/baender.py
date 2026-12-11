@@ -7,9 +7,9 @@ from tkinter import colorchooser, messagebox, ttk
 import korn
 
 from .ki_import import KiImport
-from .sprache import T
-from .stil import Choice, Section, hint
-from .widgets import LibraryBar, Scrollable, Table, field
+from laborkern.gui.sprache import T
+from laborkern.gui.stil import Choice, Section, hint
+from laborkern.gui.widgets import LibraryBar, Scrollable, Table, field
 
 
 class BandFrame(Section):

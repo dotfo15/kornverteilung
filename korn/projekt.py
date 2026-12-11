@@ -1,11 +1,13 @@
-"""Projektdatei: lesbares JSON mit eigener Endung .korn (ältere .json-Projekte lassen sich weiter öffnen)."""
+"""Projektdatei: lesbares JSON mit eigener Endung .korn (ältere .json-Projekte lassen sich weiter öffnen).
+Lesen und Schreiben über laborkern.projekt; hier Format und Dateitypen von Kornverteilung."""
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
-from .i18n import N_, sprache_ok, tr
-from .version import __version__
+from laborkern import projekt as _lk
+from laborkern.projekt import EXPORT_EXTS, blatt_sprache
+
+from .i18n import N_
 
 PROJEKT_EXT = ".korn"
 PROJEKT_FORMAT = 2      # höchstes lesbares Format; erhöhen, wenn sich der Aufbau der Datei ändert
@@ -15,36 +17,21 @@ PROJEKT_FORMAT = 2      # höchstes lesbares Format; erhöhen, wenn sich der Auf
 PROJEKT_FILETYPES = [(N_("project.kornverteilung_project"), "*" + PROJEKT_EXT),
                      (N_("project.export_with_embedded_project_pdf_png"), "*.pdf *.png"),
                      (N_("project.older_projects_json"), "*.json"), (N_("common.all_files"), "*.*")]
-EXPORT_EXTS = (".pdf", ".png")      # exportierte Formblätter, aus denen sich das Projekt wieder öffnen lässt
 
-
-def blatt_sprache(project: dict) -> str:
-    """Sprache von Formblatt und Protokoll (meta.sprache: "de" | "en"; fehlt oder unbekannt -> "de")."""
-    return sprache_ok((project.get("meta") or {}).get("sprache"))
+__all__ = ["EXPORT_EXTS", "PROJEKT_EXT", "PROJEKT_FILETYPES", "PROJEKT_FORMAT", "blatt_sprache", "load_project",
+           "project_bytes", "save_project"]
 
 
 def load_project(path) -> dict:
     """.korn/.json, oder ein exportiertes PDF/PNG mit eingebettetem Projekt."""
-    if Path(path).suffix.lower() in EXPORT_EXTS:
-        from .einbetten import projekt_aus_export
-        data = projekt_aus_export(path)
-        if data is None:
-            raise ValueError(tr("project.file_contains_no_embedded_project_only"))
-    else:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
-    fmt = data.get("format", 1)
-    if not isinstance(fmt, int) or fmt > PROJEKT_FORMAT:
-        raise ValueError(tr("project.file_was_saved_by_newer_program",
-                            version=data.get("programmversion", "?"), installiert=__version__))
-    return data
+    from .quellen import aus_export
+    return _lk.load_project(path, PROJEKT_FORMAT, aus_export)
 
 
 def project_bytes(project: dict) -> bytes:
     """Inhalt einer .korn-Datei (auch zum Einbetten in PDF und PNG)."""
     from .quellen import hat_ki_angaben
-    data = {"format": 2 if hat_ki_angaben(project) else 1, "programmversion": __version__,
-            **{k: v for k, v in project.items() if k not in ("format", "programmversion")}}
-    return json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+    return _lk.project_bytes(project, 2 if hat_ki_angaben(project) else 1)
 
 
 def save_project(path, project: dict) -> None:

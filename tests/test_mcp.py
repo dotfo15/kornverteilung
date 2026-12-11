@@ -43,11 +43,11 @@ def test_stdio_werkzeuge_und_ressourcen():
 @pytest.mark.skipif(sys.platform != "win32" and not os.environ.get("DISPLAY"),
                     reason="ohne Anzeige startet kein Fenster")
 def test_mcp_steuert_fenster(tmp_path):
-    from gui import steuerung
+    from laborkern.gui import steuerung
     from korn_mcp.server import mcp
     code = (f"import sys; sys.path.insert(0, {str(ROOT)!r})\n"
             "from pathlib import Path\n"
-            "from gui import einstellungen, update\n"
+            "import korn.version\nfrom laborkern.gui import einstellungen, update\n"
             f"einstellungen.SETTINGS = Path({str(tmp_path)!r}) / 'e.json'\n"
             "update.Updater.check_on_startup = lambda self: None\n"
             "import gui; gui.run(None)\n")

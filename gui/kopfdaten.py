@@ -8,13 +8,13 @@ from tkinter import filedialog, messagebox, ttk
 
 import korn
 
-from .einstellungen import load_settings, save_settings
+from laborkern.gui.einstellungen import load_settings, save_settings
 from korn.i18n import SPRACHEN
 
-from . import sprache
-from .sprache import T
-from .stil import Choice, Section, hint
-from .widgets import Scrollable, field
+from laborkern.gui import sprache
+from laborkern.gui.sprache import T
+from laborkern.gui.stil import Choice, Section, hint
+from laborkern.gui.widgets import Scrollable, field
 
 META_DEFAULTS = {"kf_verfahren": "Beyer", "achse_bis": "100"}
 # gespeicherte Werte (deutsch, Projektdatei, unverändert) -> Anzeigetext (Slug)

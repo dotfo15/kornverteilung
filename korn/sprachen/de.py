@@ -1,4 +1,4 @@
-"""Deutsch (Standardsprache). Schlüssel: englische Slugs „bereich.text“, siehe korn/i18n.py."""
+"""Deutsch (Standardsprache). Schlüssel: englische Slugs „bereich.text“, siehe korn/i18n.py; allgemeine Texte in laborkern/sprachen."""
 TEXTE: dict[str, str] = {
     # --- calc
     "calc.plastic_limit_greater_than_liquid_limit": "Ausrollgrenze größer als Fließgrenze",
@@ -59,8 +59,6 @@ TEXTE: dict[str, str] = {
     "fit.source_curves_and_envelope_have_no": "Ausgangskurven und Band haben keinen gemeinsamen Korngrößenbereich",
     "fit.smallest_distance_to_limit_abstand_pct": "; kleinster Abstand zu einer Grenze {abstand} % (bei d = {d} mm)",
     "fit.name_has_no_grading_curve": "„{name}“ hat keine Körnungslinie",
-    # --- logo
-    "logo.format_endung_is_not_supported_formate": "Format {endung} wird nicht unterstützt ({formate})",
     # --- mixture
     "mixture.c_n": "K{n}",
     "mixture.mixture_kurven_anteile": "Mischung {kurven} ({anteile})",
@@ -97,12 +95,6 @@ TEXTE: dict[str, str] = {
     "project.kornverteilung_project": "Kornverteilung-Projekt",
     "project.export_with_embedded_project_pdf_png": "Export mit eingebettetem Projekt (PDF, PNG)",
     "project.older_projects_json": "Ältere Projekte (JSON)",
-    "project.file_was_saved_by_newer_program":
-        "Die Datei stammt aus einer neueren Programmversion ({version}). Bitte Kornverteilung aktualisieren "
-        "(installiert: {installiert}).",
-    "project.file_contains_no_embedded_project_only":
-        "Die Datei enthält kein eingebettetes Projekt. Nur PDF- und PNG-Dateien, die Kornverteilung mit "
-        "eingebetteten Daten exportiert hat, lassen sich öffnen.",
     # --- report
     "report.calculation_stokes_law_d_18_h":
         "Berechnung: Stokes-Gesetz, d = √(18·η·H_r / ((ρs−ρw)·g·t)); H_r = H + ½·(h − V_h/A_c); a = "
@@ -169,25 +161,8 @@ TEXTE: dict[str, str] = {
     # --- sheet
     "sheet.percentage_by_mass_of_particles_d": "Massenanteile a der Körner < d der Gesamtmenge [%]",
     "sheet.particle_size_d_mm": "Korndurchmesser d [mm]",
-    "sheet.test_no": "Prüfungs-Nr.",
-    "sheet.project": "Bauvorhaben",
-    "sheet.performed_by": "Ausgeführt durch",
-    "sheet.on": "am",
-    "sheet.remark": "Bemerkung",
-    "sheet.sampling_point": "Entnahmestelle",
-    "sheet.station_m_right_of_axis": "Station [m rechts der Achse]",
-    "sheet.sampling_depth_m_below_ground_level": "Entnahmetiefe [m unter GOK]",
-    "sheet.soil_type": "Bodenart",
-    "sheet.sampling_method": "Art der Entnahme",
-    "sheet.sampled_on": "Entnahme am",
-    "sheet.sampled_by": "Entnahme durch",
     "sheet.sieve_sedimentation_analysis": "Sieb-/Sedimentationsanalyse",
     "sheet.wet_dry_sieving": "Naß-/Trockensiebung",
-    "sheet.m_right_of_axis": "m rechts der Achse",
-    "sheet.m_below_ground_level": "m unter GOK",
-    "sheet.by": "durch",
-    "sheet.station": "Station",
-    "sheet.sampling_depth": "Entnahmetiefe",
     "sheet.curve_no": "Kurve Nr.:",
     "sheet.method": "Arbeitsweise",
     "sheet.c_u_d_60_d_10": "$C_u = d_{60}/d_{10}$ / $C_c$ / Median",
@@ -217,7 +192,6 @@ TEXTE: dict[str, str] = {
     "ui.saved": "Gespeichert",
     "ui.colour_dialog": "Farbe…",
     "ui.sample_n": "Probe {n}",
-    "ui.save_as_dialog": "Speichern unter…",
     "ui.evaluation_and_presentation": "Auswertung und Darstellung",
     "ui.vertical": "senkrecht",
     # --- ui.curve
@@ -363,146 +337,6 @@ TEXTE: dict[str, str] = {
     "ui.hydrometer.applies_to_all_curves_readings_as":
         "Gilt für alle Kurven. Ablesungen als R = (ρ − 1)·1000 oder direkt als Dichte (Häkchen setzen).",
     "ui.hydrometer.readings_are_densities_e_g_1": "Ablesungen sind Dichten (z. B. 1,0215)",
-    # --- ui.update
-    "ui.update.release_contains_no_setup_with_checksum": "Das Release enthält kein Setup mit Prüfsumme.",
-    "ui.update.checksum_file_is_invalid": "Die Prüfsummendatei ist ungültig.",
-    "ui.update.checksum_of_downloaded_setup_does_not":
-        "Die Prüfsumme des geladenen Setups stimmt nicht. Das Update wurde nicht installiert.",
-    "ui.update.install_update": "Update installieren",
-    "ui.update.app_will_close_for_update_and":
-        "Die App wird für das Update geschlossen und danach neu gestartet.\n\nVorher das aktuelle Projekt "
-        "speichern?",
-    "ui.update.update_available": "Update verfügbar",
-    "ui.update.updates": "Updates",
-    "ui.update.this_kornverteilung_runs_from_source_code":
-        "Diese Kornverteilung läuft aus dem Quellcode und kann sich nicht selbst aktualisieren. Die "
-        "Release-Seite wird geöffnet.",
-    "ui.update.update_now": "Jetzt aktualisieren",
-    "ui.update.no_connection_to_github_fehler": "Keine Verbindung zu GitHub:\n{fehler}",
-    "ui.update.kornverteilung_version_is_up_to_date": "Kornverteilung {version} ist aktuell.",
-    "ui.update.update": "Update",
-    "ui.update.update_could_not_be_downloaded_fehler":
-        "Das Update konnte nicht geladen werden:\n{fehler}\n\nDie Release-Seite wird geöffnet.",
-    "ui.update.without_token_only_public_releases_are": "Ohne Token sind nur öffentliche Releases sichtbar.",
-    "ui.update.no_release_found_or_no_access": "Kein Release gefunden oder kein Zugriff (HTTP {code}).",
-    "ui.update.while_repository_is_private_updates_only":
-        "Ist das Repository noch privat, sind Updates erst nach der Veröffentlichung sichtbar.",
-    "ui.update.downloading_update_version_dialog": "Update {version} wird geladen …",
-    "ui.update.kornverteilung_version_is_available_installed_installiert":
-        "Kornverteilung {version} ist verfügbar (installiert: {installiert}).",
-    "ui.update.check_for_updates_automatically_at_startup": "Beim Start automatisch nach Updates suchen",
-    "ui.update.open_release_page": "Release-Seite öffnen",
-    "ui.update.skip_this_version": "Diese Version überspringen",
-    "ui.update.later": "Später",
-    "ui.update.changes": "Änderungen:",
-    # --- ui.widgets
-    "ui.widgets.name": "Name:",
-    "ui.widgets.remove_name_from_list": "„{name}“ aus der Liste löschen?",
-    "ui.widgets.overwrite_name": "„{name}“ überschreiben?",
-    "ui.widgets.could_not_be_saved_fehler": "Konnte nicht gespeichert werden:\n{fehler}",
-    "ui.widgets.add_row": "+ Zeile",
-    "ui.widgets.paste_from_excel": "Aus Excel einfügen",
-    "ui.widgets.clear": "Leeren",
-    "ui.widgets.load": "Laden",
-    "ui.widgets.delete": "Löschen",
-    # --- ui.lock
-    "ui.lock.title":
-        "Projekt bereits geöffnet",
-    "ui.lock.held_by":
-        "„{datei}“ ist geöffnet von {benutzer} auf {rechner} seit {seit} ({programm}).",
-    "ui.lock.explain":
-        "Bearbeiten beide gleichzeitig, überschreibt beim Speichern einer die Änderungen des anderen. Schreibgeschützt geöffnet lässt sich das Projekt nur unter neuem Namen speichern. Die Sperre verschwindet von selbst, sobald das andere Programm die Datei schließt oder beendet wird.",
-    "ui.lock.open_read_only":
-        "Schreibgeschützt öffnen",
-    "ui.lock.edit_anyway":
-        "Trotzdem bearbeiten",
-    "ui.lock.cancel":
-        "Abbrechen",
-    "ui.lock.read_only":
-        "schreibgeschützt",
-    "ui.lock.not_locked":
-        "nicht gesperrt",
-    "ui.lock.read_only_status":
-        "Schreibgeschützt geöffnet. Zum Speichern „Speichern unter…“ wählen.",
-    "ui.lock.unlocked_status":
-        "⚠  Ohne Sperre geöffnet: {benutzer} auf {rechner} hat die Datei ebenfalls offen.",
-    "ui.lock.no_lock_status":
-        "⚠  Projekt nicht gesperrt (Sperrdatei nicht anlegbar: {fehler}).",
-    "ui.lock.save_title":
-        "Speichern",
-    "ui.lock.save_while_held":
-        "„{datei}“ ist geöffnet von {benutzer} auf {rechner} seit {seit} ({programm}).\n\nTrotzdem speichern? Dessen Änderungen gehen verloren, wenn es danach ebenfalls speichert.",
-    "ui.lock.target_held":
-        "„{datei}“ ist geöffnet von {benutzer} auf {rechner} seit {seit} ({programm}) und kann nicht überschrieben werden. Bitte einen anderen Namen wählen.",
-    # --- ui.recent
-    "ui.recent.recent":
-        "Zuletzt",
-    "ui.recent.empty":
-        "(noch keine Projekte)",
-    "ui.recent.clear":
-        "Liste leeren",
-    "ui.recent.missing":
-        "„{datei}“ gibt es nicht mehr. Es wird aus der Liste entfernt.",
-    # --- ui.recovery
-    "ui.recovery.title":
-        "Projekt wiederherstellen",
-    "ui.recovery.intro":
-        "Kornverteilung wurde nicht regulär beendet. Diese ungespeicherten Änderungen wurden gesichert:",
-    "ui.recovery.explain":
-        "Ein wiederhergestelltes Projekt gilt als ungespeichert – erst „Speichern“ übernimmt es in die Projektdatei. „Später“ behält die Kopien bis zum nächsten Start.",
-    "ui.recovery.restore":
-        "Wiederherstellen",
-    "ui.recovery.discard":
-        "Verwerfen",
-    "ui.recovery.later":
-        "Später",
-    "ui.recovery.saved_at":
-        "gesichert {zeit}",
-    "ui.recovery.discard_confirm":
-        "Die gesicherten Änderungen an „{name}“ vom {zeit} endgültig löschen?",
-    "ui.recovery.untitled":
-        "Unbenanntes Projekt",
-    "ui.recovery.restored_status":
-        "Änderungen vom {zeit} wiederhergestellt. Zum Übernehmen speichern.",
-    # --- ui.undo
-    "ui.undo.undo":
-        "↶ Rückgängig",
-    "ui.undo.redo":
-        "↷ Wiederholen",
-    "ui.undo.nothing_to_undo":
-        "Nichts rückgängig zu machen.",
-    "ui.undo.nothing_to_redo":
-        "Nichts zu wiederholen.",
-    # --- ui.unsaved
-    "ui.unsaved.title":
-        "Ungespeicherte Änderungen",
-    "ui.unsaved.save_changes":
-        "Änderungen an „{name}“ speichern?",
-    "ui.unsaved.save_failed":
-        "„{datei}“ konnte nicht gespeichert werden:\n{fehler}",
-    # --- ui.update (Fortschritt)
-    "ui.update.installing_update":
-        "Update wird installiert",
-    "ui.update.connecting":
-        "Verbindung wird aufgebaut …",
-    "ui.update.app_closes_after_download":
-        "Nach dem Download schließt sich Kornverteilung, installiert das Update und startet neu.",
-    "ui.update.cancel_download":
-        "Abbrechen",
-    "ui.update.downloaded_of_total":
-        "{geladen} von {gesamt} MB ({prozent} %)",
-    "ui.update.downloaded_mb":
-        "{geladen} MB geladen",
-    "ui.update.cancelling":
-        "Wird abgebrochen …",
-    "ui.update.starting_installation":
-        "Installation wird gestartet …",
-    "ui.update.download_verified":
-        "Download vollständig, Prüfsumme in Ordnung.",
-    "ui.update.app_closes_now":
-        "Kornverteilung schließt sich jetzt und startet nach der Installation neu.",
-    "ui.update.update_cancelled":
-        "Update abgebrochen.",
     # --- check
     "check.sieve_size_invalid":
         "Sieb ohne gültige Größe.",
@@ -552,8 +386,6 @@ TEXTE: dict[str, str] = {
     "source.read_by_from_description_on":
         "gelesen von {leser} aus {quelle} am {datum}",
     # --- ui.ai
-    "ui.ai.status_prefix":
-        "KI: {aktion} ({zeit})",
     "ui.ai.curve_added_name":
         "Kurve „{name}“ angelegt",
     "ui.ai.curve_changed_name":
@@ -588,10 +420,6 @@ TEXTE: dict[str, str] = {
         "„{datei}“ gespeichert",
     "ui.ai.source_attached_name":
         "Quelle an „{name}“ angehängt",
-    "ui.ai.history_entry":
-        "{zeit}  {aktion}",
-    "ui.ai.history_title":
-        "KI-Aktionen in diesem Fenster ({n})",
     # --- ui.ai_import
     "source.unchecked_ai_import":
         "ungeprüfter KI-Import",
@@ -627,24 +455,6 @@ TEXTE: dict[str, str] = {
         "Scans und PDF",
     "ui.ai_import.all_files":
         "Alle Dateien",
-    # --- ui.update (pre-release)
-    "ui.update.pre_release":
-        "Vorabversion",
-    "ui.update.pre_release_available":
-        "Vorabversion verfügbar",
-    "ui.update.pre_release_version_is_available_installed":
-        "Vorabversion {version} ist verfügbar (installiert: {installiert}).",
-    "ui.update.pre_release_warning":
-        "Eine Vorabversion ist zum Testen gedacht und kann Fehler enthalten. Projekte, die damit gespeichert werden, lassen sich mit älteren Versionen eventuell nicht mehr öffnen. Vorabversionen werden nur bei „Nach Updates suchen…“ angeboten, nie beim Start.",
-    "ui.update.really_install_pre_release":
-        "Vorabversion {version} wirklich installieren?\n\nSie ersetzt die installierte Version {installiert}. Zurück zu einer stabilen Version geht über deren Setup von der Release-Seite.",
-    # --- ui.update (choice)
-    "ui.update.choose_version_installed":
-        "Welche Version soll installiert werden? (installiert: {installiert})",
-    "ui.update.choice_stable":
-        "Version {version} (stabil)",
-    "ui.update.choice_pre_release":
-        "Vorabversion {version} (zum Testen)",
     # --- ui.window
     "ui.window.test_sheet": "Formblatt",
     "ui.window.calculation_report": "Berechnungsprotokoll",
@@ -658,25 +468,10 @@ TEXTE: dict[str, str] = {
         "Bitte zuerst den Reiter der Kurve auswählen, die gelöscht werden soll.",
     "ui.window.last_curve_cannot_be_deleted": "Die letzte Kurve kann nicht gelöscht werden.",
     "ui.window.it_is_component_of_kurven_its": "Sie ist Ausgangskurve von {kurven}; ihr Anteil dort entfällt.",
-    "ui.window.pdf_saved_datei": "PDF gespeichert: {datei}",
-    "ui.window.png_saved_datei": "PNG gespeichert: {datei}",
-    "ui.window.new": "Neu",
-    "ui.window.open_dialog": "Öffnen…",
-    "ui.window.save": "Speichern",
-    "ui.window.export_pdf_dialog": "PDF exportieren…",
-    "ui.window.export_png_dialog": "PNG exportieren…",
     "ui.window.add_curve": "+ Kurve",
     "ui.window.copy_curve": "Kurve kopieren",
     "ui.window.delete_name_with_all_its_data": "„{name}“ mit allen Eingaben löschen?",
-    "ui.window.project_taken_from_datei_use_save":
-        "Projekt aus „{datei}“ übernommen. Zum Speichern „Speichern unter…“ wählen.",
-    "ui.window.open": "Öffnen",
-    "ui.window.file_could_not_be_read_fehler": "Datei konnte nicht gelesen werden:\n{fehler}",
-    "ui.window.view": "Ansicht",
-    "ui.window.check_for_updates_dialog": "Nach Updates suchen…",
-    "ui.window.language": "Sprache",
     "ui.window.no_name": "(ohne Namen)",
-    "ui.window.error_fehler": "Fehler: {fehler}",
     # --- cmd, control, mcp (Meldungen an die KI)
     "cmd.curve_not_found_ref":
         "Kurve „{ref}“ nicht eindeutig gefunden. Vorhanden: {namen}",
@@ -724,28 +519,6 @@ TEXTE: dict[str, str] = {
         "input_mode muss eines von {erlaubt} sein.",
     "cmd.unknown_command":
         "Unbekannter Befehl „{befehl}“. Bekannt: {bekannt}",
-    "control.invalid_request_e":
-        "Ungültige Anfrage: {e}",
-    "control.window_pid_not_responding":
-        "Fenster {pid} antwortet nicht (wartet es auf eine Eingabe?).",
-    "control.unknown_error":
-        "unbekannter Fehler",
-    "mcp.exe_not_found_next_to_pfad":
-        "Kornverteilung.exe nicht gefunden neben {pfad}.",
-    "mcp.started_but_not_responding":
-        "Kornverteilung wurde gestartet, meldet sich aber nicht (Dialog offen?).",
-    "mcp.no_unique_window_for":
-        "Kein eindeutiges Fenster für „{window}“. Offen: {offen}",
-    "mcp.no_window_open":
-        "Kein Kornverteilung-Fenster offen.",
-    "mcp.several_windows_open":
-        "Mehrere Fenster offen; window angeben (pid oder Projektdatei) oder den Benutzer fragen. Offen: {offen}",
     "mcp.window_pid_projekt_n_curves":
         "pid {pid}: {projekt} ({n} Kurven{ungespeichert})",
-    "mcp.unsaved_project":
-        "ungespeichertes Projekt",
-    "mcp.unsaved_suffix":
-        ", ungespeichert",
-    "mcp.no_windows":
-        "keine",
 }

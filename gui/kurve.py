@@ -7,11 +7,11 @@ from tkinter import colorchooser, ttk
 
 import korn
 
-from . import sprache
+from laborkern.gui import sprache
 from .ki_import import KiImport
-from .sprache import T
-from .stil import Choice, Section, hint, label, unicode_sub
-from .widgets import LibraryBar, Scrollable, Table, field
+from laborkern.gui.sprache import T
+from laborkern.gui.stil import Choice, Section, hint, label, unicode_sub
+from laborkern.gui.widgets import LibraryBar, Scrollable, Table, field
 
 ARTEN = {"messung": korn.N_("ui.curve.measurement_sieving_sedimentation"), "mischung": korn.N_("ui.curve.mixture_of_other_curves")}
 

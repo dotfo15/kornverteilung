@@ -6,8 +6,8 @@ from tkinter import messagebox, ttk
 
 import korn
 
-from .sprache import T
-from .stil import OK, WARNUNG, hint
+from laborkern.gui.sprache import T
+from laborkern.gui.stil import OK, WARNUNG, hint
 
 
 class FitDialog(tk.Toplevel):

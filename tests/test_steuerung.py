@@ -145,7 +145,7 @@ def test_unbekannter_befehl(app):
 
 def test_fehler_in_der_sprache_der_oberflaeche(app, monkeypatch):
     """Meldungen an die KI folgen der Oberflächensprache des Fensters."""
-    from gui import sprache
+    from laborkern.gui import sprache
     from gui.befehle import Befehlsfehler
     with pytest.raises(Befehlsfehler, match="^Die letzte Kurve lässt sich nicht löschen"):
         befehl(app, "delete_curve", curve="1")
@@ -166,7 +166,7 @@ def test_fehler_in_der_sprache_der_oberflaeche(app, monkeypatch):
 def test_ki_verlauf_in_der_statuszeile(app, scan, monkeypatch):
     """Jede KI-Aktion landet mit Uhrzeit im Verlauf; ein Klick auf die Statuszeile zeigt ihn, neueste zuerst."""
     import datetime as dt
-    from gui import fenster
+    from laborkern.gui import fenster
     app.ki_verlauf_zeigen(0, 0)                                  # leer: kein Menü
     importieren(app, scan)
     befehl(app, "set_header", fields={"bemerkung": "x"})
@@ -186,7 +186,7 @@ def test_ki_verlauf_in_der_statuszeile(app, scan, monkeypatch):
 
 def test_mcp_meldungen_englisch(monkeypatch):
     """Der MCP-Server-Prozess hat keine Oberflächensprache: seine eigenen Meldungen sind englisch."""
-    from gui import steuerung
+    from laborkern.gui import steuerung
     from korn_mcp import fenster
     assert steuerung.tr("control.unknown_error") == "unknown error"
     assert steuerung.tr("gibt.es_nicht") == "gibt.es_nicht"
@@ -196,7 +196,8 @@ def test_mcp_meldungen_englisch(monkeypatch):
     alle = [{"pid": 1, "path": None, "curves": [{}, {}], "unsaved_changes": True},
             {"pid": 2, "path": "C:/a.korn", "curves": []}]
     assert fenster.kurzliste(alle) == "pid 1: unsaved project (2 curves, unsaved); pid 2: C:/a.korn (0 curves)"
-    monkeypatch.setattr(fenster, "fenster", lambda: alle)
+    from laborkern.mcp import fenster as lk_fenster
+    monkeypatch.setattr(lk_fenster, "fenster", lambda: alle)
     monkeypatch.setattr(steuerung, "fenster_pids", lambda: [1, 2])
     with pytest.raises(fenster.Fensterfehler, match="^Several windows open; .*Open: pid 1"):
         fenster.waehlen(None)
@@ -208,10 +209,10 @@ def test_mcp_meldungen_englisch(monkeypatch):
                     reason="ohne Anzeige startet kein Fenster")
 def test_kanal_mit_fenster_im_unterprozess(tmp_path):
     """Ein echtes Fenster in einem eigenen Prozess über die benannte Pipe bzw. den Unix-Socket bedienen."""
-    from gui import steuerung
+    from laborkern.gui import steuerung
     code = (f"import sys; sys.path.insert(0, {str(ROOT)!r})\n"
             "from pathlib import Path\n"
-            "from gui import einstellungen, update\n"
+            "import korn.version\nfrom laborkern.gui import einstellungen, update\n"
             f"einstellungen.SETTINGS = Path({str(tmp_path)!r}) / 'e.json'\n"
             "update.Updater.check_on_startup = lambda self: None\n"
             "import gui; gui.run(None)\n")

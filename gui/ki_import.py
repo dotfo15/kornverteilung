@@ -14,7 +14,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from korn import quellen
 
-from .sprache import T
+from laborkern.gui.sprache import T
 
 DATEITYPEN = "*.pdf *.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp"
 
