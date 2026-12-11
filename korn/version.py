@@ -8,7 +8,7 @@ from pathlib import Path
 
 from laborkern import App, einrichten
 
-__version__ = "0.6.0b2"
+__version__ = "0.6.0b3"
 
 APP = einrichten(App(name="Kornverteilung", kurz="kornverteilung", version=__version__, projekt_ext=".korn",
                      norm="DIN EN ISO 17892-4", repo="dotfo15/kornverteilung",

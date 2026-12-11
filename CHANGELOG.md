@@ -3,6 +3,13 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
+## 0.6.0b3
+
+- GitHub-Token: „Token bei GitHub erstellen…“ schlägt 365 Tage Laufzeit vor; 366 lehnte GitHub ab.
+- GitHub-Token: „Prüfen“ warnt, wenn der Token außer dem Kornverteilung-Repository weitere private Repositorys lesen kann (z. B. „All repositories“ statt „Only select repositories“), und nennt sie. Speichern fragt dann nach.
+- Unter der Haube: laborkern 0.1.1.
+- Enthält alle Änderungen aus 0.6.0b2.
+
 ## 0.6.0b2
 
 - Update: Das Update aus der App brach ab, wenn ein KI-Client (z. B. Claude) den MCP-Server `Kornverteilung-MCP.exe` geladen hatte: Seine Dateien im Programmordner waren gesperrt. Das Setup beendet den MCP-Server jetzt vor der Installation (und vor der Deinstallation); der KI-Client verbindet sich danach neu (in Claude Code: `/mcp`).

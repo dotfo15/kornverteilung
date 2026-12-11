@@ -531,7 +531,7 @@ wheels = [
 
 [[package]]
 name = "kornverteilung"
-version = "0.6.0b2"
+version = "0.6.0b3"
 source = { virtual = "." }
 dependencies = [
     { name = "laborkern" },
@@ -550,7 +550,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "laborkern", git = "https://github.com/dotfo15/laborkern?tag=v0.1.0" },
+    { name = "laborkern", git = "https://github.com/dotfo15/laborkern?tag=v0.1.1" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "mcp", specifier = ">=2.3.0" },
     { name = "numpy", specifier = ">=1.26" },
@@ -566,8 +566,8 @@ dev = [
 
 [[package]]
 name = "laborkern"
-version = "0.1.0"
-source = { git = "https://github.com/dotfo15/laborkern?tag=v0.1.0#c806348f3449922e68e1089161207ab69f64a0e0" }
+version = "0.1.1"
+source = { git = "https://github.com/dotfo15/laborkern?tag=v0.1.1#5f80ab14c44c3ca5703f287f29918d01f51735a8" }
 dependencies = [
     { name = "matplotlib" },
     { name = "numpy" },

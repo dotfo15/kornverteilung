@@ -1,6 +1,6 @@
 [project]
 name = "kornverteilung"
-version = "0.6.0b2"
+version = "0.6.0b3"
 requires-python = ">=3.13"
 dependencies = [
     "laborkern",
@@ -18,7 +18,7 @@ dev = [
 ]
 
 [tool.uv.sources]
-laborkern = { git = "https://github.com/dotfo15/laborkern", tag = "v0.1.0" }
+laborkern = { git = "https://github.com/dotfo15/laborkern", tag = "v0.1.1" }
 # Entwicklung mit laborkern als Nachbarordner stattdessen:
 # laborkern = { path = "../laborkern", editable = true }
 
