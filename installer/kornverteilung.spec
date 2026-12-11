@@ -8,6 +8,7 @@ from PyInstaller.utils.win32.versioninfo import (FixedFileInfo, StringFileInfo, 
 
 ROOT = Path(SPECPATH).parent
 VERSION = {}
+VERSION["__file__"] = str(ROOT / "korn" / "version.py")
 exec((ROOT / "korn" / "version.py").read_text(encoding="utf-8"), VERSION)
 VERSION = VERSION["__version__"]
 # Dateiversion nur aus Zahlen: 0.5.0b1 (Vorabversion) -> 0.5.0.0

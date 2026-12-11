@@ -3,6 +3,13 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
+## 0.6.0b1
+
+- Updates: Unter „Updates > GitHub-Token…“ lässt sich ein GitHub-Token eingeben, solange das Repository privat ist. „Token bei GitHub erstellen…“ öffnet GitHub mit vorausgefüllten Angaben (nur Leserecht, 1 Jahr gültig). Der Token wird verschlüsselt gespeichert, nur für den angemeldeten Benutzer lesbar.
+- Updates: Nach Updates suchen, automatische Prüfung beim Start und der Token stehen jetzt gemeinsam im Menü „Updates“ in der Werkzeugleiste.
+- Unter der Haube: Allgemeine Teile (Fenster, Dateien, Sperre, Rückgängig, Wiederherstellung, Export, PDF/A, Update, KI-Steuerkanal) liegen jetzt im gemeinsamen Paket [laborkern](https://github.com/dotfo15/laborkern), das auch weitere Auswerteprogramme nutzen werden. Bedienung, Projektdateien und Formblatt bleiben gleich.
+- Enthält alle Änderungen aus 0.5.0b3.
+
 ## 0.5.0b3
 
 - MCP: Fehlermeldungen an die KI folgen der Sprache der Oberfläche (bisher immer deutsch); Meldungen des MCP-Servers selbst (z. B. „kein eindeutiges Fenster“) sind englisch.

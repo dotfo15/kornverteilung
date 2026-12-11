@@ -28,7 +28,7 @@ jobs:
       - name: Tag und Programmversion vergleichen
         shell: pwsh
         run: |
-          $v = uv run --no-project python -c "exec(open('korn/version.py', encoding='utf-8').read()); print(__version__)"
+          $v = uv run --no-project python -c "import re; print(re.search(r'^__version__ = .(.+).$', open('korn/version.py', encoding='utf-8').read(), re.M).group(1))"
           if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} passt nicht zu korn/version.py ($v)" }
           "VERSION=$v" >> $env:GITHUB_ENV
 
