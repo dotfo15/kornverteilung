@@ -41,6 +41,36 @@ def _anhaenge(doc):
     return out
 
 
+def _pruefsumme(params: str) -> bytes:
+    """/CheckSum aus einem PDF-Objekt: MuPDF schreibt sie als Hex <...> oder, je nach Bytes, als Literal (...)."""
+    m = re.search(r"/CheckSum\s*(<[0-9A-Fa-f\s]*>|\((?:\\.|[^\\)])*\))", params, re.S)
+    assert m, params
+    roh = m.group(1)
+    if roh.startswith("<"):
+        return bytes.fromhex(re.sub(r"\s", "", roh[1:-1]))
+    out, i, t = bytearray(), 0, roh[1:-1]
+    esc = {"n": 10, "r": 13, "t": 9, "b": 8, "f": 12}
+    while i < len(t):
+        c = t[i]
+        if c != "\\":
+            out.append(ord(c)); i += 1
+            continue
+        n = t[i + 1]
+        if n in "01234567":
+            j = i + 1
+            while j < min(i + 4, len(t)) and t[j] in "01234567":
+                j += 1
+            out.append(int(t[i + 1:j], 8) & 0xFF); i = j
+        else:
+            out.append(esc.get(n, ord(n))); i += 2
+    return bytes(out)
+
+
+def test_pruefsumme_beide_schreibweisen():
+    assert _pruefsumme("/CheckSum <0aFF>") == b"\x0a\xff"
+    assert _pruefsumme(r"/CheckSum(\026b\(\\\)z)") == b"\x16b(\\)z"
+
+
 def test_pdf_standard_mit_anhaengen(projekt, tmp_path):
     f = tmp_path / "Bericht.pdf"
     korn.export_pdf(f, projekt)
@@ -53,7 +83,7 @@ def test_pdf_standard_mit_anhaengen(projekt, tmp_path):
         data = doc.xref_stream(s)
         params = doc.xref_object(s, compressed=True)
         assert f"/Size {len(data)}" in params.replace("/Size", "/Size ").replace("  ", " ")
-        assert hashlib.md5(data).hexdigest() in params.lower()
+        assert _pruefsumme(params) == hashlib.md5(data).digest()
         assert "/Subtype/" + ("text#2Fcsv" if name.endswith(".csv") else "application#2Fjson") in params
     # ohne PDF/A keine Archivangaben
     assert doc.xref_get_key(doc.pdf_catalog(), "OutputIntents")[0] == "null"
