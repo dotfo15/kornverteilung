@@ -3,6 +3,12 @@
 Jede Version bekommt einen Abschnitt `## <Version>`. Beim Release wird dieser Abschnitt als Beschreibung übernommen
 und in der App beim Update angezeigt.
 
+## 0.6.0b2
+
+- Update: Das Update aus der App brach ab, wenn ein KI-Client (z. B. Claude) den MCP-Server `Kornverteilung-MCP.exe` geladen hatte: Seine Dateien im Programmordner waren gesperrt. Das Setup beendet den MCP-Server jetzt vor der Installation (und vor der Deinstallation); der KI-Client verbindet sich danach neu (in Claude Code: `/mcp`).
+- Das Setup schreibt ein Protokoll nach `%TEMP%\Setup Log <Datum> #nnn.txt`, auch beim stillen Update.
+- Enthält alle Änderungen aus 0.6.0b1.
+
 ## 0.6.0b1
 
 - Updates: Unter „Updates > GitHub-Token…“ lässt sich ein GitHub-Token eingeben, solange das Repository privat ist. „Token bei GitHub erstellen…“ öffnet GitHub mit vorausgefüllten Angaben (nur Leserecht, 1 Jahr gültig). Der Token wird verschlüsselt gespeichert, nur für den angemeldeten Benutzer lesbar.

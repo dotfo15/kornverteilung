@@ -35,6 +35,8 @@ UninstallDisplayName={#AppName}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
+; Protokoll in %TEMP%\Setup Log <Datum> #nnn.txt (auch beim stillen Update aus der App)
+SetupLogging=yes
 
 [Languages]
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"
@@ -76,4 +78,35 @@ Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: IsAppUpdate
 function IsAppUpdate: Boolean;
 begin
   Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
+
+{ Der MCP-Server (Kornverteilung-MCP.exe) läuft ohne Fenster, gestartet von KI-Clients wie Claude.
+  Der Restart Manager (/CLOSEAPPLICATIONS) kann ihn nicht schließen, seine DLLs in _internal\
+  bleiben gesperrt, und mit /SUPPRESSMSGBOXES bricht das stille Update dann ab. Deshalb beenden;
+  der KI-Client startet ihn beim nächsten Aufruf neu (in Claude Code: /mcp, reconnect). }
+procedure StopMcpServer;
+var
+  ResultCode: Integer;
+begin
+  if Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM Kornverteilung-MCP.exe', '', SW_HIDE,
+          ewWaitUntilTerminated, ResultCode) then
+  begin
+    Log(Format('taskkill Kornverteilung-MCP.exe: Exitcode %d (128 = lief nicht)', [ResultCode]));
+    if ResultCode = 0 then
+      Sleep(1000);   { Windows gibt die Dateisperren kurz nach Prozessende frei }
+  end
+  else
+    Log('taskkill konnte nicht gestartet werden: ' + SysErrorMessage(ResultCode));
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopMcpServer;
+  Result := '';
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  StopMcpServer;
+  Result := True;
 end;

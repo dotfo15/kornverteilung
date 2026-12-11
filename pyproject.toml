@@ -1,6 +1,6 @@
 [project]
 name = "kornverteilung"
-version = "0.6.0b1"
+version = "0.6.0b2"
 requires-python = ">=3.13"
 dependencies = [
     "laborkern",
